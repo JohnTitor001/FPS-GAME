@@ -254,7 +254,7 @@
     <table id="keyTable">
       <tr><td>WASD</td><td>移动</td><td>鼠标</td><td>上下左右瞄准</td></tr>
       <tr class="touchRow"><td>手机 / 平板</td><td colspan="3">横屏游玩：左半屏按住拖动 = 移动，其余空白区域拖动 = 转视角；右侧按钮开火 / 跳 / 蹲 / 换弹 / 开镜，右上角是暂停 / 购买 / 武器切换。按钮位置、大小、透明度都可以自定义</td></tr>
-      <tr><td>阵亡后</td><td colspan="3">左键换队友 · 右键 / V 切换第一 / 第三人称 · E 接管观战中的机器人（仅单机）</td></tr>
+      <tr><td>阵亡后</td><td colspan="3">左键换队友 · 右键切换第一 / 第三人称 · E 接管观战中的机器人（仅单机）</td></tr>
       <tr><td>左键</td><td>射击 / 观战切换</td><td>空格</td><td>跳跃</td></tr>
       <tr><td>Ctrl（左 / 右）</td><td>按住下蹲</td><td>Shift</td><td>静步</td></tr>
       <tr><td>R</td><td>换弹</td><td>1 / 2 / 3</td><td>主武器 / 手枪 / 匕首</td></tr>
@@ -264,6 +264,7 @@
       <tr><td>E（按住）</td><td>安放 / 拆除炸弹</td><td>Tab</td><td>计分板</td></tr>
       <tr><td>N（训练场）</td><td>开关无限弹匣</td><td>K（训练场）</td><td>重置统计与靶子</td></tr>
       <tr><td>Esc</td><td>购买菜单中：关闭菜单；否则暂停</td><td>F</td><td>检视武器</td></tr>
+      <tr><td>V（按住）</td><td>队内语音（联机，只有同阵营听得到）</td><td>Z</td><td>快捷消息（再按数字发送给队友）</td></tr>
     </table>
     <div class="btns"><div class="btn sec" id="btnSetBack">返回</div></div>
   </div>
@@ -740,38 +741,56 @@ const MAPS = {
     radar: { floor: '#9a8c74', T: '#5d5444', ',': '#b7ab92', c: '#8e8270', crate: '#5a4128' },
   },
 };
-// 紧凑原创布局：3m 网格与 1.8m 人物，实际战斗范围约 81～84m。
-const TACTICAL_MAPS = {
-  desert: { name: '沙垒 · Dust2 风格', rows: [
-    '########################################','########################################','########################################','########################################','########################################','########################################',
-    '##################cccc##################','#######ssss,,,,,,,cccc,,,,,,,ssss#######','#######ssss,,,,,,,cccc,,,,,,,ssss#######','#######ssss########,,######,,ssss#######','#######ssss,,######,,######aassss#######',
-    '#######TT##,,######,,######bb#,,,,######','#######TT##,,######,,######bb#,,,,######','#######TT##,,,,,,,,,,######aa###,,######','#######TT##,,,,,,,,,,##,,,,,,###,,######','#######TT#########TTTT#,,,,,,###,,######',
-    '#######TT#########TTTT#,,#######,,######','#######TT########....##,,#######,,######','#######TT########....,,,,####,,,,,######','#######TTTT####TT....,,,,####,,,,,######','#######TTTT####TT....########,,#########',
-    '#########TTTTTTTT#,,#########,,,,,######','#########TTTTTTTT#,,#########,,,,,######','#########TT#######,,############,,######','#########TT#######,,############,,######','#########TT#######,,############,,######',
-    '#########TT#######,,,,,,########,,######','##########,,,,,,,#,,,,,,######....######','##########,,,,,,,######,,#####....######','###############,,######,,#####....######','###############,,#####tttt####....######',
-    '###############,,,,,,,tttt,,,,,,,#######','###############,,,,,,,tttt,,,,,,,#######','######################tttt##############','########################################','########################################','########################################','########################################','########################################','########################################'],
-    crates: [[7,7,1],[10,10,0],[29,7,1],[32,9,0],[33,27,1],[30,30,0],[17,17,0],[20,20,0]],
-    sites: { A:{c0:29,r0:7,c1:32,r1:10}, B:{c0:7,r0:7,c1:10,r1:10} }, siteCenter: { A:{x:91.5,z:28.5}, B:{x:25.5,z:28.5} },
-    vias: { A:[{x:97.5,z:73.5},{x:73.5,z:46.5}], B:[{x:22.5,z:49.5},{x:37.5,z:40.5}] },
-    entrances: { A:[{x:94.5,z:34.5},{x:85.5,z:31.5}], B:[{x:25.5,z:34.5},{x:34.5,z:31.5}] }, ctMid:{x:58.5,z:37.5,yaw:PI},
-    zones:[{name:'T 出生庭院',c0:22,r0:30,c1:25,r1:33},{name:'CT 出生',c0:18,r0:6,c1:21,r1:8},{name:'A 包点',c0:29,r0:7,c1:32,r1:10},{name:'B 包点',c0:7,r0:7,c1:10,r1:10},{name:'CT 转点通道',c0:11,r0:7,c1:28,r1:8},{name:'A 大后院',c0:30,r0:27,c1:33,r1:30},{name:'A 大',c0:29,r0:11,c1:33,r1:26},{name:'中门',c0:18,r0:15,c1:21,r1:16},{name:'中路',c0:17,r0:17,c1:22,r1:27},{name:'A 小',c0:23,r0:10,c1:28,r1:19},{name:'B 上隧道',c0:7,r0:11,c1:10,r1:20},{name:'B 下隧道',c0:9,r0:20,c1:16,r1:26},{name:'中门至 B',c0:11,r0:10,c1:18,r1:14}]
+// 原创竞技布局（借鉴经典三路图的设计思路：双包点、三条进攻路线、中路交火、转点通道、高台）。
+// 用矩形"挖"出地图：[字符, 列0, 行0, 列1, 行1]，后面的覆盖前面的。字符：# 墙 . 室外地面 , 铺装地面 T 有顶 t T出生 c CT出生 a 台阶(0.5m) b 高台(1m)
+function carveRows(list) {
+  const g = Array.from({ length: N }, () => Array(N).fill('#'));
+  for (const [ch, c0, r0, c1, r1] of list) for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (c > 0 && r > 0 && c < N - 1 && r < N - 1) g[r][c] = ch;
+  return g.map(row => row.join(''));
+}
+const ORIGINAL_MAPS = {
+  // 沙海集市：CT 在北、T 在南；西路穿过有顶集市大棚去 B，中街直通中门，东大街经水井庭院去 A；A 包点后方有高台
+  desert: { name: '沙海集市', rows: carveRows([
+      ['c', 16, 4, 23, 7], [',', 11, 5, 15, 6], [',', 24, 5, 27, 6],                    // CT 出生与东西两条回防路
+      [',', 4, 4, 10, 11], [',', 28, 4, 35, 11], ['b', 31, 5, 34, 7], ['a', 31, 8, 34, 8], // B 包点 / A 包点（含高台与台阶）
+      ['.', 6, 12, 7, 13], ['T', 4, 14, 9, 18], ['.', 5, 19, 6, 28], ['.', 5, 29, 13, 30], ['.', 11, 31, 14, 32],   // 西路
+      ['t', 15, 32, 24, 35], ['.', 18, 27, 21, 31], ['.', 18, 13, 21, 26], ['.', 19, 8, 20, 12],                   // T 出生、中街、中门
+      ['.', 10, 15, 17, 16], ['.', 11, 10, 11, 14],                                                                 // 窄巷、B 小道
+      ['T', 22, 16, 25, 17], [',', 26, 13, 34, 17], ['.', 28, 12, 30, 12], ['.', 34, 12, 34, 12],                  // 有顶通道、水井庭院、A 南门 / 侧门
+      ['.', 30, 18, 32, 31], ['.', 25, 32, 31, 33]]),                                                               // 东大街
+    crates: [[5, 5, 1], [9, 9, 0], [5, 10, 0], [8, 6, 0], [5, 15, 0], [8, 17, 1], [8, 29, 1], [18, 15, 0], [21, 19, 1], [19, 24, 0], [13, 15, 0],
+      [30, 15, 1], [27, 14, 0], [33, 16, 0], [29, 5, 1], [33, 10, 0], [29, 10, 0], [31, 23, 0], [30, 28, 1], [27, 32, 0]],
+    sites: { A: { c0: 28, r0: 4, c1: 35, r1: 11 }, B: { c0: 4, r0: 4, c1: 10, r1: 11 } }, siteCenter: { A: P3(30, 8), B: P3(7, 8) },
+    vias: { A: [P3(31, 25), P3(29, 16)], B: [P3(5.5, 24), P3(6.5, 16)] },
+    entrances: { A: [P3(29, 12), P3(34, 12)], B: [P3(6.5, 12.5), P3(11, 11)] }, ctMid: { x: 60, z: 34.5, yaw: PI },
+    zones: [{ name: 'CT 出生', c0: 16, r0: 4, c1: 23, r1: 7 }, { name: 'T 出生', c0: 15, r0: 32, c1: 24, r1: 35 }, { name: 'A 高台', c0: 31, r0: 5, c1: 34, r1: 8 },
+      { name: 'A 包点', c0: 28, r0: 4, c1: 35, r1: 11 }, { name: 'B 包点', c0: 4, r0: 4, c1: 10, r1: 11 }, { name: 'CT 西路', c0: 11, r0: 5, c1: 15, r1: 6 }, { name: 'CT 东路', c0: 24, r0: 5, c1: 27, r1: 6 },
+      { name: 'B 南口', c0: 6, r0: 12, c1: 7, r1: 13 }, { name: '集市大棚', c0: 4, r0: 14, c1: 9, r1: 18 }, { name: '长巷', c0: 5, r0: 19, c1: 6, r1: 28 }, { name: '西拐角', c0: 5, r0: 29, c1: 14, r1: 32 },
+      { name: '中门', c0: 19, r0: 8, c1: 20, r1: 12 }, { name: '中街', c0: 18, r0: 13, c1: 21, r1: 26 }, { name: 'T 出口', c0: 18, r0: 27, c1: 21, r1: 31 }, { name: '窄巷', c0: 10, r0: 15, c1: 17, r1: 16 },
+      { name: 'B 小道', c0: 11, r0: 10, c1: 11, r1: 14 }, { name: '有顶通道', c0: 22, r0: 16, c1: 25, r1: 17 }, { name: 'A 南门', c0: 28, r0: 12, c1: 30, r1: 12 }, { name: 'A 侧门', c0: 34, r0: 12, c1: 34, r1: 12 },
+      { name: '水井庭院', c0: 26, r0: 13, c1: 34, r1: 17 }, { name: '东大街', c0: 30, r0: 18, c1: 32, r1: 31 }, { name: '东拐角', c0: 25, r0: 32, c1: 31, r1: 33 }],
   },
-  town: { name: '钟楼巷 · 炼狱小镇风格', rows: [
-    '########################################','########################################','########################################','########################################','########################################','########################################',
-    '#################cccc###################','######ssss,,,,,,,cccc,,,,,,#############','######ssss,,,,,,,cccc,,,,,,#############','######ssss,,,#####,,#####TT,,,,#########','######ssss,,,#####,,#####TT,,,,#########',
-    '########,,#,,####....####TT##,,#########','########,,#,,,,,,....,,,,,,##ssss#######','########TT#,,,,,,....,,,,,,TTssss#######','########,,#######....####TTTTssss#######','######,,,,########,,#########ssss#######',
-    '######,,,,########,,###########aa#######','######,,##########,,###########bb#######','######,,##########,,###########aa#######','######,,##########,,#########TTTT#######','######,,#########....########TT#########',
-    '######,,#########....,,,,####TT#########','######,,#########....,,,,TTTTTT#########','######,,#########....##TTTTTTTT#########','######,,,,,,######,,###TTTTTTTT#########','######,,,,,,######,,#####TTTT###########',
-    '##########,,######,,#####,,###....######','##########,,######,,#####,,,,,....######','##########,,######,,#####,,,,,....######','##########,,######,,#####,,###....######','##########,,#####tttt####,,#############',
-    '##########,,,,,,,tttt,,,,,,#############','##########,,,,,,,tttt,,,,,,#############','#################tttt###################','########################################','########################################','########################################','########################################','########################################','########################################'],
-    crates:[[6,7,1],[9,8,0],[29,12,1],[32,13,0],[17,11,0],[20,14,0],[25,22,0],[28,25,0],[30,26,1],[33,29,0],[17,20,0]],
-    sites:{ A:{c0:29,r0:12,c1:32,r1:15}, B:{c0:6,r0:7,c1:9,r1:10} }, siteCenter:{ A:{x:91.5,z:43.5}, B:{x:22.5,z:28.5} },
-    vias:{ A:[{x:70.5,z:37.5},{x:79.5,z:73.5}], B:[{x:19.5,z:61.5},{x:40.5,z:37.5}] },
-    entrances:{ A:[{x:85.5,z:43.5},{x:94.5,z:49.5},{x:91.5,z:34.5}], B:[{x:25.5,z:34.5},{x:31.5,z:28.5}] },ctMid:{x:58.5,z:31.5,yaw:PI},
-    zones:[{name:'T 出生庭院',c0:17,r0:30,c1:20,r1:33},{name:'CT 出生',c0:17,r0:6,c1:20,r1:8},{name:'A 包点',c0:29,r0:12,c1:32,r1:15},{name:'B 包点',c0:6,r0:7,c1:9,r1:10},{name:'香蕉道南段',c0:10,r0:25,c1:11,r1:32},{name:'香蕉道折角',c0:6,r0:24,c1:11,r1:25},{name:'香蕉道',c0:6,r0:11,c1:9,r1:23},{name:'中路',c0:17,r0:11,c1:20,r1:23},{name:'中路至 B',c0:11,r0:9,c1:16,r1:13},{name:'拱门',c0:25,r0:9,c1:28,r1:14},{name:'图书馆',c0:27,r0:9,c1:30,r1:11},{name:'二中路',c0:25,r0:26,c1:26,r1:30},{name:'有顶公寓',c0:25,r0:22,c1:30,r1:25},{name:'公寓走廊',c0:29,r0:19,c1:30,r1:21},{name:'公寓阳台',c0:31,r0:16,c1:32,r1:19},{name:'花坛小院',c0:30,r0:26,c1:33,r1:29},{name:'CT 转点通道',c0:10,r0:7,c1:26,r1:8}]
-  }
+  // 白石港：CT 在北偏东、T 在西南角；西侧长廊绕弯去教堂前院（B），中路下坡到小广场再分岔，东侧经公寓 / 花园两路攻钟塔广场（A）
+  town: { name: '白石港', rows: carveRows([
+      ['c', 22, 4, 27, 6], [',', 12, 5, 21, 6], [',', 28, 5, 31, 6], ['.', 30, 7, 31, 11],                         // CT 出生、西路、东坡道
+      [',', 4, 4, 11, 10], [',', 28, 12, 35, 19], ['b', 34, 12, 35, 13], ['a', 34, 14, 35, 14],                   // B 教堂前院 / A 钟塔广场（含阳台）
+      ['t', 4, 31, 11, 35], ['.', 4, 20, 6, 30], ['.', 4, 18, 10, 19], ['.', 9, 11, 10, 17],                       // T 出生、长廊、弯道、B 北巷
+      ['.', 12, 32, 31, 35], ['.', 16, 21, 17, 31], [',', 14, 16, 21, 20], ['.', 17, 7, 18, 15],                   // T 后院、中路下坡、小广场、中路石阶
+      ['.', 11, 16, 13, 17], ['.', 12, 8, 13, 15], ['T', 22, 17, 27, 18],                                         // 钟楼小巷、拱廊
+      ['.', 29, 24, 30, 33], ['T', 25, 20, 30, 23], ['.', 33, 20, 35, 28], ['.', 31, 26, 32, 27]]),               // A 南巷、公寓、花园
+    crates: [[5, 5, 1], [10, 9, 0], [6, 9, 0], [9, 5, 0], [5, 27, 0], [7, 18, 1], [15, 17, 1], [20, 19, 0], [14, 33, 1], [22, 34, 0],
+      [34, 22, 1], [33, 27, 0], [26, 21, 0], [29, 22, 0], [31, 16, 1], [29, 13, 0], [35, 18, 0], [24, 17, 0]],
+    sites: { A: { c0: 28, r0: 12, c1: 35, r1: 19 }, B: { c0: 4, r0: 4, c1: 11, r1: 10 } }, siteCenter: { A: P3(30, 15), B: P3(7, 7) },
+    vias: { A: [P3(29.5, 30), P3(28, 22)], B: [P3(5, 25), P3(9.5, 14)] },
+    entrances: { A: [P3(29, 20), P3(34, 20), P3(27, 17.5)], B: [P3(9.5, 11), P3(12.5, 9)] }, ctMid: { x: 54, z: 37.5, yaw: PI },
+    zones: [{ name: 'CT 出生', c0: 22, r0: 4, c1: 27, r1: 6 }, { name: 'T 出生', c0: 4, r0: 31, c1: 11, r1: 35 }, { name: 'A 塔楼阳台', c0: 34, r0: 12, c1: 35, r1: 14 },
+      { name: 'A 钟塔广场', c0: 28, r0: 12, c1: 35, r1: 19 }, { name: 'B 教堂前院', c0: 4, r0: 4, c1: 11, r1: 10 }, { name: 'CT 坡道', c0: 28, r0: 5, c1: 31, r1: 11 }, { name: 'CT 西路', c0: 12, r0: 5, c1: 21, r1: 6 },
+      { name: '中路石阶', c0: 17, r0: 7, c1: 18, r1: 15 }, { name: '小广场', c0: 14, r0: 16, c1: 21, r1: 20 }, { name: '拱廊', c0: 22, r0: 17, c1: 27, r1: 18 }, { name: '钟楼小巷', c0: 11, r0: 8, c1: 13, r1: 17 },
+      { name: '弯道', c0: 4, r0: 18, c1: 10, r1: 19 }, { name: 'B 北巷', c0: 9, r0: 11, c1: 10, r1: 17 }, { name: '长廊', c0: 4, r0: 20, c1: 6, r1: 30 }, { name: '中路下坡', c0: 16, r0: 21, c1: 17, r1: 31 },
+      { name: 'A 南巷', c0: 29, r0: 24, c1: 30, r1: 33 }, { name: 'T 后院', c0: 12, r0: 32, c1: 31, r1: 35 }, { name: '公寓', c0: 25, r0: 20, c1: 30, r1: 23 }, { name: '花园', c0: 31, r0: 20, c1: 35, r1: 28 }],
+  },
 };
-for (const id of ['desert', 'town']) { Object.assign(MAPS[id], TACTICAL_MAPS[id]); MAPS[id].tSpawn = () => true; }
+for (const id of ['desert', 'town']) { Object.assign(MAPS[id], ORIGINAL_MAPS[id]); MAPS[id].tSpawn = () => true; }
 function zoneAt(x, z) { const c = Math.floor(x / CELL), r = Math.floor(z / CELL); const zone = (MAP.zones || []).find(q => c >= q.c0 && c <= q.c1 && r >= q.r0 && r <= q.r1); return zone ? zone.name : MAP.name; }
 // 对战可选地图（训练场除外）
 const MATCH_MAPS = Object.keys(MAPS).filter(k => !MAPS[k].training);
@@ -3562,7 +3581,7 @@ function drawHUD() {
       const sw = WPN[s.cur], am = s.ammo && s.ammo[s.cur] && !sw.melee && !sw.throwable ? `  ${s.ammo[s.cur][0]} / ${s.ammo[s.cur][1]}` : '';
       hc.fillStyle = 'rgba(0,0,0,.5)'; hc.fillRect(cx - 250, SH - 78, 500, 58);
       txt(`观战：${s.name}  ❤ ${s.hp}  ${sw ? sw.name : ''}${am}  ·  ${specView === 'first' ? '第一人称' : '第三人称'}`, cx, SH - 50, 19, TCOL[s.team], 'center');
-      txt(IS_TOUCH ? '「换人」切换对象  ·  「视角」切换第一 / 第三人称' : '左键切换对象  ·  右键 / V 切换第一 / 第三人称', cx, SH - 30, 12, '#bbb', 'center', false);
+      txt(IS_TOUCH ? '「换人」切换对象  ·  「视角」切换第一 / 第三人称' : '左键切换对象  ·  右键切换第一 / 第三人称', cx, SH - 30, 12, '#bbb', 'center', false);
       if (s.bot && canPossess()) txt(IS_TOUCH ? '点「E」接管该机器人' : '按 E 接管该机器人', cx, SH - 100, 22, '#ffd75a', 'center');
     }
   }
@@ -3575,6 +3594,7 @@ function drawHUD() {
   }
   if (game.phase === 'freeze' && !rangeMode) txt(`准备阶段 ${Math.ceil(game.timer)}`, cx, SH * 0.27 + 64, 20, '#ccc', 'center');
   // 购买面板由 refreshBuyMenu 维护 DOM，不在每帧重画整套卡片。
+  drawCommsHUD();
   if (keys.Tab && !rangeMode) drawScoreboard();
 }
 // 训练场 HUD：顶部统计面板、靶距标签、命中飘字
@@ -3728,11 +3748,12 @@ function applyFx(ev) {
 function sendR(p, m) { if (p && p.r && p.r.readyState === 'open') try { p.r.send(JSON.stringify(m)); } catch (e) { console.warn('send', e); } }
 function sendU(p, m) { if (p && p.u && p.u.readyState === 'open' && p.u.bufferedAmount < 65536) try { p.u.send(JSON.stringify(m)); } catch (e) { console.warn('send', e); } }
 const rosterList = () => chars.map(c => [c.id, c.team, c.name, c.human ? 1 : 0, c.skin]);
-function sendStart(p) { sendR(p, { t: 'start', me: p.char.id, diff: cfg.diff, map: MAP.id, r: rosterList() }); }
+function sendStart(p) { sendR(p, { t: 'start', me: p.char.id, diff: cfg.diff, map: MAP.id, r: rosterList() }); voiceRoute(); }
 const cleanSkins = sk => ({ T: skinIdx(sk && sk.T), CT: skinIdx(sk && sk.CT) });
 const wkIdx = w => w ? WK.indexOf(w) : -1;
 function broadcastRoster(except) { const m = { t: 'roster', r: rosterList() }; for (const q of net.peers) if (q.char && q !== except) sendR(q, m); }
 function netTick(dt, now) {
+  voiceTick();
   if (net.role === 'host') {
     const live = net.peers.filter(p => p.char && p.open);
     if (net.evq.length) { const m = { t: 'ev', l: net.evq }; net.evq = []; for (const p of live) sendR(p, m); }
@@ -3790,6 +3811,12 @@ function hostOnMsg(p, m) {
       if (p.char) { p.char.skin = p.sk[p.char.team]; broadcastRoster(); }
       break;
     }
+    case 'vt': if (p.hello) voiceRelayTalk(p.pid, p.name, peerTeam(p), !!m.v); break;
+    case 'qm': {
+      const c = p.char, k = m.k | 0, now = performance.now();
+      if (!c || !QUICK[k] || now < (p.qmCD || 0)) break;
+      p.qmCD = now + 500; quickRelay(p.pid, c.name, c.team, quickText(k, c)); break;
+    }
     case 'sfx': {
       const c = p.char; if (!c || !c.alive || !CHAR_SFX.includes(m.n)) break;
       const pos = [c.x, c.y + 1, c.z]; sfx(m.n, pos); net.evq.push({ e: 'sfx', n: m.n, p: r3(pos), x: c.id }); break;
@@ -3801,7 +3828,7 @@ function hostOnHello(p, m) {
   if (1 + net.peers.filter(q => q.hello && q.open).length >= 10) { sendR(p, { t: 'full' }); setTimeout(() => hostPeerLeft(p), 800); return; }
   p.hello = true; p.name = uniqueName(cleanNick(m.name) || '玩家', p.pid); p.team = m.team === 'T' ? 'T' : 'CT'; p.sk = cleanSkins(m.sk);
   p.ready = false; sendR(p, { t: 'welcome', pid: p.pid, name: p.name });
-  refreshLobby(); hostStatus(`✔ ${p.name} 已连接`);
+  refreshLobby(); hostStatus(`✔ ${p.name} 已连接`); voiceGetMic();
   if (net.inMatch) joinMidMatch(p);
 }
 // 对局进行中加入：接管所选阵营的一个机器人（满了就去另一边）
@@ -3821,6 +3848,7 @@ function hostPeerLeft(p) {
   const i = net.peers.indexOf(p); if (i >= 0) net.peers.splice(i, 1);
   if (net.pending === p) net.pending = null;
   try { p.pc.close(); } catch (e) { /* 已关闭 */ }
+  voiceDrop(p); if (p.name) voiceSetTalker(p.name, false);
   const c = p.char; p.char = null;
   if (c && c.remote === p) {
     c.remote = null; c.human = false; c.bot = true; c.eHeld = false; c.act = 0; c.name = p.name + '[AI]';
@@ -3868,8 +3896,10 @@ function clientOnMsg(m) {
       net.pid = m.pid | 0; net.myReady = false; joinStatus('✔ 已进入房间，等待房主开始（现在仍可切换阵营）');
       const n = cleanNick(m.name);
       if (n && n !== net.name) { nickMsg(`“${net.name}”已有人使用，已自动改为“${n}”`); net.name = n; nickEl.value = n; }
-      clientSigDone(); break;
+      clientSigDone(); voicePlay(net.host, VOICE_SLOTS); if (voice.mic) voiceAttachMic(); else voiceGetMic(); break;   // 进房时就请求麦克风，免得对局中弹权限框
     }
+    case 'vt': voiceSetTalker(m.n, !!m.v); break;
+    case 'qm': if (net.started) addChat(m.n, m.tm, m.s); break;
     case 'nickOk': net.name = cleanNick(m.name) || net.name; nickEl.value = net.name; saveNick(); nickMsg('✔ 昵称已修改', true); break;
     case 'nickErr': nickMsg(String(m.s || '昵称不可用')); if (m.name) net.name = cleanNick(m.name) || net.name; nickEl.value = net.name; break;
     case 'lobby': {
@@ -3955,7 +3985,7 @@ function applySnap(m) {
   }
 }
 function hostLost() {
-  if (net.lost) return; net.lost = true; net.inMatch = false;
+  if (net.lost) return; net.lost = true; net.inMatch = false; voiceDrop(net.host); voice.talkers.clear();
   if (document.exitPointerLock) document.exitPointerLock();
   state = 'over'; mouseDown = false; net.lobby = null; refreshReadyBtn(); $('roomBox').classList.add('hidden');
   showOverlay('与房主的连接已断开', '返回主菜单', false); joinStatus('连接已断开');
@@ -3964,7 +3994,8 @@ function hostLost() {
 // ---- WebRTC 与连接码 ----
 function makePeer() {
   // 局域网直连靠本机候选地址即可；加上 STUN 后部分不同网络之间也可能打通（连不上 STUN 也不影响局域网）
-  const pc = new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.l.google.com:19302'] }] });
+  // max-bundle：语音和数据共用一条传输，连接信息更短
+  const pc = new RTCPeerConnection({ bundlePolicy: 'max-bundle', iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.l.google.com:19302'] }] });
   const r = pc.createDataChannel('r', { negotiated: true, id: 0 });                                  // 可靠：事件 / 开局 / 射击
   const u = pc.createDataChannel('u', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }); // 不可靠：快照 / 输入
   return { pc, r, u, pid: ++peerSeq, seen: performance.now(), ready: false, open: false, hello: false, name: '', team: 'CT', char: null, lastIn: -1, gone: false };
@@ -3981,10 +4012,123 @@ setInterval(() => {
   const now = performance.now();
   if (net.role === 'host') {
     for (const p of [...net.peers]) { if (!p.hello || !p.open) continue; if (now - p.seen > 20000) hostPeerLeft(p); else sendR(p, { t: 'hb' }); }
+    voiceRoute();   // 换阵营 / 接管机器人 / 进出对局后，语音路由跟着更新
   } else if (net.role === 'client' && net.host && net.host.open && !net.lost) {
     sendR(net.host, { t: 'hb' }); if (now - net.host.seen > 20000) hostLost();
+    else if (net.host.vEls) voicePlay(net.host, VOICE_SLOTS);   // 之前被浏览器拦下的自动播放再试一次
   }
 }, 2000);
+// ---- 队内语音（按住 V）----
+// 每条连接建立时就预先协商好 VOICE_SLOTS 路音频，之后只用 replaceTrack 换声源，不需要重新握手：
+// 加入者 → 房主：第 0 路是自己的麦克风；房主 → 加入者：每一路转发一位同阵营队友（含房主自己）的声音。
+// 对面阵营的声音房主根本不转发，所以 CT 只能听到 CT，T 只能听到 T。
+const VOICE_SLOTS = 4;   // 每队最多 5 人 → 最多 4 名队友
+const voice = { mic: null, asking: false, denied: '', talking: false, talkers: new Map() };
+let vNote = { s: '', t: 0 };
+const vSlots = pc => pc && pc.getTransceivers ? pc.getTransceivers().filter(t => t.receiver && t.receiver.track && t.receiver.track.kind === 'audio').slice(0, VOICE_SLOTS) : [];
+function voiceOffer(pc) { if (pc.addTransceiver) for (let i = 0; i < VOICE_SLOTS; i++) pc.addTransceiver('audio', { direction: 'sendrecv' }); }
+function voiceAnswer(pc) { for (const t of vSlots(pc)) try { t.direction = 'sendrecv'; } catch (e) { /* 旧浏览器 */ } }
+const peerTeam = p => net.inMatch && p.char ? p.char.team : p.team;
+const myTeam = () => net.inMatch && player ? player.team : cfg.team;
+// 播放这条连接收到的语音（房主只需第 0 路：对方的麦克风；加入者要播放房主转发来的每一路）
+function voicePlay(p, n) {
+  if (!p.vEls) p.vEls = vSlots(p.pc).slice(0, n).map(t => { const a = new Audio(); a.autoplay = true; a.srcObject = new MediaStream([t.receiver.track]); return a; });
+  for (const a of p.vEls) if (a.paused) a.play().catch(() => { /* 等下次用户操作后再试 */ });
+}
+function voiceDrop(p) { if (p && p.vEls) { for (const a of p.vEls) { a.pause(); a.srcObject = null; } p.vEls = null; } }
+// 房主：按阵营重新分配每个人收到的语音
+function voiceRoute() {
+  if (net.role !== 'host') return;
+  const src = [{ id: 0, team: myTeam(), track: voice.mic }];
+  for (const p of net.peers) if (p.hello && p.open && !p.gone) { const s = vSlots(p.pc)[0]; src.push({ id: p.pid, team: peerTeam(p), track: s ? s.receiver.track : null, p }); }
+  for (const s of src) if (s.p) { voicePlay(s.p, 1); for (const a of s.p.vEls) a.muted = s.team !== src[0].team; }   // 房主自己只听队友
+  for (const d of src) {
+    if (!d.p) continue;
+    const mates = src.filter(s => s.id !== d.id && s.team === d.team && s.track); d.p.vOut = d.p.vOut || [];
+    vSlots(d.p.pc).forEach((t, i) => { const tr = mates[i] ? mates[i].track : null; if (d.p.vOut[i] !== tr) { d.p.vOut[i] = tr; t.sender.replaceTrack(tr).catch(e => console.warn('voice', e)); } });
+  }
+}
+function voiceAttachMic() {
+  if (net.role === 'host') voiceRoute();
+  else if (net.role === 'client' && net.host) { const s = vSlots(net.host.pc)[0]; if (s && s.sender.track !== voice.mic) s.sender.replaceTrack(voice.mic).catch(e => console.warn('voice', e)); }
+}
+async function voiceGetMic() {
+  if (voice.mic || voice.asking) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { voice.denied = '浏览器不允许此网页使用麦克风（需要 https 网页，或在本机 localhost 打开）'; vNote = { s: voice.denied, t: performance.now() + 4000 }; return; }
+  voice.asking = true;
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    voice.mic = st.getAudioTracks()[0]; voice.mic.enabled = false; voiceAttachMic();
+  } catch (e) {
+    voice.denied = e && e.name === 'NotAllowedError' ? '麦克风权限被拒绝：点地址栏左侧的图标允许麦克风，然后刷新页面' : '打不开麦克风：' + (e && e.message || e);
+    vNote = { s: voice.denied, t: performance.now() + 4000 };
+  }
+  voice.asking = false;
+}
+function voiceKeyHint() {   // 按下 V
+  if (net.role === 'solo') vNote = { s: '队内语音仅在联机对战时可用', t: performance.now() + 2000 };
+  else if (voice.denied) vNote = { s: voice.denied, t: performance.now() + 4000 };
+  else voiceGetMic();
+}
+// 每帧：按住 V 才开麦（松开 / 暂停 / 切走窗口都会自动闭麦）
+function voiceTick() {
+  const want = state === 'play' && !!keys.KeyV && net.role !== 'solo' && !!voice.mic;
+  if (voice.mic) voice.mic.enabled = want;
+  if (want === voice.talking) return;
+  voice.talking = want;
+  if (net.role === 'client') sendR(net.host, { t: 'vt', v: want ? 1 : 0 });
+  else if (net.role === 'host') voiceRelayTalk(0, net.name, myTeam(), want);
+}
+// 房主：把"谁在说话"告诉同阵营的人
+function voiceRelayTalk(fromId, name, team, on) {
+  if (fromId !== 0 && team === myTeam()) voiceSetTalker(name, on);
+  for (const p of net.peers) if (p.hello && p.open && p.pid !== fromId && peerTeam(p) === team) sendR(p, { t: 'vt', n: name, v: on ? 1 : 0 });
+}
+function voiceSetTalker(name, on) { name = String(name).slice(0, 12); if (on) voice.talkers.set(name, performance.now() + 30000); else voice.talkers.delete(name); }
+
+// ---- 快捷消息（Z 打开，数字键发送，只有队友能看到）----
+const QUICK = [['收到'], ['干得漂亮！'], ['跟我来', 1], ['掩护我！'], ['守住这个位置', 1], ['发现敌人！', 1], ['需要支援！', 1], ['撤退！'], ['稍等一下']];   // 第二项=附上所在区域
+let radioUntil = 0, quickCD = 0, chatLog = [];
+const radioIsOpen = () => state === 'play' && performance.now() < radioUntil;
+const quickText = (k, c) => QUICK[k][0] + (QUICK[k][1] && c && c.alive ? `（${zoneAt(c.x, c.z)}）` : '');
+function radioBeep() {
+  if (!AC) return; const d = outNode(null, 0.22); if (!d) return;
+  osc(d, { dur: 0.06, f0: 1250, type: 'square', vol: 0.5 }); osc(d, { dur: 0.08, f0: 1650, type: 'square', vol: 0.4, delay: 0.07 });
+}
+function addChat(name, team, s) { chatLog.push({ name: String(name).slice(0, 12), team: team === 'T' ? 'T' : 'CT', s: String(s).slice(0, 40), t: performance.now() + 8000 }); if (chatLog.length > 6) chatLog.shift(); radioBeep(); }
+function sendQuick(k) {
+  radioUntil = 0;
+  const now = performance.now(); if (!QUICK[k] || !player || now < quickCD) return; quickCD = now + 700;
+  addChat(player.name, player.team, quickText(k, player));
+  if (net.role === 'client') sendR(net.host, { t: 'qm', k });
+  else if (net.role === 'host') quickRelay(0, player.name, player.team, quickText(k, player));
+}
+// 房主：转发给同阵营的真人（不含发送者自己）
+function quickRelay(fromId, name, team, s) {
+  for (const p of net.peers) if (p.char && p.open && p.pid !== fromId && p.char.team === team) sendR(p, { t: 'qm', n: name, tm: team, s });
+  if (fromId !== 0 && player && team === player.team) addChat(name, team, s);
+}
+function drawCommsHUD() {
+  const now = performance.now();
+  if (radioIsOpen()) {
+    const x = 16, y0 = 236;
+    hc.fillStyle = 'rgba(0,0,0,.62)'; hc.fillRect(x, y0, 200, 34 + QUICK.length * 22);
+    txt('快捷消息 · 按数字发送', x + 10, y0 + 22, 14, '#ffd75a');
+    QUICK.forEach((q, i) => txt(`${i + 1}. ${q[0]}`, x + 14, y0 + 48 + i * 22, 15, '#eee', 'left', false));
+  }
+  chatLog = chatLog.filter(m => m.t > now);
+  let y = SH - 84;
+  for (let i = chatLog.length - 1; i >= 0; i--, y -= 22) {
+    const m = chatLog[i], head = `[队伍] ${m.name}：`;
+    txt(head, 16, y, 15, TCOL[m.team]); txt(m.s, 16 + hc.measureText(head).width, y, 15, '#fff');
+  }
+  let ty = 226;
+  if (voice.talking) { txt('🎙 你正在队内讲话', SW - 16, ty, 15, '#7f7', 'right'); ty += 22; }
+  else if (keys.KeyV && voice.asking) { txt('正在请求麦克风权限…', SW - 16, ty, 15, '#ffcc55', 'right'); ty += 22; }
+  for (const [n, t] of voice.talkers) { if (t < now) { voice.talkers.delete(n); continue; } txt('🎙 ' + n, SW - 16, ty, 15, TCOL[player.team], 'right'); ty += 22; }
+  if (vNote.t > now) txt(vNote.s, SW / 2, SH * 0.27 + 128, 17, '#f88', 'center');
+}
+
 function waitIce(pc) {
   return new Promise(res => {
     if (pc.iceGatheringState === 'complete') return res();
@@ -4145,7 +4289,7 @@ async function openHostRoom() {
 }
 function closeHostRoom() { if (roomSig) roomSig.close(); roomSig = null; roomSigCode = ''; }
 async function hostOnSignal(base, m) {
-  if (m.k !== 'join' || typeof m.cid !== 'string' || !/^[a-z0-9]{8,16}$/.test(m.cid) || typeof m.sdp !== 'string' || m.sdp.length > 20000) return;
+  if (m.k !== 'join' || typeof m.cid !== 'string' || !/^[a-z0-9]{8,16}$/.test(m.cid) || typeof m.sdp !== 'string' || m.sdp.length > 40000) return;
   const reply = o => { if (roomSig) roomSig.pub(base + '/c/' + m.cid, o); };
   const old = net.peers.find(p => p.cid === m.cid);
   if (old) { if (old.ans && !old.open) reply({ k: 'ans', sdp: old.ans }); return; }   // 重发的 / 从别的服务器转来的同一请求
@@ -4157,7 +4301,7 @@ async function hostOnSignal(base, m) {
   wirePeer(p, () => {}, msg => hostOnMsg(p, msg), () => hostPeerLeft(p));
   net.peers.push(p); refreshLobby();
   try {
-    await p.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
+    await p.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); voiceAnswer(p.pc);
     await p.pc.setLocalDescription(await p.pc.createAnswer());
     await waitIce(p.pc);
     if (p.gone) return;
@@ -4199,7 +4343,7 @@ async function joinByCode() {
   joinSig = sig;
   if (!sig) { fail('无法连接信令服务器：当前网络可能屏蔽了它们（公司 / 校园网常见），可换手机热点再试，或展开下方「手动连接码」'); return; }
   joinStatus('正在寻找房间…');
-  try { await h.pc.setLocalDescription(await h.pc.createOffer()); await waitIce(h.pc); }
+  try { voiceOffer(h.pc); await h.pc.setLocalDescription(await h.pc.createOffer()); await waitIce(h.pc); }
   catch (e) { fail('生成连接信息失败：' + e.message); return; }
   const msg = { k: 'join', cid, sdp: h.pc.localDescription.sdp };
   for (let i = 0; i < 6 && !answered && !ended && joinSig === sig; i++) { sig.pub(base + '/h', msg); await new Promise(r => setTimeout(r, 2000)); }
@@ -4271,7 +4415,7 @@ function updateStartBtn() { btnStart.textContent = startLabel(); btnStart.classL
 function refreshLobby() {
   if (net.role !== 'host' && uiMode !== 'host') return;
   const list = lobbyData(); renderRoom(list, 0);
-  if (net.role === 'host') broadcastLobby(list);
+  if (net.role === 'host') { broadcastLobby(list); voiceRoute(); }
   if (typeof btnStart !== 'undefined') updateStartBtn();
 }
 function refreshReadyBtn() {
@@ -4349,7 +4493,7 @@ async function hostMakeOffer() {
   wirePeer(p, () => hostStatus('通道已打开，等待对方信息…'), m => hostOnMsg(p, m), () => hostPeerLeft(p));
   offerOut.value = ''; hostStatus('正在生成邀请码…');
   try {
-    await p.pc.setLocalDescription(await p.pc.createOffer());
+    voiceOffer(p.pc); await p.pc.setLocalDescription(await p.pc.createOffer());
     await waitIce(p.pc);
     if (net.pending !== p) return;
     offerOut.value = await encodeDesc(p.pc.localDescription);
@@ -4385,7 +4529,7 @@ async function joinMakeAnswer() {
   });
   answerOut.value = ''; joinStatus('正在生成回复码…');
   try {
-    await h.pc.setRemoteDescription(d);
+    await h.pc.setRemoteDescription(d); voiceAnswer(h.pc);
     await h.pc.setLocalDescription(await h.pc.createAnswer());
     await waitIce(h.pc);
     if (net.host !== h) return;
@@ -4614,8 +4758,15 @@ addEventListener('keydown', e => {
     if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { e.preventDefault(); moveBuySel(e.code === 'ArrowUp' ? -1 : 1); return; }
     const dg = /^Digit([0-9])$/.exec(e.code); if (dg && !e.repeat) requestBuy(dg[1] === '0' ? 9 : +dg[1] - 1); return;
   }
+  if (radioIsOpen() && !e.repeat) {   // 快捷消息菜单打开时，数字键用来选消息，不切枪
+    const dg = /^Digit([1-9])$/.exec(e.code);
+    if (dg) { sendQuick(+dg[1] - 1); return; }
+    if (e.code === 'KeyZ') { radioUntil = 0; return; }
+  }
   keys[e.code] = true;
-  if (!player.alive && !e.repeat) { if (e.code === 'KeyV') toggleSpecView(); else if (e.code === 'KeyE') possessSpectated(); }
+  if (e.code === 'KeyZ' && !e.repeat && game.mode !== 'range') { radioUntil = performance.now() + 6000; return; }
+  if (e.code === 'KeyV' && !e.repeat) voiceKeyHint();
+  if (!player.alive && !e.repeat) { if (e.code === 'KeyE') possessSpectated(); }
   if (!player.alive || e.repeat) return;
   if (e.code === 'Space') jumpQueued = true;
   if (e.code === 'KeyB') { setBuyOpen(!buyOpen); return; }
