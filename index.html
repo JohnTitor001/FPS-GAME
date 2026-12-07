@@ -94,27 +94,38 @@
   #buyStatus{min-height:18px;font-size:14px;color:#d4bc87}
   .buyHelp{color:#8da5b7;font-size:12px;line-height:1.5;text-align:right;max-width:560px}
   @media(max-width:680px){#buyPanel{width:calc(100vw - 20px);height:calc(100vh - 20px);padding:12px}.buyHead h2{font-size:20px}.buyBody{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1.6fr)}.dTop svg{display:none}.buyStats{grid-template-columns:repeat(2,minmax(0,1fr))}.buyFooter{flex-direction:column;align-items:flex-start}.buyHelp{text-align:left}}
+  /* 房间成员列表（联机大厅） */
+  #roomBox{width:100%;margin-bottom:6px}
+  .roomHead{display:flex;justify-content:space-between;align-items:baseline;color:#f3c463;margin-bottom:4px;font-size:14px}.roomHead span{color:#bbb;font-size:12px}
+  #roomList{display:flex;flex-direction:column;gap:3px;max-height:190px;overflow-y:auto}
+  .rm{display:flex;align-items:center;gap:8px;padding:5px 9px;background:rgba(20,16,10,.7);border:1px solid #4a4030;border-radius:4px;font-size:14px}
+  .rm.me{border-color:#c08a2c}.rm.conn{opacity:.6}
+  .rm .rmName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee}
+  .rm .rmTag{font-size:11px;color:#f3c463;border:1px solid #7a5a20;border-radius:3px;padding:0 4px}
+  .rm .rmTeam{width:34px;text-align:center;font-size:12px;border-radius:3px;padding:1px 0;color:#111}.rmTeam.CT{background:#6fa8ff}.rmTeam.T{background:#f0c24a}
+  .rm .rmSt{width:62px;text-align:right;font-size:13px;color:#9a9080}.rmSt.on{color:#7fe08f}.rmSt.play{color:#6fa8ff}
+  .btn.disabled{opacity:.45;filter:grayscale(.6);cursor:not-allowed}
+  #btnReady.on{background:#3d8a4a;border-color:#7fe08f;color:#fff}
   /* 触屏（手机 / 平板）：虺拟摇杆 + 视角拖动 + 按钮；html.touch 由脚本在检测到触屏时添加 */
   html.touch,html.touch body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
   #touch{position:fixed;inset:0;z-index:3;touch-action:none}
-  #touch .tb{position:fixed;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,26,32,.45);border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:bold;font-size:14px;text-shadow:0 1px 2px #000;touch-action:none;box-sizing:border-box}
+  /* 按钮的位置 / 大小由脚本写入（touchApplyLayout），这里只负责外观；透明度用变量 --op（设置里可调），按下 / 高亮时自动变实 */
+  #touch{--op:.6}
+  #touch .tb{position:fixed;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,26,32,.55);border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:bold;font-size:14px;text-shadow:0 1px 2px #000;touch-action:none;box-sizing:border-box;opacity:var(--op);transition:opacity .12s}
   #touch .tb.sq{border-radius:8px}
-  #touch .tb.on,#touch .tb.down{background:rgba(243,196,99,.6);border-color:#f3c463;color:#111;text-shadow:none}
+  #touch .tb.on,#touch .tb.down{background:rgba(243,196,99,.7);border-color:#f3c463;color:#111;text-shadow:none;opacity:min(1,calc(var(--op) + .35))}
   #touch .tb.hide{display:none}
-  #tFire{right:24px;bottom:50px;width:92px;height:92px;font-size:20px;background:rgba(220,70,50,.5)!important}
-  #tJump{right:130px;bottom:36px;width:64px;height:64px}
-  #tCrouch{right:134px;bottom:108px;width:54px;height:54px}
-  #tReload{right:30px;bottom:154px;width:54px;height:54px}
-  #tScope{right:96px;bottom:172px;width:54px;height:54px}
-  #tNear{right:204px;bottom:50px;width:58px;height:58px}
-  #tUse{right:204px;bottom:122px;width:60px;height:60px;font-size:20px}
-  #tPause{right:8px;top:8px;width:46px;height:36px}
-  #tBuy{right:60px;top:8px;width:60px;height:36px}
-  #tW1,#tW2,#tW3,#tW4,#tW5{top:52px;width:42px;height:34px;font-size:13px}
-  #tW5{right:8px}#tW4{right:54px}#tW3{right:100px}#tW2{right:146px}#tW1{right:192px}
+  #touch.edit .tb.hide{display:flex}
+  #touch.edit .tb{opacity:.9}
+  #touch .tb.esel{outline:3px solid #6fe0ff;outline-offset:2px}
+  #tFire{background:rgba(220,70,50,.55)!important}
+  #tEditBar{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:92vw;padding:6px 10px;background:rgba(10,14,18,.88);border:1px solid #6a5a40;border-radius:8px;color:#ddd;font-size:13px}
+  #tEditBar .opt{padding:6px 11px}
+  .touchOnly{display:none!important}html.touch .touchOnly{display:flex!important}
+  .touchRow{display:none}html.touch .touchRow{display:table-row}html.touch #keyTable tr:not(.touchRow){display:none}html.touch #gmRow{display:none}
+  #touchHint{font-size:12px;color:#d8b86a;max-width:520px;text-align:center}
   #tJoyBase{position:fixed;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);pointer-events:none;opacity:0}
-  #touch .tb.none{opacity:.3}
-  #tInf,#tReset{top:94px;width:64px;height:32px;font-size:12px}#tInf{right:8px}#tReset{right:78px}
+  #touch .tb.none{opacity:calc(var(--op) * .45)}
   #tJoyBase.act{opacity:1}
   #tJoyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.4)}
   #tRotate{position:fixed;inset:0;z-index:9;background:#10141a;color:#f3c463;display:flex;align-items:center;justify-content:center;font-size:22px;text-align:center;line-height:1.8}
@@ -148,6 +159,7 @@
   <div class="tb sq hide" id="tInf" data-k="inf">∡ 弹匣</div><div class="tb sq hide" id="tReset" data-k="reset">重置</div>
   <div class="tb sq" id="tW1" data-k="w1">主</div><div class="tb sq" id="tW2" data-k="w2">副</div><div class="tb sq" id="tW3" data-k="w3">刀</div><div class="tb sq" id="tW4" data-k="w4">雷</div><div class="tb sq" id="tW5" data-k="w5">烟</div>
 </div>
+<div id="tEditBar" class="hidden"><span id="tEditSel">点选按钮后拖动到想要的位置</span><div class="opt" data-ed="dec">按钮 −</div><div class="opt" data-ed="inc">按钮 +</div><div class="opt" data-ed="opm">透明 −</div><div class="opt" data-ed="opp">透明 +</div><div class="opt" data-ed="reset">恢复默认</div><div class="opt sel" data-ed="done">完成</div></div>
 <div id="tRotate" class="hidden">请将手机横屏游玩<br>（关闭方向锁定后把手机转到横向）</div>
 <div id="buyLayer" class="hidden"><section id="buyPanel" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
   <header class="buyTop"><div class="buyHead"><div><h2 id="buyTitle">装备补给</h2><small id="buyMeta"></small></div><div id="buyBalance"></div><button id="buyClose" type="button">关闭 · B / Esc</button></div>
@@ -194,8 +206,8 @@
       累计 100 伤害倒靶，1.6 秒后重新立起。B 随时免费购买任意武器 · N 开关无限弹匣 · K 重置统计。</div>
     </div>
   <div class="col netcol hidden" id="netCol">
+    <div id="roomBox" class="hidden"><div class="roomHead"><b>房间成员</b><span id="roomCount"></span></div><div id="roomList"></div></div>
     <div id="hostPanel">
-      <div><b>房间成员：</b><span id="lobby">仅你自己</span></div>
       <div class="hint">每位要加入的玩家需要单独一轮：① 生成邀请码发给对方 → ② 对方回传回复码 → ③ 粘贴并确认。对局开始后也能继续邀请，进来的人会替换掉一个机器人。</div>
       <div class="opt" id="btnOffer">① 生成邀请码</div><div class="opt" id="cpOffer">复制</div>
       <textarea id="offerOut" readonly placeholder="邀请码会显示在这里"></textarea>
@@ -208,6 +220,7 @@
       <textarea id="offerIn" placeholder="① 粘贴房主的邀请码"></textarea>
       <div class="opt" id="btnAnswer">② 生成回复码</div><div class="opt" id="cpAnswer">复制</div>
       <textarea id="answerOut" readonly placeholder="回复码会显示在这里"></textarea>
+      <div class="opt hidden" id="btnReady">准备</div>
       <div class="stat" id="joinStatus"></div>
     </div>
     <div class="hint" style="margin-top:6px">仅限同一局域网，无需服务器。连接码可通过聊天软件发送。</div>
@@ -220,10 +233,15 @@
   <div class="scr hidden" data-screen="settings">
     <h2>设置</h2>
     <div class="row"><span>灵敏度</span><input type="range" id="sens" min="0.3" max="4" step="0.1" value="1.5"><b id="sensV">1.5</b></div>
-    <div class="row"><span>游戏模式</span><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="gameMode" checked> 开局时全屏并锁定键盘（防止 Ctrl+W 等快捷键误关页面）</label></div>
-    <table>
+    <div class="row touchOnly"><span>按钮透明度</span><input type="range" id="touchOp" min="0.2" max="1" step="0.05" value="0.6"><b id="touchOpV">0.6</b></div>
+    <div class="row touchOnly"><span>按钮大小</span><input type="range" id="touchSz" min="0.6" max="1.6" step="0.05" value="1"><b id="touchSzV">1.0</b></div>
+    <div class="row touchOnly"><span>全屏</span><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="touchFs" checked> 进入游戏时自动全屏并锁定横屏</label></div>
+    <div class="row touchOnly"><span>布局</span><div class="opt" id="btnTouchEdit">自定义按钮位置</div><div class="opt" id="btnTouchReset">恢复默认</div></div>
+    <div id="touchHint" class="touchOnly" style="justify-content:center"></div>
+    <div class="row" id="gmRow"><span>游戏模式</span><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="gameMode" checked> 开局时全屏并锁定键盘（防止 Ctrl+W 等快捷键误关页面）</label></div>
+    <table id="keyTable">
       <tr><td>WASD</td><td>移动</td><td>鼠标</td><td>上下左右瞄准</td></tr>
-      <tr><td>手机 / 平板</td><td colspan="3">横屏游玩：左半屏按住拖动 = 移动，其余区域拖动 = 转视角，右侧按钮开火 / 跳 / 蹲 / 换弹 / 开镜 / 武器切换 / 购买</td></tr>
+      <tr class="touchRow"><td>手机 / 平板</td><td colspan="3">横屏游玩：左半屏按住拖动 = 移动，其余空白区域拖动 = 转视角；右侧按钮开火 / 跳 / 蹲 / 换弹 / 开镜，右上角是暂停 / 购买 / 武器切换。按钮位置、大小、透明度都可以自定义</td></tr>
       <tr><td>阵亡后</td><td colspan="3">左键换队友 · 右键 / V 切换第一 / 第三人称 · E 接管观战中的机器人（仅单机）</td></tr>
       <tr><td>左键</td><td>射击 / 观战切换</td><td>空格</td><td>跳跃</td></tr>
       <tr><td>Ctrl（左 / 右）</td><td>按住下蹲</td><td>Shift</td><td>静步</td></tr>
@@ -1422,7 +1440,7 @@ function newMatch(demo) {
   });
   player = chars.find(c => c.isPlayer);
   game.score = { T: 0, CT: 0 }; game.loss = { T: 0, CT: 0 }; game.round = 0; killfeed = []; items = []; net.inMatch = !demo;
-  if (!demo && net.role === 'host') for (const p of net.peers) if (p.char) sendStart(p);
+  if (!demo && net.role === 'host') { for (const p of net.peers) if (p.char) sendStart(p); for (const p of net.peers) p.ready = false; refreshLobby(); }
   startRound();
 }
 function newAI(c, yaw) {
@@ -3635,7 +3653,8 @@ function drawScoreboard() {
 // 房主权威：房主跑完整模拟（机器人、回合、炸弹、伤害），每秒 30 次广播快照；
 // 加入者本机预测自己的移动与射击，把位置/朝向和命中结果报给房主。连接走 WebRTC 点对点，靠手动交换连接码握手。
 let uiMode = 'solo';
-const net = { role: 'solo', name: '玩家', peers: [], pending: null, host: null, inMatch: false, started: false, lost: false,
+let peerSeq = 0;   // 房间成员编号（房主 = 0）
+const net = { lobby: null, pid: -1, myReady: false, role: 'solo', name: '玩家', peers: [], pending: null, host: null, inMatch: false, started: false, lost: false,
   evq: [], seq: 0, lastQ: -1, snapT: 0, inT: 0, inSeq: 0, spotIds: new Set(), invHold: 0 };
 const f2 = x => Math.round(x * 100) / 100, f3 = x => Math.round(x * 1000) / 1000;
 const r3 = a => [f3(a[0]), f3(a[1]), f3(a[2])];
@@ -3643,7 +3662,7 @@ const PH = ['freeze', 'live', 'end'], BS = ['carried', 'dropped', 'planted', 'de
 const isVec = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
 
 // 事件：权威端产生 → 本机立即表现 + 排队发给加入者
-function emitFx(ev) { applyFx(ev); if (net.role === 'host' && net.inMatch) net.evq.push(ev); }
+function emitFx(ev) { const q = net.role === 'host' && net.inMatch; applyFx(ev); if (q) net.evq.push(ev); }   // 先记下是否要转发：applyFx('over') 会把 net.inMatch 置为 false，不这样的话加入者永远收不到对局结束
 function applyFx(ev) {
   const me = player ? player.id : -1, chr = id => chars[id] || null;
   switch (ev.e) {
@@ -3725,6 +3744,7 @@ function hostOnMsg(p, m) {
   switch (m.t) {
     case 'hello': hostOnHello(p, m); break;
     case 'team': p.team = m.team === 'T' ? 'T' : 'CT'; refreshLobby(); break;
+    case 'ready': if (p.hello) { p.ready = !!m.v; refreshLobby(); } break;
     case 'in': hostOnInput(p, m); break;
     case 'shot': hostOnShot(p, m); break;
     case 'throw': {
@@ -3756,7 +3776,7 @@ function hostOnHello(p, m) {
   if (p.hello) return;
   if (1 + net.peers.filter(q => q.hello && q.open).length >= 10) { sendR(p, { t: 'full' }); setTimeout(() => hostPeerLeft(p), 800); return; }
   p.hello = true; p.name = String(m.name || '').trim().slice(0, 10) || '玩家'; p.team = m.team === 'T' ? 'T' : 'CT'; p.sk = cleanSkins(m.sk);
-  sendR(p, { t: 'welcome' });
+  p.ready = false; sendR(p, { t: 'welcome', pid: p.pid });
   refreshLobby(); hostStatus(`✔ ${p.name} 已连接`);
   if (net.inMatch) joinMidMatch(p);
 }
@@ -3785,7 +3805,8 @@ function hostPeerLeft(p) {
     broadcastRoster();
     if (net.inMatch) emitFx({ e: 'note', t: `${p.name} 离开了对局`, s: '由机器人接替' });
   }
-  if (p.hello) { refreshLobby(); hostStatus(`${p.name} 已断开`); }
+  if (net.role === 'host') refreshLobby();
+  if (p.hello) hostStatus(`${p.name} 已断开`);
 }
 function hostOnInput(p, m) {
   const c = p.char; if (!c || !c.alive || !net.inMatch || m.sq !== c.spawnSeq) return;
@@ -3819,7 +3840,14 @@ function sendInput() {
 }
 function clientOnMsg(m) {
   switch (m.t) {
-    case 'welcome': joinStatus('✔ 已进入房间，等待房主开始（现在仍可切换阵营）'); break;
+    case 'welcome': net.pid = m.pid | 0; net.myReady = false; joinStatus('✔ 已进入房间，等待房主开始（现在仍可切换阵营）'); break;
+    case 'lobby': {
+      if (!Array.isArray(m.l)) break;
+      net.pid = m.you | 0; net.lobby = m.l.map(([id, name, team, ready, host, inM]) => ({ id, name: String(name), team: team === 'T' ? 'T' : 'CT', ready: !!ready, host: !!host, inMatch: !!inM }));
+      const mine = net.lobby.find(e => e.id === net.pid); net.myReady = !!(mine && mine.ready);
+      if (uiMode === 'join') renderRoom(net.lobby, net.pid);
+      refreshReadyBtn(); break;
+    }
     case 'full': joinStatus('房间已满（最多 10 名真人）'); break;
     case 'start': clientStart(m); break;
     case 'roster': if (net.started) for (const [id, , name, h, sk] of m.r) { const c = chars[id]; if (c) { c.name = name; c.human = !!h; c.skin = skinIdx(sk); } } break;
@@ -3844,7 +3872,7 @@ function clientStart(m) {
   chars = m.r.map(([id, team, name, h, sk]) => { const c = newChar(team, name, id === m.me, id); c.human = !!h; c.skin = skinIdx(sk); c.alive = false; c.deathT = 9; return c; });
   player = chars[m.me]; cfg.diff = m.diff | 0;
   killfeed = []; decals = []; particles = []; tracers = []; items = []; deathInfo = null; boomFlash = 0; dmgFlash = 0; shake = 0; game.bannerT = 0; buyOpen = false;
-  net.inMatch = true; net.started = true; net.lastQ = -1; net.spotIds.clear();
+  net.inMatch = true; net.started = true; net.lastQ = -1; net.spotIds.clear(); net.myReady = false; refreshReadyBtn();
   if (state === 'menu' || state === 'over') { state = 'paused'; showOverlay('房主已开始对局！', '进入游戏', false); }
   else if (state === 'paused') btnStart.textContent = '进入游戏';
   joinStatus('对局进行中');
@@ -3898,7 +3926,7 @@ function applySnap(m) {
 function hostLost() {
   if (net.lost) return; net.lost = true; net.inMatch = false;
   if (document.exitPointerLock) document.exitPointerLock();
-  state = 'over'; mouseDown = false;
+  state = 'over'; mouseDown = false; net.lobby = null; refreshReadyBtn(); $('roomBox').classList.add('hidden');
   showOverlay('与房主的连接已断开', '返回主菜单', false); joinStatus('连接已断开');
 }
 
@@ -3907,15 +3935,24 @@ function makePeer() {
   const pc = new RTCPeerConnection({ iceServers: [] });   // 局域网直连，不需要 STUN / TURN
   const r = pc.createDataChannel('r', { negotiated: true, id: 0 });                                  // 可靠：事件 / 开局 / 射击
   const u = pc.createDataChannel('u', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }); // 不可靠：快照 / 输入
-  return { pc, r, u, open: false, hello: false, name: '', team: 'CT', char: null, lastIn: -1, gone: false };
+  return { pc, r, u, pid: ++peerSeq, seen: performance.now(), ready: false, open: false, hello: false, name: '', team: 'CT', char: null, lastIn: -1, gone: false };
 }
 function wirePeer(p, onOpen, onMsg, onClose) {
   p.r.onopen = () => { p.open = true; onOpen(); };
-  const h = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } if (!m || typeof m.t !== 'string') return; try { onMsg(m); } catch (err) { console.warn('net msg', m.t, err); } };
+  const h = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } if (!m || typeof m.t !== 'string') return; p.seen = performance.now(); if (m.t === 'hb') return; try { onMsg(m); } catch (err) { console.warn('net msg', m.t, err); } };
   p.r.onmessage = h; p.u.onmessage = h;
   p.r.onclose = onClose;
   p.pc.onconnectionstatechange = () => { if (p.pc.connectionState === 'failed' || p.pc.connectionState === 'closed') onClose(); };
 }
+// 心跳：双方每 2 秒互发 hb；超过 20 秒没收到任何消息就认为对方已不在房间（关页面 / 断网时 WebRTC 自己要很久才发现）。后台标签页定时器会被节流，所以超时给得比较宽
+setInterval(() => {
+  const now = performance.now();
+  if (net.role === 'host') {
+    for (const p of [...net.peers]) { if (!p.hello || !p.open) continue; if (now - p.seen > 20000) hostPeerLeft(p); else sendR(p, { t: 'hb' }); }
+  } else if (net.role === 'client' && net.host && net.host.open && !net.lost) {
+    sendR(net.host, { t: 'hb' }); if (now - net.host.seen > 20000) hostLost();
+  }
+}, 2000);
 function waitIce(pc) {
   return new Promise(res => {
     if (pc.iceGatheringState === 'complete') return res();
@@ -3952,13 +3989,54 @@ const $ = id => document.getElementById(id);
 const nickEl = $('nick'), offerOut = $('offerOut'), answerIn = $('answerIn'), offerIn = $('offerIn'), answerOut = $('answerOut');
 const hostStatus = s => { $('hostStatus').textContent = s; }, joinStatus = s => { $('joinStatus').textContent = s; };
 const nickName = () => (nickEl.value.trim() || '玩家').slice(0, 10);
+// 房间成员列表 + 准备：房主维护权威列表，变化时广播给所有已进房的玩家；加入者点「准备」告知房主，房主必须等全员准备才能开始（对局中途加入不需要准备）
+function lobbyData() {
+  const list = [{ id: 0, name: net.role === 'host' ? net.name : nickName(), team: cfg.team, ready: true, host: true, inMatch: net.inMatch }];
+  for (const p of net.peers) {
+    if (p.gone) continue;
+    if (p.hello && p.open) list.push({ id: p.pid, name: p.name, team: p.team, ready: !!p.ready, host: false, inMatch: net.inMatch });
+    else list.push({ id: p.pid, name: '连接中…', team: '', ready: false, host: false, conn: true, inMatch: false });
+  }
+  return list;
+}
+function lobbyCounts() { const m = net.peers.filter(p => p.hello && p.open); return { total: m.length, ready: m.filter(p => p.ready).length }; }
+function renderRoom(list, youId) {
+  $('roomBox').classList.remove('hidden');
+  const box = $('roomList'); box.textContent = '';   // 名字是玩家输入，一律 textContent，不拼 HTML
+  const add = (row, cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; row.appendChild(s); };
+  let members = 0, rdy = 0, playing = false;
+  for (const e of list) {
+    const row = document.createElement('div'); row.className = 'rm' + (e.id === youId ? ' me' : '') + (e.conn ? ' conn' : '');
+    add(row, 'rmName', e.name + (e.id === youId ? '（你）' : ''));
+    if (e.host) add(row, 'rmTag', '房主');
+    add(row, 'rmTeam ' + e.team, e.team || '—');
+    add(row, 'rmSt ' + (e.conn ? '' : e.inMatch ? 'play' : e.ready ? 'on' : ''), e.conn ? '连接中' : e.inMatch ? '对局中' : e.host ? '就绪' : e.ready ? '已准备' : '未准备');
+    box.appendChild(row);
+    if (!e.conn) { members++; if (e.ready) rdy++; if (e.inMatch) playing = true; }
+  }
+  $('roomCount').textContent = `${members} 人在房间` + (playing ? ' · 对局进行中' : ` · 已准备 ${rdy}/${members}`);
+}
+function broadcastLobby(list) {
+  const l = list.filter(e => !e.conn).map(e => [e.id, e.name, e.team, e.ready ? 1 : 0, e.host ? 1 : 0, e.inMatch ? 1 : 0]);
+  for (const p of net.peers) if (p.hello && p.open) sendR(p, { t: 'lobby', l, you: p.pid });
+}
+function startBlocked() { if (!(net.role === 'host' && uiMode === 'host' && (state === 'menu' || state === 'over'))) return false; const c = lobbyCounts(); return c.ready < c.total; }
+function updateStartBtn() { btnStart.textContent = startLabel(); btnStart.classList.toggle('disabled', startBlocked()); }
 function refreshLobby() {
-  const ps = net.peers.filter(p => p.hello && p.open);
-  $('lobby').textContent = [`${net.role === 'host' ? net.name : nickName()}（房主·${cfg.team}）`, ...ps.map(p => `${p.name}（${p.team}）`)].join('、') + `  共 ${1 + ps.length} 人`;
+  if (net.role !== 'host' && uiMode !== 'host') return;
+  const list = lobbyData(); renderRoom(list, 0);
+  if (net.role === 'host') broadcastLobby(list);
+  if (typeof btnStart !== 'undefined') updateStartBtn();
+}
+function refreshReadyBtn() {
+  const b = $('btnReady'), show = net.role === 'client' && !!net.host && net.host.open && !!net.lobby && !net.inMatch && !net.lost;
+  b.classList.toggle('hidden', !show); b.textContent = net.myReady ? '取消准备' : '✓ 准备'; b.classList.toggle('on', net.myReady);
+  if (show) joinStatus(net.myReady ? '已准备，等待房主开始…' : '已进入房间：准备好后点「准备」（现在仍可切换阵营）');
 }
 function startLabel() {
   if (net.role === 'client' || uiMode === 'join') return net.lost ? '返回主菜单' : net.inMatch && state === 'paused' ? '进入游戏' : '等待房主开始…';
   if (state === 'paused') return game.mode === 'range' ? '继续训练' : '继续游戏';
+  if (startBlocked()) { const c = lobbyCounts(); return `等待玩家准备（${c.ready}/${c.total}）`; }
   return state === 'over' ? '再来一局' : uiMode === 'host' ? '开始对局（空位由机器人补满）' : menuCtx === 'range' ? '开始训练' : '开始游戏';
 }
 // 分步式菜单：scr=当前屏（main 大按钮 / setup 开局设置与暂停结算 / settings 设置）；
@@ -3981,12 +4059,15 @@ function refreshMenu() {
   hide('diffRow', rng || uiMode === 'join'); hide('mapRow', rng || uiMode === 'join'); hide('rangeInfo', !rng);
   document.querySelectorAll('[data-map]').forEach(e => e.classList.toggle('sel', e.dataset.map === cfg.map));
   refreshSkins();
-  btnStart.textContent = startLabel();
+  btnStart.textContent = startLabel(); btnStart.classList.toggle('disabled', startBlocked());
   btnRestart.textContent = rng ? '重置训练场' : '重新开局';
   hide('btnRestart', !(state === 'paused' && uiMode !== 'join'));
   hide('btnSettings', !inGame);
   $('btnBack').textContent = inGame ? '返回主菜单' : '返回'; hide('btnBack', net.role !== 'solo');
   if (uiMode === 'host') refreshLobby();
+  else if (uiMode === 'join' && net.lobby) renderRoom(net.lobby, net.pid);
+  else hide('roomBox', true);
+  refreshReadyBtn();
 }
 document.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click', () => { if (net.role !== 'solo') return; uiMode = el.dataset.mode; refreshMenu(); }));   // 仅联机：创建 / 加入
 nickEl.addEventListener('input', () => { if (uiMode === 'host') refreshLobby(); });
@@ -4018,7 +4099,7 @@ async function hostAccept() {
   try {
     const d = await decodeDesc(code); if (d.type !== 'answer') throw new Error('这是邀请码，不是回复码');
     await p.pc.setRemoteDescription(d);
-    net.pending = null; net.peers.push(p); answerIn.value = ''; offerOut.value = '';
+    net.pending = null; net.peers.push(p); answerIn.value = ''; offerOut.value = ''; refreshLobby();
     hostStatus('正在建立连接…（可以接着为下一位玩家生成邀请码）');
     setTimeout(() => { if (!p.hello && !p.gone) { hostStatus('连接超时：请确认双方在同一局域网，然后重新生成邀请码'); hostPeerLeft(p); } }, 15000);
   } catch (e) { hostStatus('连接失败：' + e.message); }
@@ -4053,6 +4134,10 @@ async function copyText(ta, say) {
   try { await navigator.clipboard.writeText(ta.value); say('已复制到剪贴板'); }
   catch (e) { ta.focus(); ta.select(); say(document.execCommand('copy') ? '已复制到剪贴板' : '请手动全选（Ctrl+A）后复制'); }
 }
+$('btnReady').addEventListener('click', () => {
+  if (!(net.role === 'client' && net.host && net.host.open)) return;
+  net.myReady = !net.myReady; sendR(net.host, { t: 'ready', v: net.myReady ? 1 : 0 }); refreshReadyBtn();
+});
 $('btnOffer').addEventListener('click', hostMakeOffer);
 $('btnAccept').addEventListener('click', hostAccept);
 $('btnAnswer').addEventListener('click', joinMakeAnswer);
@@ -4170,10 +4255,11 @@ function leaveGameMode() {
 // Escape 也锁定：全屏下短按 Esc 不再被浏览器当成“退出全屏”，而是交给游戏（暂停 / 关购买菜单），长按 Esc 仍可以退出全屏
 const GAME_KEYS = ['Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyR', 'KeyF', 'KeyG', 'KeyB', 'KeyN', 'KeyK', 'KeyC', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Space', 'Tab', 'ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight'];
 addEventListener('beforeunload', e => { if (state === 'play' || state === 'paused') { e.preventDefault(); e.returnValue = ''; } });
-function play() { cancelGrenadeHold(player); initAudio(); { const k = cfg.map + '|' + game.mode; if (k !== warmKey) { warmKey = k; warmupScene(); } } state = 'play'; ov.classList.add('hidden'); mouseDown = false; enterGameMode(); lockPointer(); }
+function play() { cancelGrenadeHold(player); initAudio(); { const k = cfg.map + '|' + game.mode; if (k !== warmKey) { warmKey = k; warmupScene(); } } state = 'play'; ov.classList.add('hidden'); mouseDown = false; enterGameMode(); touchFullscreen(); lockPointer(); }
 btnStart.addEventListener('click', () => {
   if (net.role === 'client') { if (net.lost) location.reload(); else if (net.inMatch && state === 'paused') play(); return; }
   if (uiMode === 'join') return;
+  if (startBlocked()) { const c = lobbyCounts(); hostStatus(`还有 ${c.total - c.ready} 位玩家未准备，等大家都点「准备」后才能开始`); return; }
   if (state === 'menu' && menuCtx === 'range') enterRange();
   else if (state === 'menu' || state === 'over') { net.name = nickName(); newMatch(); }
   play();
@@ -4231,6 +4317,9 @@ function matchOverUI() {
   if (document.exitPointerLock) document.exitPointerLock();
   showOverlay(`${won ? '🏆 胜利！' : '💀 失败'}  ${TEAMNAME.CT} ${game.score.CT} : ${game.score.T} ${TEAMNAME.T}\n你的战绩：击杀 ${player.kills} / 死亡 ${player.deaths}`,
     net.role === 'client' ? '等待房主开始下一局…' : '再来一局', false);
+  // 下一局需要大家重新准备
+  if (net.role === 'host') { for (const p of net.peers) p.ready = false; refreshLobby(); }
+  else if (net.role === 'client') { net.myReady = false; refreshReadyBtn(); }
 }
 document.getElementById('buyClose').addEventListener('click', () => setBuyOpen(false));
 document.getElementById('buyBtn').addEventListener('click', () => requestBuy(buySel));
@@ -4290,6 +4379,94 @@ addEventListener('mousemove', e => {
 const TOUCH_LOOK_K = 2.4;   // 触屏拖动 1 像素相当于鼠标的倍数
 const touchSt = { joy: null, look: new Map(), btn: new Map(), crouch: false };
 const touchEls = {};
+// ---- 触控布局：位置 / 大小 / 透明度可自定义，存 localStorage ----
+// 键: [元素 id, 宽, 高, 默认中心 x（负数 = 距右边）, 默认中心 y（负数 = 距下边）, 字号系数]。默认布局以右拇指为中心成弧形：开火最大、跳在其正上方、开镜 / 换弹在左侧，其余不常用的越往外
+// 默认高度基准 375（手机横屏）。保存的自定义位置用屏幕比例，换屏幕 / 旋转后仍大致在原处
+const TOUCH_BTNS = {
+  fire: ['tFire', 86, 86, -74, -90, 0.24], jump: ['tJump', 56, 56, -62, -196, 0.26], scope: ['tScope', 50, 50, -168, -70, 0.26],
+  reload: ['tReload', 46, 46, -160, -148, 0.26], crouch: ['tCrouch', 44, 44, -236, -118, 0.28], near: ['tNear', 50, 50, -170, -212, 0.26],
+  use: ['tUse', 54, 54, -244, -182, 0.36], pause: ['tPause', 40, 32, -28, 26, 0.4], buy: ['tBuy', 52, 32, -80, 26, 0.38],
+  w5: ['tW5', 38, 30, -26, 66, 0.4], w4: ['tW4', 38, 30, -68, 66, 0.4], w3: ['tW3', 38, 30, -110, 66, 0.4], w2: ['tW2', 38, 30, -152, 66, 0.4], w1: ['tW1', 38, 30, -194, 66, 0.4],
+  inf: ['tInf', 58, 28, -40, 106, 0.4], reset: ['tReset', 46, 28, -104, 106, 0.4],
+};
+const TOUCH_OP_DEF = 0.6;
+const touchCfg = { op: TOUCH_OP_DEF, gs: 1, fs: true, pos: {} };
+if (IS_TOUCH) try {
+  const s = JSON.parse(localStorage.getItem('fpsCsTouch') || '{}');
+  if (Number.isFinite(s.op)) touchCfg.op = clamp(s.op, 0.2, 1);
+  if (Number.isFinite(s.gs)) touchCfg.gs = clamp(s.gs, 0.6, 1.6);
+  if (typeof s.fs === 'boolean') touchCfg.fs = s.fs;
+  if (s.pos && typeof s.pos === 'object') for (const k in TOUCH_BTNS) { const o = s.pos[k]; if (o && typeof o === 'object') { const v = {}; if (Number.isFinite(o.x) && Number.isFinite(o.y)) { v.x = clamp(o.x, 0.02, 0.98); v.y = clamp(o.y, 0.02, 0.98); } if (Number.isFinite(o.s)) v.s = clamp(o.s, 0.5, 2.5); touchCfg.pos[k] = v; } }
+} catch (e) { /* 没有存档或无法访问 localStorage，用默认 */ }
+function touchSave() { try { localStorage.setItem('fpsCsTouch', JSON.stringify(touchCfg)); } catch (e) { /* 隐私模式等：只在本次有效 */ } }
+function touchCenter(k) {
+  const b = TOUCH_BTNS[k], o = touchCfg.pos[k], W = innerWidth, H = innerHeight;
+  if (o && Number.isFinite(o.x)) return [o.x * W, o.y * H];
+  return [b[3] < 0 ? W + b[3] : b[3], b[4] < 0 ? H + b[4] : b[4]];
+}
+function touchApplyLayout() {
+  touchEls.root.style.setProperty('--op', touchCfg.op);
+  for (const k in TOUCH_BTNS) {
+    const b = TOUCH_BTNS[k], el = document.getElementById(b[0]), o = touchCfg.pos[k], s = ((o && o.s) || 1) * touchCfg.gs, w = b[1] * s, h = b[2] * s, c = touchCenter(k);
+    el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = (c[0] - w / 2) + 'px'; el.style.top = (c[1] - h / 2) + 'px'; el.style.right = el.style.bottom = 'auto'; el.style.fontSize = (Math.min(w, h) * b[5]) + 'px';
+  }
+}
+function touchSettingsUI() {
+  document.getElementById('touchOp').value = touchCfg.op; document.getElementById('touchOpV').textContent = touchCfg.op.toFixed(2);
+  document.getElementById('touchSz').value = touchCfg.gs; document.getElementById('touchSzV').textContent = touchCfg.gs.toFixed(2);
+  document.getElementById('touchFs').checked = touchCfg.fs;
+}
+// 编辑模式：隐藏菜单、显示全部按钮，点选后拖动改位置，顶部工具条改大小 / 透明度
+let touchEdit = false, touchSel = null, touchDrag = null;
+function touchSelect(k) {
+  touchSel = k;
+  for (const kk in TOUCH_BTNS) document.getElementById(TOUCH_BTNS[kk][0]).classList.toggle('esel', kk === k);
+  document.getElementById('tEditSel').textContent = k ? '已选：' + document.getElementById(TOUCH_BTNS[k][0]).textContent + '（拖动改位置，下方「按钮 ±」改大小）' : '点选按钮后拖动到想要的位置；不选中时「按钮 ±」调整全部按钮';
+}
+function touchEditEnter() {
+  touchEdit = true; touchShown = true; ov.classList.add('hidden');
+  touchEls.root.classList.remove('hidden'); touchEls.root.classList.add('edit'); document.getElementById('tEditBar').classList.remove('hidden');
+  touchSelect(null); touchApplyLayout();
+}
+function touchEditExit() {
+  touchEdit = false; touchDrag = null; touchEls.root.classList.remove('edit'); document.getElementById('tEditBar').classList.add('hidden');
+  touchSelect(null); touchSave(); touchSettingsUI(); showScreen('settings');
+}
+function touchEditStart(e) {
+  for (const t of e.changedTouches) {
+    const el = t.target.closest ? t.target.closest('[data-k]') : null;
+    if (!el) { touchSelect(null); continue; }
+    const k = el.dataset.k, c = touchCenter(k); touchSelect(k); touchDrag = { id: t.identifier, k, dx: t.clientX - c[0], dy: t.clientY - c[1] };
+  }
+}
+function touchEditMove(e) {
+  if (!touchDrag) return;
+  for (const t of e.changedTouches) if (t.identifier === touchDrag.id) {
+    const o = touchCfg.pos[touchDrag.k] || (touchCfg.pos[touchDrag.k] = {});
+    o.x = clamp(t.clientX - touchDrag.dx, 20, innerWidth - 20) / innerWidth; o.y = clamp(t.clientY - touchDrag.dy, 20, innerHeight - 20) / innerHeight; touchApplyLayout();
+  }
+}
+function touchEditEnd(e) { for (const t of e.changedTouches) if (touchDrag && t.identifier === touchDrag.id) { touchDrag = null; touchSave(); } }
+function touchEditAction(a) {
+  if (a === 'done') { touchEditExit(); return; }
+  if (a === 'reset') { touchCfg.pos = {}; touchCfg.gs = 1; touchCfg.op = TOUCH_OP_DEF; touchSelect(null); }
+  else if (a === 'inc' || a === 'dec') {
+    const d = a === 'inc' ? 0.1 : -0.1;
+    if (touchSel) { const o = touchCfg.pos[touchSel] || (touchCfg.pos[touchSel] = {}); o.s = clamp(Math.round(((o.s || 1) + d) * 10) / 10, 0.5, 2.5); }
+    else touchCfg.gs = clamp(Math.round((touchCfg.gs + d) * 100) / 100, 0.6, 1.6);
+  } else if (a === 'opp' || a === 'opm') touchCfg.op = clamp(Math.round((touchCfg.op + (a === 'opp' ? 0.1 : -0.1)) * 100) / 100, 0.2, 1);
+  touchApplyLayout(); touchSave(); touchSettingsUI();
+}
+// 手机浏览器全屏：Android Chrome 等支持 Fullscreen API（必须在手势里调用），全屏后再锁定横屏；iPhone Safari 没有网页全屏，只能“添加到主屏幕”后从图标打开
+let touchFsAt = 0;
+function touchLockLandscape() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* 不支持就算了 */ } }
+function touchFullscreen() {
+  if (!IS_TOUCH || !touchCfg.fs || touchEdit) return;
+  const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!rq || document.fullscreenElement || document.webkitFullscreenElement) return;
+  const now = performance.now(); if (now < touchFsAt) return; touchFsAt = now + 3000;
+  try { const r = rq.call(el, { navigationUI: 'hide' }); if (r && r.then) r.then(touchLockLandscape, () => {}); else touchLockLandscape(); } catch (e) { /* 被拒绝：下次手势再试 */ }
+}
 function touchPress(k, down) {
   const p = player; if (!p) return;
   if (!p.alive) {   // 阵亡：开火 = 换队友，开镜 = 切视角，E = 接管机器人
@@ -4336,9 +4513,20 @@ if (IS_TOUCH) {
   touchEls.root = root; touchEls.base = document.getElementById('tJoyBase'); touchEls.knob = document.getElementById('tJoyKnob'); touchEls.crouch = document.getElementById('tCrouch');
   touchEls.rotate = document.getElementById('tRotate');
   document.getElementById('gameMode').checked = false;
+  touchApplyLayout(); touchSettingsUI();
+  { const el = document.documentElement, canFs = !!(el.requestFullscreen || el.webkitRequestFullscreen), standalone = navigator.standalone || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches);
+    document.getElementById('touchHint').textContent = standalone ? '' : canFs ? '' : '这个浏览器不支持网页全屏（iPhone Safari 就是这样）：请用「分享 → 添加到主屏幕」，之后从主屏幕图标打开就没有地址栏了。'; }
+  document.getElementById('touchOp').addEventListener('input', e => { touchCfg.op = +e.target.value; touchApplyLayout(); touchSave(); touchSettingsUI(); });
+  document.getElementById('touchSz').addEventListener('input', e => { touchCfg.gs = +e.target.value; touchApplyLayout(); touchSave(); touchSettingsUI(); });
+  document.getElementById('touchFs').addEventListener('change', e => { touchCfg.fs = e.target.checked; touchSave(); if (touchCfg.fs) touchFullscreen(); });
+  document.getElementById('btnTouchEdit').addEventListener('click', touchEditEnter);
+  document.getElementById('btnTouchReset').addEventListener('click', () => { touchCfg.pos = {}; touchCfg.gs = 1; touchCfg.op = TOUCH_OP_DEF; touchApplyLayout(); touchSave(); touchSettingsUI(); });
+  document.getElementById('tEditBar').addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.ed; if (a) touchEditAction(a); });
+  document.addEventListener('click', touchFullscreen, true);   // 第一次点任何菜单按钮就尝试全屏
   const keyOf = el => { const b = el && el.closest ? el.closest('[data-k]') : null; return b ? b.dataset.k : null; };
   root.addEventListener('touchstart', e => {
     e.preventDefault();
+    if (touchEdit) { touchEditStart(e); return; }
     for (const t of e.changedTouches) {
       const k = keyOf(t.target);
       if (k) { const el = t.target.closest('[data-k]'); touchSt.btn.set(t.identifier, { k, el }); if (k !== 'crouch') el.classList.add('down'); touchPress(k, true); continue; }
@@ -4350,6 +4538,7 @@ if (IS_TOUCH) {
   }, { passive: false });
   root.addEventListener('touchmove', e => {
     e.preventDefault();
+    if (touchEdit) { touchEditMove(e); return; }
     for (const t of e.changedTouches) {
       if (touchSt.joy && touchSt.joy.id === t.identifier) { touchJoyUpdate(t.clientX, t.clientY); continue; }
       const l = touchSt.look.get(t.identifier); if (!l) continue;
@@ -4363,6 +4552,8 @@ if (IS_TOUCH) {
   }, { passive: false });
   const end = e => {
     e.preventDefault();
+    if (touchEdit) { touchEditEnd(e); return; }
+    touchFullscreen();
     for (const t of e.changedTouches) {
       if (touchSt.joy && touchSt.joy.id === t.identifier) { touchSt.joy = null; keys.KeyW = keys.KeyA = keys.KeyS = keys.KeyD = false; touchEls.base.classList.remove('act'); touchEls.base.style.left = '100px'; touchEls.base.style.top = (innerHeight - 100) + 'px'; touchEls.knob.style.transform = ''; continue; }
       if (touchSt.look.delete(t.identifier)) continue;
@@ -4372,7 +4563,7 @@ if (IS_TOUCH) {
   };
   root.addEventListener('touchend', end, { passive: false }); root.addEventListener('touchcancel', end, { passive: false });
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault());
-  touchReleaseAll(); addEventListener('resize', () => { if (!touchSt.joy) touchReleaseAll(); });
+  touchReleaseAll(); addEventListener('resize', () => { touchApplyLayout(); if (!touchSt.joy) touchReleaseAll(); });
   document.addEventListener('contextmenu', e => e.preventDefault());
 }
 // 每帧调用：显示 / 隐藏触屏层、按当前状态切换按钮文字与可见性、竖屏时提示横屏
@@ -4382,9 +4573,9 @@ function touchSync() {
   const portrait = innerHeight > innerWidth;
   touchEls.rotate.classList.toggle('hidden', !portrait);
   if (portrait && state === 'play') pauseGame();
-  const show = state === 'play' && !buyOpen && !portrait;
+  const show = touchEdit || (state === 'play' && !buyOpen && !portrait);
   if (show !== touchShown) { touchShown = show; touchEls.root.classList.toggle('hidden', !show); if (!show) touchReleaseAll(); }
-  if (!show) return;
+  if (!show || touchEdit) return;
   const p = player, dead = !p.alive, thr = !dead && WPN[p.cur].throwable;
   let use = false;
   if (dead) use = canPossess() && !!specTarget() && specTarget().bot;
