@@ -4019,7 +4019,8 @@ async function decodeDesc(code) {
 // ---- 邀请码信令：经公共 MQTT（WebSocket）服务器自动交换 WebRTC 握手信息 ----
 // GitHub Pages 这类静态托管没有自己的服务器，只能借公共信令转发 offer / answer；握手完成后游戏数据走 WebRTC 直连，不再经过信令。
 // 同时连接多个服务器（任意一个通就行），消息在每个已连上的服务器上都发一遍，接收端去重。主题用邀请码的哈希，不直接暴露邀请码。
-const SIG_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+// 0.peerjs.com 走 443 端口（和普通 HTTPS 网站一样），公司 / 校园网封了 8084 等非常用端口时靠它
+const SIG_BROKERS = ['wss://0.peerjs.com/peerjs', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 去掉容易看错的 0 O 1 I L
 const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 const validCode = c => c.length === 6 && [...c].every(ch => CODE_CHARS.includes(ch));
@@ -4070,8 +4071,34 @@ function mqttOpen(url, topics, onMsg) {
         }
       }
     };
-    ws.onerror = () => fin(null);
+    ws.onerror = () => { if (!done) console.info('信令服务器连不上：', url); fin(null); };
     ws.onclose = () => { const was = conn.alive; conn.alive = false; clearInterval(ping); fin(null); if (was && conn.onDrop) conn.onDrop(); };
+  });
+}
+// PeerJS 公共信令服务器（只用它的消息转发，不加载 PeerJS 库）：每个"主题"对应一个 peer id，发消息 = 发给该 id
+const pjId = topic => 'sct' + hashHex('pj:' + topic) + hashHex('pj2:' + topic).slice(0, 8);
+function peerjsOpen(url, topics, onMsg) {
+  return new Promise(res => {
+    let ws, done = false, hb = 0;
+    const conn = { url, alive: false, onDrop: null,
+      pub(topic, str) { if (conn.alive && ws.readyState === 1) try { ws.send(JSON.stringify({ type: 'OFFER', dst: pjId(topic), payload: str })); } catch (e) { /* 忽略 */ } },
+      close() { conn.alive = false; clearInterval(hb); try { ws.close(); } catch (e) { /* 忽略 */ } } };
+    const fin = v => { if (!done) { done = true; clearTimeout(to); res(v); } };
+    const to = setTimeout(() => { fin(null); conn.close(); }, 7000);
+    const tok = randStr(10, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    try { ws = new WebSocket(`${url}?key=peerjs&id=${pjId(topics[0])}&token=${tok}&version=1.5.4`); } catch (e) { fin(null); return; }
+    ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (!m) return;
+      if (m.type === 'OPEN') { conn.alive = true; hb = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 15000); fin(conn); }
+      else if (m.type === 'ID-TAKEN' || m.type === 'ERROR') { console.info('信令服务器拒绝：', url, m.type, m.payload && m.payload.msg); fin(null); conn.close(); }
+      else if (m.type === 'OFFER' && typeof m.payload === 'string') {
+        let o; try { o = JSON.parse(m.payload); } catch (err) { return; }
+        if (o && typeof o === 'object') try { onMsg(topics[0], o); } catch (err) { console.warn('sig', err); }
+      }
+    };
+    ws.onerror = () => { if (!done) console.info('信令服务器连不上：', url); fin(null); };
+    ws.onclose = () => { const was = conn.alive; conn.alive = false; clearInterval(hb); fin(null); if (was && conn.onDrop) conn.onDrop(); };
   });
 }
 // 打开信令：并行连接所有服务器，第一个连上就返回（其余的稍后自动加入）；全部失败返回 null。掉线的服务器会自动重连
@@ -4082,7 +4109,7 @@ function openSignal(topics, onMsg) {
   return new Promise(res => {
     let left = SIG_BROKERS.length;
     const retry = (url, ms) => setTimeout(() => { if (!sig.closed) connect(url, false); }, ms);
-    const connect = (url, first) => mqttOpen(url, topics, onMsg).then(c => {
+    const connect = (url, first) => (url.endsWith('/peerjs') ? peerjsOpen : mqttOpen)(url, topics, onMsg).then(c => {
       if (first) left--;
       if (c) {
         if (sig.closed) { c.close(); return; }
@@ -4112,7 +4139,7 @@ async function openHostRoom() {
   const sig = await openSignal([base + '/h'], (t, m) => hostOnSignal(base, m));
   roomSigBusy = false;
   if (!(uiMode === 'host' || net.role === 'host') || myRoomCode() !== code) { if (sig) sig.close(); if (myRoomCode() !== code && uiMode === 'host') openHostRoom(); return; }
-  if (!sig) { hostStatus('无法连接信令服务器（需要能上网）。没有外网时请展开下方「手动连接码」'); return; }
+  if (!sig) { hostStatus('无法连接信令服务器：当前网络可能屏蔽了它们（公司 / 校园网常见），可换手机热点再试，或展开下方「手动连接码」'); return; }
   roomSig = sig; roomSigCode = code;
   hostStatus('✔ 房间已开放：把邀请码发给朋友即可加入');
 }
@@ -4170,7 +4197,7 @@ async function joinByCode() {
   });
   if (net.host !== h || ended) { if (sig) sig.close(); return; }
   joinSig = sig;
-  if (!sig) { fail('无法连接信令服务器（需要能上网）。没有外网时请展开下方「手动连接码」'); return; }
+  if (!sig) { fail('无法连接信令服务器：当前网络可能屏蔽了它们（公司 / 校园网常见），可换手机热点再试，或展开下方「手动连接码」'); return; }
   joinStatus('正在寻找房间…');
   try { await h.pc.setLocalDescription(await h.pc.createOffer()); await waitIce(h.pc); }
   catch (e) { fail('生成连接信息失败：' + e.message); return; }
