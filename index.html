@@ -48,6 +48,11 @@
   .netcol .opt{display:inline-block;margin:2px 4px 2px 0;padding:5px 12px}
   .hint{color:#999;font-size:12px;margin:2px 0 6px;line-height:1.45}
   .stat{color:#8fd0ff;min-height:18px;margin-top:4px}
+  .codeBox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
+  #roomCode{font:bold 28px/1.1 Consolas,monospace;letter-spacing:6px;color:#f3c463;background:#15120d;border:1px solid #6a5a40;border-radius:4px;padding:4px 10px;user-select:text}
+  #codeIn{font:bold 22px Consolas,monospace;letter-spacing:5px;text-transform:uppercase;width:150px;background:#15120d;color:#f3c463;border:1px solid #6a5a40;border-radius:4px;padding:4px 8px}
+  .netcol details{margin-top:8px;color:#999;font-size:12px}.netcol summary{cursor:pointer;color:#b8a888}
+  #nickMsg{font-size:12px;color:#ff9a7a;margin-left:6px}#nickMsg.ok{color:#7fe08f}
   #nick{background:#15120d;color:#eee;border:1px solid #6a5a40;border-radius:4px;padding:5px 8px;width:140px}
   .locked .opt:not(.sel){opacity:.35;pointer-events:none}
   #skinOpts .opt{padding:5px 9px;font-size:13px}
@@ -187,7 +192,7 @@
     <div class="mainBtns">
       <div class="mbtn" data-go="match"><b>开始对战</b><small>单机 5 v 5 · 机器人队友与对手 · 先赢 8 回合</small></div>
       <div class="mbtn" data-go="range"><b>训练场</b><small>固定靶 / 移动靶 · 免费购买任意武器</small></div>
-      <div class="mbtn" data-go="online"><b>联机对战</b><small>同一局域网 · 复制连接码，无需服务器</small></div>
+      <div class="mbtn" data-go="online"><b>联机对战</b><small>同一局域网 · 一个邀请码，多人加入</small></div>
       <div class="mbtn" data-go="settings"><b>设置</b><small>鼠标灵敏度 · 操作说明</small></div>
     </div>
   </div>
@@ -197,7 +202,7 @@
     <div id="ovMsg"></div>
     <div class="cols"><div class="col">
     <div class="row" id="modeRow"><span>方式</span><div class="opt" data-mode="host">创建房间</div><div class="opt" data-mode="join">加入房间</div></div>
-    <div class="row hidden" id="nickRow"><span>昵称</span><input id="nick" maxlength="10" value="玩家"></div>
+    <div class="row hidden" id="nickRow"><span>昵称</span><input id="nick" maxlength="10" value="玩家" title="回车或点别处确认；房间内昵称不能重复"><span id="nickMsg"></span></div>
     <div class="row" id="teamRow"><span>阵营</span><div class="opt sel" data-team="CT">CT 反恐精英（防守）</div><div class="opt" data-team="T">T 恐怖分子（进攻）</div></div>
     <div class="row" id="mapRow"><span>地图</span><div id="mapOpts" style="display:flex;gap:10px"></div></div>
     <div class="row" id="skinRow"><span>外观</span><div id="skinOpts" style="display:flex;gap:6px;flex-wrap:wrap;width:300px"></div><canvas id="skinPrev" width="52" height="76"></canvas></div>
@@ -208,22 +213,29 @@
   <div class="col netcol hidden" id="netCol">
     <div id="roomBox" class="hidden"><div class="roomHead"><b>房间成员</b><span id="roomCount"></span></div><div id="roomList"></div></div>
     <div id="hostPanel">
-      <div class="hint">每位要加入的玩家需要单独一轮：① 生成邀请码发给对方 → ② 对方回传回复码 → ③ 粘贴并确认。对局开始后也能继续邀请，进来的人会替换掉一个机器人。</div>
-      <div class="opt" id="btnOffer">① 生成邀请码</div><div class="opt" id="cpOffer">复制</div>
-      <textarea id="offerOut" readonly placeholder="邀请码会显示在这里"></textarea>
-      <textarea id="answerIn" placeholder="③ 把对方的回复码粘贴到这里"></textarea>
-      <div class="opt" id="btnAccept">③ 确认连接</div>
+      <div class="codeBox"><span>邀请码</span><b id="roomCode">······</b><div class="opt" id="cpCode">复制</div><div class="opt hidden" id="cpLink">复制链接</div><div class="opt" id="newCode">换一个</div></div>
+      <div class="hint">把这个邀请码发给朋友，所有人都用同一个码加入，无需逐个确认。对局开始后也能继续加入，进来的人会替换掉一个机器人。</div>
       <div class="stat" id="hostStatus"></div>
+      <details id="hostManual"><summary>没有外网？使用手动连接码（每人单独一轮）</summary>
+        <div class="hint">① 生成连接码发给对方 → ② 对方回传回复码 → ③ 粘贴并确认。</div>
+        <div class="opt" id="btnOffer">① 生成连接码</div><div class="opt" id="cpOffer">复制</div>
+        <textarea id="offerOut" readonly placeholder="连接码会显示在这里"></textarea>
+        <textarea id="answerIn" placeholder="③ 把对方的回复码粘贴到这里"></textarea>
+        <div class="opt" id="btnAccept">③ 确认连接</div>
+      </details>
     </div>
     <div id="joinPanel">
-      <div class="hint">① 把房主发来的邀请码粘贴到下面 → ② 生成回复码并发回给房主 → 等待房主确认并开始。</div>
-      <textarea id="offerIn" placeholder="① 粘贴房主的邀请码"></textarea>
-      <div class="opt" id="btnAnswer">② 生成回复码</div><div class="opt" id="cpAnswer">复制</div>
-      <textarea id="answerOut" readonly placeholder="回复码会显示在这里"></textarea>
+      <div class="codeBox"><span>邀请码</span><input id="codeIn" maxlength="6" placeholder="6 位" autocomplete="off" spellcheck="false"><div class="opt" id="btnJoin">加入房间</div></div>
       <div class="opt hidden" id="btnReady">准备</div>
       <div class="stat" id="joinStatus"></div>
+      <details id="joinManual"><summary>没有外网？使用手动连接码</summary>
+        <div class="hint">① 把房主发来的连接码粘贴到下面 → ② 生成回复码并发回给房主 → 等待房主确认。</div>
+        <textarea id="offerIn" placeholder="① 粘贴房主的连接码"></textarea>
+        <div class="opt" id="btnAnswer">② 生成回复码</div><div class="opt" id="cpAnswer">复制</div>
+        <textarea id="answerOut" readonly placeholder="回复码会显示在这里"></textarea>
+      </details>
     </div>
-    <div class="hint" style="margin-top:6px">仅限同一局域网，无需服务器。连接码可通过聊天软件发送。</div>
+    <div class="hint" style="margin-top:6px">游戏数据走局域网直连；邀请码握手需要能上网（经公共信令服务器转发，只传连接信息）。</div>
   </div>
     </div>
     <div class="btns"><div class="btn" id="btnStart">开始游戏</div><div class="btn hidden" id="btnRestart">重新开局</div>
@@ -1417,12 +1429,14 @@ function buildRoster(humans) {
     if (teams[t].length < 5) teams[t].push(h);
   }
   const list = []; let id = 0;
+  const used = new Set(humans.map(h => h.name));   // 机器人不和真人重名
   for (const team of ['CT', 'T']) {
     let bi = 0;
+    const botName = () => { const n = NAMES[team][bi++]; return used.has(n) ? n + '[AI]' : n; };
     for (let i = 0; i < 5; i++) {
       const h = teams[team][i];
       list.push(h ? { id: id++, team, name: h.name, human: true, peer: h.peer || null, self: !h.peer, skin: skinIdx(h.sk && h.sk[team]) }
-        : { id: id++, team, name: NAMES[team][bi++], human: false, peer: null, self: false, skin: (Math.random() * 4) | 0 });
+        : { id: id++, team, name: botName(), human: false, peer: null, self: false, skin: (Math.random() * 4) | 0 });
     }
   }
   return list;
@@ -3745,6 +3759,16 @@ function hostOnMsg(p, m) {
     case 'hello': hostOnHello(p, m); break;
     case 'team': p.team = m.team === 'T' ? 'T' : 'CT'; refreshLobby(); break;
     case 'ready': if (p.hello) { p.ready = !!m.v; refreshLobby(); } break;
+    case 'nick': {   // 改昵称：房主统一校验，房间内不能重名
+      if (!p.hello) break;
+      const n = cleanNick(m.name);
+      if (!n) { sendR(p, { t: 'nickErr', s: '昵称不能为空', name: p.name }); break; }
+      if (nameTaken(n, p.pid)) { sendR(p, { t: 'nickErr', s: `“${n}”已被房间里的其他人使用`, name: p.name }); break; }
+      const old = p.name; p.name = n; sendR(p, { t: 'nickOk', name: n });
+      if (p.char && p.char.remote === p) { p.char.name = n; broadcastRoster(); }
+      refreshLobby(); if (old !== n) hostStatus(`${old} 改名为 ${n}`);
+      break;
+    }
     case 'in': hostOnInput(p, m); break;
     case 'shot': hostOnShot(p, m); break;
     case 'throw': {
@@ -3775,8 +3799,8 @@ function hostOnMsg(p, m) {
 function hostOnHello(p, m) {
   if (p.hello) return;
   if (1 + net.peers.filter(q => q.hello && q.open).length >= 10) { sendR(p, { t: 'full' }); setTimeout(() => hostPeerLeft(p), 800); return; }
-  p.hello = true; p.name = String(m.name || '').trim().slice(0, 10) || '玩家'; p.team = m.team === 'T' ? 'T' : 'CT'; p.sk = cleanSkins(m.sk);
-  p.ready = false; sendR(p, { t: 'welcome', pid: p.pid });
+  p.hello = true; p.name = uniqueName(cleanNick(m.name) || '玩家', p.pid); p.team = m.team === 'T' ? 'T' : 'CT'; p.sk = cleanSkins(m.sk);
+  p.ready = false; sendR(p, { t: 'welcome', pid: p.pid, name: p.name });
   refreshLobby(); hostStatus(`✔ ${p.name} 已连接`);
   if (net.inMatch) joinMidMatch(p);
 }
@@ -3840,7 +3864,14 @@ function sendInput() {
 }
 function clientOnMsg(m) {
   switch (m.t) {
-    case 'welcome': net.pid = m.pid | 0; net.myReady = false; joinStatus('✔ 已进入房间，等待房主开始（现在仍可切换阵营）'); break;
+    case 'welcome': {
+      net.pid = m.pid | 0; net.myReady = false; joinStatus('✔ 已进入房间，等待房主开始（现在仍可切换阵营）');
+      const n = cleanNick(m.name);
+      if (n && n !== net.name) { nickMsg(`“${net.name}”已有人使用，已自动改为“${n}”`); net.name = n; nickEl.value = n; }
+      clientSigDone(); break;
+    }
+    case 'nickOk': net.name = cleanNick(m.name) || net.name; nickEl.value = net.name; saveNick(); nickMsg('✔ 昵称已修改', true); break;
+    case 'nickErr': nickMsg(String(m.s || '昵称不可用')); if (m.name) net.name = cleanNick(m.name) || net.name; nickEl.value = net.name; break;
     case 'lobby': {
       if (!Array.isArray(m.l)) break;
       net.pid = m.you | 0; net.lobby = m.l.map(([id, name, team, ready, host, inM]) => ({ id, name: String(name), team: team === 'T' ? 'T' : 'CT', ready: !!ready, host: !!host, inMatch: !!inM }));
@@ -3932,7 +3963,8 @@ function hostLost() {
 
 // ---- WebRTC 与连接码 ----
 function makePeer() {
-  const pc = new RTCPeerConnection({ iceServers: [] });   // 局域网直连，不需要 STUN / TURN
+  // 局域网直连靠本机候选地址即可；加上 STUN 后部分不同网络之间也可能打通（连不上 STUN 也不影响局域网）
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.l.google.com:19302'] }] });
   const r = pc.createDataChannel('r', { negotiated: true, id: 0 });                                  // 可靠：事件 / 开局 / 射击
   const u = pc.createDataChannel('u', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }); // 不可靠：快照 / 输入
   return { pc, r, u, pid: ++peerSeq, seen: performance.now(), ready: false, open: false, hello: false, name: '', team: 'CT', char: null, lastIn: -1, gone: false };
@@ -3984,6 +4016,193 @@ async function decodeDesc(code) {
   return { type: o.t, sdp: o.s };
 }
 
+// ---- 邀请码信令：经公共 MQTT（WebSocket）服务器自动交换 WebRTC 握手信息 ----
+// GitHub Pages 这类静态托管没有自己的服务器，只能借公共信令转发 offer / answer；握手完成后游戏数据走 WebRTC 直连，不再经过信令。
+// 同时连接多个服务器（任意一个通就行），消息在每个已连上的服务器上都发一遍，接收端去重。主题用邀请码的哈希，不直接暴露邀请码。
+const SIG_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 去掉容易看错的 0 O 1 I L
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+const validCode = c => c.length === 6 && [...c].every(ch => CODE_CHARS.includes(ch));
+const randStr = (n, al = CODE_CHARS) => { const a = crypto.getRandomValues(new Uint8Array(n)); return [...a].map(v => al[v % al.length]).join(''); };
+function hashHex(s) {   // cyrb53：两路 32 位混合，够用来做主题名
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+const sigBase = code => 'sctfps/v2/' + hashHex('sct-fps-room:' + code);
+// 极简 MQTT 3.1.1 客户端（只用到 QoS 0 的 CONNECT / SUBSCRIBE / PUBLISH / PING）
+const utf8 = s => new TextEncoder().encode(s);
+const mqStr = s => { const b = utf8(s); return [b.length >> 8, b.length & 255, ...b]; };
+function mqPkt(head, body) {
+  const len = []; let n = body.length;
+  do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; len.push(d); } while (n);
+  const out = new Uint8Array(1 + len.length + body.length); out[0] = head; out.set(len, 1); out.set(body, 1 + len.length); return out;
+}
+function mqttOpen(url, topics, onMsg) {
+  return new Promise(res => {
+    let ws, done = false, buf = new Uint8Array(0), ping = 0;
+    const conn = { url, alive: false, onDrop: null,
+      pub(topic, str) { if (conn.alive && ws.readyState === 1) try { ws.send(mqPkt(0x30, [...mqStr(topic), ...utf8(str)])); } catch (e) { /* 忽略 */ } },
+      close() { conn.alive = false; clearInterval(ping); try { ws.close(); } catch (e) { /* 忽略 */ } } };
+    const fin = v => { if (!done) { done = true; clearTimeout(to); res(v); } };
+    const to = setTimeout(() => { fin(null); conn.close(); }, 7000);
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { fin(null); return; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => ws.send(mqPkt(0x10, [...mqStr('MQTT'), 4, 2, 0, 120, ...mqStr('sct' + randStr(12, 'abcdefghijklmnopqrstuvwxyz0123456789'))]));
+    ws.onmessage = e => {
+      const a = new Uint8Array(e.data), nb = new Uint8Array(buf.length + a.length); nb.set(buf); nb.set(a, buf.length); buf = nb;
+      while (buf.length >= 2) {
+        let len = 0, mul = 1, i = 1, d;
+        do { if (i >= buf.length) return; d = buf[i++]; len += (d & 127) * mul; mul *= 128; } while (d & 128);
+        if (buf.length < i + len) return;
+        const type = buf[0] >> 4, qos = (buf[0] >> 1) & 3, body = buf.slice(i, i + len); buf = buf.slice(i + len);
+        if (type === 2) {   // CONNACK
+          if (body[1] !== 0) { fin(null); conn.close(); return; }
+          ws.send(mqPkt(0x82, [0, 1, ...topics.flatMap(t => [...mqStr(t), 0])]));
+        } else if (type === 9) {   // SUBACK
+          conn.alive = true; ping = setInterval(() => { if (ws.readyState === 1) ws.send(new Uint8Array([0xC0, 0])); }, 40000); fin(conn);
+        } else if (type === 3) {   // PUBLISH
+          const tl = (body[0] << 8) | body[1], topic = new TextDecoder().decode(body.subarray(2, 2 + tl));
+          let m; try { m = JSON.parse(new TextDecoder().decode(body.subarray(2 + tl + (qos ? 2 : 0)))); } catch (err) { continue; }
+          if (m && typeof m === 'object') try { onMsg(topic, m); } catch (err) { console.warn('sig', err); }
+        }
+      }
+    };
+    ws.onerror = () => fin(null);
+    ws.onclose = () => { const was = conn.alive; conn.alive = false; clearInterval(ping); fin(null); if (was && conn.onDrop) conn.onDrop(); };
+  });
+}
+// 打开信令：并行连接所有服务器，第一个连上就返回（其余的稍后自动加入）；全部失败返回 null。掉线的服务器会自动重连
+function openSignal(topics, onMsg) {
+  const sig = { conns: [], closed: false,
+    pub(topic, o) { const s = JSON.stringify(o); for (const c of sig.conns) c.pub(topic, s); },
+    close() { sig.closed = true; for (const c of sig.conns) c.close(); sig.conns = []; } };
+  return new Promise(res => {
+    let left = SIG_BROKERS.length;
+    const retry = (url, ms) => setTimeout(() => { if (!sig.closed) connect(url, false); }, ms);
+    const connect = (url, first) => mqttOpen(url, topics, onMsg).then(c => {
+      if (first) left--;
+      if (c) {
+        if (sig.closed) { c.close(); return; }
+        sig.conns.push(c); res(sig);
+        c.onDrop = () => { sig.conns = sig.conns.filter(x => x !== c); retry(url, 4000); };
+      } else if (first && !left && !sig.conns.length) { sig.closed = true; res(null); }
+      else retry(url, 15000);
+    });
+    for (const u of SIG_BROKERS) connect(u, true);
+  });
+}
+
+// 房主：房间一直开放，同一个邀请码可以被任意多人使用
+let roomSig = null, roomSigCode = '', roomSigBusy = false;
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 隐私模式 / file:// 下可能不可用 */ } };
+function myRoomCode() { let c = normCode(lsGet('sct.roomCode')); if (!validCode(c)) { c = randStr(6); lsSet('sct.roomCode', c); } return c; }
+const shareLink = code => /^https?:$/.test(location.protocol) ? location.origin + location.pathname + '#room=' + code : '';
+async function openHostRoom() {
+  const code = myRoomCode();
+  $('roomCode').textContent = code; $('cpLink').classList.toggle('hidden', !shareLink(code));
+  if (roomSig && roomSigCode === code) return;
+  if (roomSigBusy) return; roomSigBusy = true;
+  if (roomSig) { roomSig.close(); roomSig = null; }
+  hostStatus('正在开放房间…');
+  const base = sigBase(code);
+  const sig = await openSignal([base + '/h'], (t, m) => hostOnSignal(base, m));
+  roomSigBusy = false;
+  if (!(uiMode === 'host' || net.role === 'host') || myRoomCode() !== code) { if (sig) sig.close(); if (myRoomCode() !== code && uiMode === 'host') openHostRoom(); return; }
+  if (!sig) { hostStatus('无法连接信令服务器（需要能上网）。没有外网时请展开下方「手动连接码」'); return; }
+  roomSig = sig; roomSigCode = code;
+  hostStatus('✔ 房间已开放：把邀请码发给朋友即可加入');
+}
+function closeHostRoom() { if (roomSig) roomSig.close(); roomSig = null; roomSigCode = ''; }
+async function hostOnSignal(base, m) {
+  if (m.k !== 'join' || typeof m.cid !== 'string' || !/^[a-z0-9]{8,16}$/.test(m.cid) || typeof m.sdp !== 'string' || m.sdp.length > 20000) return;
+  const reply = o => { if (roomSig) roomSig.pub(base + '/c/' + m.cid, o); };
+  const old = net.peers.find(p => p.cid === m.cid);
+  if (old) { if (old.ans && !old.open) reply({ k: 'ans', sdp: old.ans }); return; }   // 重发的 / 从别的服务器转来的同一请求
+  if (net.peers.filter(p => !p.hello).length >= 4) { reply({ k: 'err', s: '房主这边正在连接的人太多，请稍后再试' }); return; }
+  if (1 + net.peers.filter(p => p.hello && p.open).length >= 10) { reply({ k: 'err', s: '房间已满（最多 10 名真人）' }); return; }
+  if (net.role === 'client') return;
+  if (net.role === 'solo') becomeHost();
+  const p = makePeer(); p.cid = m.cid;
+  wirePeer(p, () => {}, msg => hostOnMsg(p, msg), () => hostPeerLeft(p));
+  net.peers.push(p); refreshLobby();
+  try {
+    await p.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
+    await p.pc.setLocalDescription(await p.pc.createAnswer());
+    await waitIce(p.pc);
+    if (p.gone) return;
+    p.ans = p.pc.localDescription.sdp; reply({ k: 'ans', sdp: p.ans });
+  } catch (e) { console.warn('join', e); hostPeerLeft(p); return; }
+  setTimeout(() => { if (!p.hello && !p.gone) hostPeerLeft(p); }, 20000);
+}
+
+// 加入者：输入邀请码 → 生成 offer 发到房间 → 收到 answer → 建立直连
+let joinSig = null, joinBusy = false;
+function clientSigDone() { if (joinSig) { joinSig.close(); joinSig = null; } }
+async function joinByCode() {
+  const code = normCode($('codeIn').value); $('codeIn').value = code;
+  if (!validCode(code)) { joinStatus('请输入房主给的 6 位邀请码'); return; }
+  if (!window.RTCPeerConnection || !window.WebSocket) { joinStatus('此浏览器不支持 WebRTC'); return; }
+  if (net.host && net.host.open) { joinStatus('已经在房间里了'); return; }
+  if (joinBusy) return;   // 正在加入
+  if (net.host) { net.host.gone = true; try { net.host.pc.close(); } catch (e) { /* 已关闭 */ } net.host = null; }
+  commitNick(); joinBusy = true;
+  const cid = randStr(12, 'abcdefghijklmnopqrstuvwxyz0123456789'), base = sigBase(code);
+  net.role = 'client'; net.pid = -1; net.lobby = null; net.inMatch = false; net.started = false; net.lost = false; refreshMenu();
+  const h = makePeer(); net.host = h;
+  let answered = false, ended = false;
+  const fail = s => { if (ended) return; ended = true; joinBusy = false; clientSigDone(); if (net.host === h) { h.gone = true; try { h.pc.close(); } catch (e) { /* 已关闭 */ } net.host = null; net.role = 'solo'; refreshMenu(); } joinStatus(s); };
+  wirePeer(h, () => { ended = true; joinBusy = false; clientSigDone(); joinStatus('已连接，正在进入房间…'); sendR(h, { t: 'hello', name: net.name, team: cfg.team, sk: cfg.skin }); }, clientOnMsg, () => {
+    if (h.gone) return;
+    if (h.open) { h.gone = true; hostLost(); } else fail('直连失败：请确认和房主在同一局域网（同一 Wi-Fi / 路由器）后重试');
+  });
+  joinStatus('正在连接信令服务器…');
+  const sig = await openSignal([base + '/c/' + cid], async (t, m) => {
+    if (ended || answered) return;
+    if (m.k === 'err') { fail(String(m.s || '无法加入')); return; }
+    if (m.k !== 'ans' || typeof m.sdp !== 'string') return;
+    answered = true; joinStatus('已找到房间，正在建立局域网直连…');
+    try { await h.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); } catch (e) { fail('连接失败：' + e.message); return; }
+    setTimeout(() => { if (!h.open) fail('直连超时：请确认和房主在同一局域网（同一 Wi-Fi / 路由器）后重试'); }, 15000);
+  });
+  if (net.host !== h || ended) { if (sig) sig.close(); return; }
+  joinSig = sig;
+  if (!sig) { fail('无法连接信令服务器（需要能上网）。没有外网时请展开下方「手动连接码」'); return; }
+  joinStatus('正在寻找房间…');
+  try { await h.pc.setLocalDescription(await h.pc.createOffer()); await waitIce(h.pc); }
+  catch (e) { fail('生成连接信息失败：' + e.message); return; }
+  const msg = { k: 'join', cid, sdp: h.pc.localDescription.sdp };
+  for (let i = 0; i < 6 && !answered && !ended && joinSig === sig; i++) { sig.pub(base + '/h', msg); await new Promise(r => setTimeout(r, 2000)); }
+  if (!answered) fail('找不到房间：请核对邀请码，并确认房主停留在联机房间页面');
+}
+
+// 昵称：本机保存；联机时由房主校验唯一性
+const cleanNick = s => String(s || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 10);
+const nickKey = s => cleanNick(s).toLowerCase();
+function nameTaken(name, exceptPid) {
+  const k = nickKey(name);
+  if (exceptPid !== 0 && nickKey(net.name) === k) return true;
+  return net.peers.some(p => p.hello && !p.gone && p.pid !== exceptPid && nickKey(p.name) === k);
+}
+function uniqueName(name, pid) {
+  if (!nameTaken(name, pid)) return name;
+  for (let i = 2; ; i++) { const n = name.slice(0, 10 - String(i).length) + i; if (!nameTaken(n, pid)) return n; }
+}
+function nickMsg(s, ok) { const e = $('nickMsg'); e.textContent = s; e.classList.toggle('ok', !!ok); clearTimeout(nickMsg.t); if (s) nickMsg.t = setTimeout(() => { e.textContent = ''; }, 5000); }
+const saveNick = () => lsSet('sct.nick', net.name);
+function commitNick() {
+  const n = cleanNick(nickEl.value);
+  if (!n) { nickMsg('昵称不能为空'); nickEl.value = net.name; return; }
+  if (net.role === 'client' && net.host && net.host.open && net.pid >= 0) { if (n !== net.name) { sendR(net.host, { t: 'nick', name: n }); nickMsg('正在修改…', true); } return; }
+  if (net.role === 'host' && nameTaken(n, 0)) { nickMsg(`“${n}”已被房间里的其他人使用`); nickEl.value = net.name; return; }
+  const changed = n !== net.name; net.name = n; saveNick();
+  if (net.role === 'host' && changed) { nickMsg('✔ 昵称已修改', true); if (player && player.isPlayer) { player.name = n; broadcastRoster(); } }
+  if (uiMode === 'host') refreshLobby();
+}
+
 // ---- 大厅界面 ----
 const $ = id => document.getElementById(id);
 const nickEl = $('nick'), offerOut = $('offerOut'), answerIn = $('answerIn'), offerIn = $('offerIn'), answerOut = $('answerOut');
@@ -3991,7 +4210,7 @@ const hostStatus = s => { $('hostStatus').textContent = s; }, joinStatus = s => 
 const nickName = () => (nickEl.value.trim() || '玩家').slice(0, 10);
 // 房间成员列表 + 准备：房主维护权威列表，变化时广播给所有已进房的玩家；加入者点「准备」告知房主，房主必须等全员准备才能开始（对局中途加入不需要准备）
 function lobbyData() {
-  const list = [{ id: 0, name: net.role === 'host' ? net.name : nickName(), team: cfg.team, ready: true, host: true, inMatch: net.inMatch }];
+  const list = [{ id: 0, name: net.name, team: cfg.team, ready: true, host: true, inMatch: net.inMatch }];
   for (const p of net.peers) {
     if (p.gone) continue;
     if (p.hello && p.open) list.push({ id: p.pid, name: p.name, team: p.team, ready: !!p.ready, host: false, inMatch: net.inMatch });
@@ -4053,7 +4272,7 @@ function refreshMenu() {
   const inGame = menuCtx === 'msg', online = uiMode !== 'solo', rng = inGame ? game.mode === 'range' : menuCtx === 'range', hide = (id, h) => $(id).classList.toggle('hidden', h);
   $('scrTitle').textContent = rng ? '训练场' : online ? '联机对战' : inGame ? '单机对战' : '开始对战';
   document.querySelectorAll('[data-mode]').forEach(e => e.classList.toggle('sel', e.dataset.mode === uiMode));
-  $('modeRow').classList.toggle('locked', net.role !== 'solo');
+  $('modeRow').classList.toggle('locked', !canLeaveRoom());
   hide('modeRow', !online); hide('nickRow', !online); hide('netCol', !online);
   hide('hostPanel', uiMode !== 'host'); hide('joinPanel', uiMode !== 'join');
   hide('diffRow', rng || uiMode === 'join'); hide('mapRow', rng || uiMode === 'join'); hide('rangeInfo', !rng);
@@ -4063,16 +4282,34 @@ function refreshMenu() {
   btnRestart.textContent = rng ? '重置训练场' : '重新开局';
   hide('btnRestart', !(state === 'paused' && uiMode !== 'join'));
   hide('btnSettings', !inGame);
-  $('btnBack').textContent = inGame ? '返回主菜单' : '返回'; hide('btnBack', net.role !== 'solo');
+  $('btnBack').textContent = inGame ? '返回主菜单' : '返回'; hide('btnBack', !canLeaveRoom());
+  $('codeIn').disabled = $('btnJoin').classList.toggle('disabled', net.role === 'client');
   if (uiMode === 'host') refreshLobby();
   else if (uiMode === 'join' && net.lobby) renderRoom(net.lobby, net.pid);
   else hide('roomBox', true);
   refreshReadyBtn();
 }
-document.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click', () => { if (net.role !== 'solo') return; uiMode = el.dataset.mode; refreshMenu(); }));   // 仅联机：创建 / 加入
-nickEl.addEventListener('input', () => { if (uiMode === 'host') refreshLobby(); });
+// 房主还没有任何人连进来、也没开局时，可以随时退回（切到「加入房间」或返回主菜单）
+const canLeaveRoom = () => net.role === 'solo' || (net.role === 'host' && !net.peers.length && state === 'menu');
+function leaveEmptyRoom() {
+  closeHostRoom();
+  if (net.role === 'host') {
+    if (net.pending) { net.pending.gone = true; try { net.pending.pc.close(); } catch (e) { /* 已关闭 */ } net.pending = null; }
+    net.role = 'solo'; offerOut.value = ''; answerIn.value = '';
+  }
+}
+document.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click', () => {   // 仅联机：创建 / 加入
+  if (!canLeaveRoom() || el.dataset.mode === uiMode) return;
+  uiMode = el.dataset.mode;
+  if (uiMode === 'host') openHostRoom(); else leaveEmptyRoom();
+  refreshMenu();
+}));
+nickEl.value = cleanNick(lsGet('sct.nick')) || '玩家'; net.name = nickEl.value;
+nickEl.addEventListener('input', () => { if (net.role === 'solo') { net.name = cleanNick(nickEl.value) || '玩家'; if (uiMode === 'host') refreshLobby(); } });
+nickEl.addEventListener('change', commitNick);
+nickEl.addEventListener('keydown', e => { if (e.key === 'Enter') nickEl.blur(); });
 function becomeHost() {
-  net.role = 'host'; net.name = nickName();
+  net.role = 'host'; net.name = cleanNick(nickEl.value) || net.name;
   if (player && player.isPlayer) player.name = net.name;
   refreshMenu();
 }
@@ -4143,6 +4380,19 @@ $('btnAccept').addEventListener('click', hostAccept);
 $('btnAnswer').addEventListener('click', joinMakeAnswer);
 $('cpOffer').addEventListener('click', () => copyText(offerOut, hostStatus));
 $('cpAnswer').addEventListener('click', () => copyText(answerOut, joinStatus));
+async function copyStr(s, say) {
+  try { await navigator.clipboard.writeText(s); say('已复制到剪贴板'); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); say(ok ? '已复制到剪贴板' : '复制失败，请手动抄写：' + s); }
+}
+$('cpCode').addEventListener('click', () => copyStr(myRoomCode(), hostStatus));
+$('cpLink').addEventListener('click', () => copyStr(shareLink(myRoomCode()), hostStatus));
+$('newCode').addEventListener('click', () => {
+  lsSet('sct.roomCode', randStr(6)); closeHostRoom(); openHostRoom();
+  if (net.peers.length) hostStatus('已换新邀请码：已在房间里的人不受影响，新加入的人请用新码');
+});
+$('btnJoin').addEventListener('click', joinByCode);
+$('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') joinByCode(); });
+$('codeIn').addEventListener('input', () => { const el = $('codeIn'), v = normCode(el.value); if (v !== el.value) el.value = v; });
 addEventListener('beforeunload', () => { for (const p of [...net.peers, net.pending, net.host]) if (p) try { p.pc.close(); } catch (e) { /* 忽略 */ } });
 
 // ======================= 输入与界面 =======================
@@ -4261,7 +4511,7 @@ btnStart.addEventListener('click', () => {
   if (uiMode === 'join') return;
   if (startBlocked()) { const c = lobbyCounts(); hostStatus(`还有 ${c.total - c.ready} 位玩家未准备，等大家都点「准备」后才能开始`); return; }
   if (state === 'menu' && menuCtx === 'range') enterRange();
-  else if (state === 'menu' || state === 'over') { net.name = nickName(); newMatch(); }
+  else if (state === 'menu' || state === 'over') newMatch();
   play();
 });
 btnRestart.addEventListener('click', () => { if (net.role === 'client') return; if (game.mode === 'range') enterRange(); else newMatch(); play(); });
@@ -4270,11 +4520,12 @@ document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click'
   const g = el.dataset.go;
   if (g === 'settings') { showScreen('settings'); return; }
   menuCtx = g; uiMode = g === 'online' ? 'host' : 'solo'; ovMsg.textContent = '';
+  if (g === 'online') openHostRoom();
   if (g === 'match') newMatch(true);   // 背景演示换成当前所选地图
   showScreen('setup');
 }));
 // 返回：开局设置 → 主菜单；游戏中（仅单机）→ 结束当前对局 / 训练回到主菜单
-$('btnBack').addEventListener('click', () => { if (net.role !== 'solo') return; if (state === 'menu') { uiMode = 'solo'; showScreen('main'); } else toMainMenu(); });
+$('btnBack').addEventListener('click', () => { if (!canLeaveRoom()) return; leaveEmptyRoom(); if (state === 'menu') { uiMode = 'solo'; showScreen('main'); } else toMainMenu(); });
 $('btnSettings').addEventListener('click', () => showScreen('settings'));
 $('btnSetBack').addEventListener('click', () => showScreen(scrPrev));
 function toMainMenu() {
@@ -4599,6 +4850,8 @@ function touchSync() {
 // ======================= 主循环 =======================
 newMatch(true);   // 菜单背景用的演示对局
 refreshSkins(); showScreen('main');
+// 邀请链接（…#room=ABCDEF）：直接打开「加入房间」并填好邀请码
+{ const mm = /room=([A-Za-z0-9]{6})/.exec(location.hash); if (mm) { menuCtx = 'online'; uiMode = 'join'; showScreen('setup'); $('codeIn').value = normCode(mm[1]); joinStatus('已填好邀请码：确认昵称后点「加入房间」'); } }
 let lastT = performance.now();
 // 单机：仅在游玩时推进；联机：暂停时对局也继续（其他人还在打）
 function simStep(dt, now) {
