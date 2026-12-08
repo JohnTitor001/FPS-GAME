@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000">
-<title>导火索 FUSELINE · 5v5 局域网战术射击</title>
+<title>导火索 FUSELINE · 自定义房间战术射击</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,"Microsoft YaHei",sans-serif;user-select:none}
   canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block}
@@ -13,13 +13,6 @@
   #ov.main{background:radial-gradient(ellipse at center,rgba(12,9,4,.25),rgba(12,9,4,.75))}
   .scr{display:flex;flex-direction:column;align-items:center}
   #ov h2{margin:0 0 12px;font-size:34px;letter-spacing:6px;color:#f3c463;text-shadow:0 2px 0 #7a4b10}
-  .mainBtns{display:flex;flex-direction:column;gap:12px;margin-top:10px}
-  .mbtn{width:380px;padding:14px 26px;background:rgba(20,16,10,.78);border:1px solid #6a5a40;border-left:5px solid #c08a2c;border-radius:6px;cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
-  .mbtn:hover{background:rgba(192,138,44,.9);border-color:#f3c463;transform:translateX(6px)}
-  .mbtn b{display:block;font-size:26px;letter-spacing:4px;color:#f3c463}
-  .mbtn:hover b{color:#111}
-  .mbtn small{display:block;margin-top:3px;font-size:13px;color:#bbb}
-  .mbtn:hover small{color:#2a1e08}
   .btns{display:flex;gap:14px;margin-top:14px}
   .btn.sec{background:#3a3226;color:#eee}
   .btn.sec:hover{background:#5a4a30}
@@ -114,7 +107,6 @@
   .rm .rmTeam{width:34px;text-align:center;font-size:12px;border-radius:3px;padding:1px 0;color:#111}.rmTeam.CT{background:#6fa8ff}.rmTeam.T{background:#f0c24a}
   .rm .rmSt{width:62px;text-align:right;font-size:13px;color:#9a9080}.rmSt.on{color:#7fe08f}.rmSt.play{color:#6fa8ff}
   .btn.disabled{opacity:.45;filter:grayscale(.6);cursor:not-allowed}
-  #btnReady.on{background:#3d8a4a;border-color:#7fe08f;color:#fff}
   /* 触屏（手机 / 平板）：虺拟摇杆 + 视角拖动 + 按钮；html.touch 由脚本在检测到触屏时添加 */
   html.touch,html.touch body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
   #touch{position:fixed;inset:0;z-index:3;touch-action:none}
@@ -156,6 +148,28 @@
     html.touch .dBuy{padding:6px 10px}html.touch #dPrice{font-size:20px}html.touch #buyBtn{min-width:120px;padding:9px 12px;font-size:14px}
     html.touch .buyHelp{display:none}html.touch #buyStatus{font-size:12px;min-height:14px}html.touch .buyLegend{display:none}
   }
+
+  /* 大厅：人物展示、席位选择、地图设置。 */
+  #ov{overflow:auto;padding:28px 32px;box-sizing:border-box;background:radial-gradient(ellipse at 12% 42%,#283339dc,transparent 55%),linear-gradient(110deg,#0b1015f5,#11171df0 65%,#181a1bed)}
+  #ov button,#ov select{font-family:inherit}#ov button{cursor:pointer}#ov button:disabled,#ov select:disabled{cursor:default;opacity:.4}#ov button:focus-visible,#ov input:focus-visible,#ov select:focus-visible,#ov summary:focus-visible,#ov a:focus-visible{outline:2px solid #d6b981;outline-offset:3px}
+  .visuallyHidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;border:0!important}
+  .lobby,.lobby *{box-sizing:border-box}.lobby{width:min(1420px,100%);align-items:stretch;margin:auto;gap:28px;flex-shrink:0}#roomBox{width:auto;margin:0}.lobbyNav,.lobbyHeading,.lobbyFooter{display:flex;align-items:center;justify-content:space-between;gap:24px}.lobbyNav{padding-bottom:20px;border-bottom:1px solid #ffffff0e}.lobbyBrand{font-size:21px;font-weight:750;letter-spacing:3px;color:#e9e6df}.lobbyBrand small{margin-left:13px;font:10px monospace;letter-spacing:4px;color:#78868e}.lobbyNav nav,.lobbyActions{display:flex;gap:12px;align-items:center}.lobbyNav button,.lobbyNav a{padding:8px 10px;border:0;background:none;font-size:13px;color:#95a2ac;text-decoration:none}.lobbyNav button:hover{color:#fff}.eyebrow{font-size:10px;letter-spacing:3px;color:#78878f}#ov .lobby h2{color:#f2f0eb;font-size:30px;font-weight:550;letter-spacing:2px;margin:6px 0 0;text-shadow:none}
+  .lobby .opt{background:transparent;border:1px solid #ffffff24;color:#c0c9cd;border-radius:5px;padding:10px 17px;font-size:12px}.lobby .opt:hover{border-color:#a38f6a;color:#e8d6b5}.lobby .invite{background:#c6aa7113;border-color:#bca06b55;color:#d8bd87}.lobby #ovMsg{margin:0;text-align:left;font-size:13px;line-height:1.7;padding:12px 18px;border-left:2px solid #ad9363;background:#a58d5d0d;color:#d3d8d8}
+  .lobbyGrid{display:grid;grid-template-columns:minmax(195px,.78fr) minmax(420px,1.65fr) minmax(245px,.94fr);grid-template-areas:"operator roster map";gap:28px;align-items:stretch}.operatorPanel{grid-area:operator;min-width:0;display:flex;flex-direction:column;padding:20px 16px 18px;background:linear-gradient(180deg,#23303a45,#17212a18);border-radius:8px}.operatorHead{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#83929e;font-size:11px}.operatorHead b{font-size:10px;font-weight:500;letter-spacing:1px;color:#8eb3cc}.operatorPanel[data-team-color="T"] .operatorHead b{color:#c9a77b}.operatorPanel #nickRow{position:relative;display:block;margin:10px 0 0}.operatorPanel #nick{box-sizing:border-box;width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:#eceeeb;font-size:20px;padding:4px 0;border-radius:0}.operatorPanel #nick:hover,.operatorPanel #nick:focus{border-bottom-color:#ffffff35}.operatorPanel #nickMsg{position:absolute;left:0;top:36px;width:100%;margin:0;text-align:left;font-size:10px;z-index:2}.operatorPanel #nickMsg:empty{display:none}
+  .characterStage{position:relative;display:flex;flex:1;min-height:300px;align-items:center;justify-content:center;padding:12px 0 28px;background:radial-gradient(ellipse at 50% 52%,#78919820,transparent 64%)}.characterStage:before{content:"";position:absolute;bottom:42px;left:20%;right:20%;height:12px;border-radius:50%;background:#0006;filter:blur(6px)}.characterStage #skinPrev{position:relative;width:100%;height:310px;object-fit:contain;background:none;image-rendering:auto;border-radius:0;z-index:1}.previewTurn{position:absolute;bottom:7px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:18px;z-index:2}.previewTurn button{width:30px;height:30px;font-size:19px;color:#8b9da8;background:none;border:0;border-radius:50%}.previewTurn button:hover{color:#e1c68d;background:#ffffff08}.previewTurn span{font-size:9px;letter-spacing:1px;color:#536772}.operatorPanel #skinRow{padding-top:14px;border-top:1px solid #ffffff12}.operatorPanel #skinRow>label{display:block;margin-bottom:9px;color:#81919c;font-size:10px;letter-spacing:1px}
+  .lobby select{width:100%;box-sizing:border-box;min-height:38px;padding:8px 11px;border:1px solid #ffffff1c;border-radius:4px;background:#1c2831;color:#cbd3d7;font-size:12px;color-scheme:dark}.lobby select:hover{border-color:#ffffff40}
+  .rosterPanel{grid-area:roster;min-width:0;padding:22px 24px 15px;background:#17212ad9;border:1px solid #ffffff0d;border-radius:8px;display:flex;flex-direction:column}.rosterPanel .roomHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 25px;padding:0;border:0}.roomHead b{font-size:15px;font-weight:550;color:#dde3e4;letter-spacing:1px}#teamHint{font-size:11px;color:#778d9d;margin:8px 0 0;line-height:1.6}#roomCount{font:10px/1.8 system-ui;color:#8a9aa5;white-space:nowrap}
+  #roomList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;max-height:none;overflow:visible}.teamColumn{min-width:0}.teamTitle{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;padding:0 0 13px;margin:0 0 10px;background:none;border:0;border-bottom:1px solid #557d994f;color:#7fa7c3;font-size:13px;min-height:42px}.teamTitle span{display:flex;flex-direction:column;gap:4px}.teamTitle strong{font-size:14px;letter-spacing:1px;font-weight:550}.teamTitle small{color:#8398a8;font-size:11px}.teamTitle em{font-size:10px;font-style:normal;color:#7ca3ba;padding:3px 5px;background:#6b9cc110;border-radius:3px;white-space:nowrap}.teamColumn.T .teamTitle{border-color:#97784866;color:#c9a474}.teamColumn.T .teamTitle em{background:#af8a5310;color:#c4a577}.teamTitle:hover{border-bottom-color:currentColor}.teamTitle.sel em{background:#5a8cab23}.teamColumn.T .teamTitle.sel em{background:#b8915020}
+  .seat{display:flex;align-items:stretch;gap:0;position:relative;box-sizing:border-box;min-height:57px;margin:7px 0;background:#ffffff04;border:1px solid #ffffff05;border-radius:5px;color:#cad5da;overflow:hidden}.seat.self{border-color:#7299ae50;background:#7daac00b}.teamColumn.T .seat.self{border-color:#ae915a66;background:#b494600b}.seat.bot,.seat.empty{background:transparent;border-color:transparent}.seat.empty{border:1px dashed #ffffff0a}.seatContent{display:flex;align-items:center;gap:10px;min-width:0;flex:1;padding:8px;text-align:left;font:inherit;background:none;border:0;color:inherit;border-radius:4px}.seatJoin:not(:disabled):hover{background:#9bb7ca0b;color:#e1e9ed}.seatJoin:not(:disabled):hover .seatStatus{color:#adbec8}#ov .seatJoin:disabled{opacity:1}.seatJoin:disabled{cursor:default}.seatAvatar{display:grid;place-items:center;flex:none;width:29px;height:31px;border:1px solid #ffffff0c;border-radius:5px;color:#526774;font:9px monospace;letter-spacing:1px}.seatPortrait{position:static;flex:none;width:29px;height:38px;object-fit:contain}.seatInfo{flex:1;min-width:0}.seatName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500}.seatStatus{display:block;font-size:11px;color:#8a9faa;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seatStatus.ready{color:#88b39f}.seat.bot .seatName{color:#a3b2bc}.seat.empty .seatName{color:#8197a5}.seatAction{align-self:center;flex:none;width:26px;height:28px;margin-right:3px;border:0;background:none;border-radius:4px;color:#90a5b2;font-size:17px;opacity:.8}.seat:hover .seatAction,.seatAction:focus-visible{opacity:1}.seatAction:hover{color:#e5c180;background:#ffffff07}.seatContent:focus-visible{outline-offset:-3px!important}
+  .rosterToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:21px;font-size:10px;color:#667f91}#botTools{position:relative}#botTools summary{padding:6px 0;cursor:pointer;color:#8e9ea9;font-size:10px;list-style:none}#botTools summary:after{content:" ▾";color:#5c717e}.botToolsMenu{position:absolute;z-index:3;right:0;bottom:30px;width:158px;background:#25333e;border:1px solid #536572;border-radius:6px;box-shadow:0 12px 30px #0005;padding:5px}.botToolsMenu button{display:block;width:100%;padding:11px 9px;border:0;background:none;text-align:left;color:#ced8dd;border-radius:3px;font-size:11px}.botToolsMenu button:hover{background:#ffffff09}
+  .mapPanel{grid-area:map;min-width:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid #ffffff0c;border-radius:8px;background:#17212888}.mapHero{position:relative;min-height:290px;flex:1;overflow:hidden;background:radial-gradient(ellipse at 72% 20%,#77705555,#26302e 65%,#182028)}#mapHeroPlan{position:absolute;right:-70px;top:14px;opacity:.62;transform:rotate(-19deg)}#mapHeroPlan canvas{position:static;width:300px;height:300px;image-rendering:pixelated;mask-image:linear-gradient(#000,#0008)}.mapHero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#162028,transparent 95%);pointer-events:none}.mapStamp{position:absolute;top:20px;left:20px;z-index:1;color:#d2c5a7;font:9px monospace;letter-spacing:2px}.mapHeroText{position:absolute;bottom:78px;left:20px;right:12px;z-index:1}.mapHeroText span{font-size:10px;color:#b8a885}.mapHeroText h3{margin:9px 0 0;color:#ece5d6;font-size:27px;font-weight:500;letter-spacing:2px}.mapArrows{position:absolute;bottom:21px;left:18px;right:18px;z-index:2;display:flex;align-items:center;justify-content:space-between}.mapArrows button{width:33px;height:30px;border:1px solid #ffffff20;border-radius:4px;background:#ffffff04;color:#d4c6a7;font:24px/1 system-ui}.mapArrows button:hover{background:#ffffff0c;border-color:#bba677}.mapArrows span{font:10px monospace;letter-spacing:3px;color:#768995}.mapDetails{padding:0 20px 20px}.mapRule{font-size:11px;color:#a3adb1;padding-top:14px;border-top:1px solid #ffffff10}#mapDescription{color:#6d8593;font-size:11px;line-height:1.8;margin:12px 0 18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lobby #diffRow{display:flex;flex-direction:column;align-items:stretch;gap:9px;margin:0}.lobby #diffRow label{font-size:10px;color:#8296a3}#configHint{font-size:10px;color:#8a9caa;display:block;line-height:1.7;margin-top:12px}#rangeInfo{text-align:left;font-size:12px;line-height:1.8;color:#93a6b2;margin:18px 0 0}
+  .lobbyFooter{padding-top:21px;border-top:1px solid #ffffff12}.lobbySummary b{display:block;font-size:13px;letter-spacing:.5px;color:#c3cdd0;font-weight:500}.lobbySummary span{display:block;font-size:11px;color:#8a9ca8;margin-top:8px;line-height:1.6}.lobby .btns{margin:0;display:flex;align-items:center;gap:15px}.lobby .btn{border:1px solid #d5b980;border-radius:4px;color:#1b242a;background:#d4b87e;font-size:15px;padding:14px 37px;letter-spacing:1px}.lobby .btn:hover{background:#e0c995}.lobby .btn.sec{font-size:11px;padding:10px 7px;letter-spacing:0;background:none;border:0;color:#7e94a2}.lobby #btnStart{min-width:158px}
+  .lobbyModal{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#080d13d9;padding:24px;box-sizing:border-box;overflow:auto}.modalCard{width:min(540px,100%);max-height:calc(100dvh - 48px);overflow:auto;box-sizing:border-box;padding:28px;background:#1a2731;border:1px solid #465966;border-radius:9px;box-shadow:0 25px 100px #0008;color:#c3d0d8;font-size:14px}.modalHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:16px}.modalHead h3{margin:0;font-size:21px;color:#e3e3db}.modalHead button{background:transparent;border:1px solid #485b69;border-radius:4px;color:#b6c7d1;font-size:22px;width:32px;height:32px}.modalCard .opt{font-size:12px;padding:8px 12px;background:#283945;border:1px solid #4d6574;color:#cfdae0;border-radius:4px}.modalCard .btn{font-size:14px;padding:11px 24px;border:1px solid #d2ac68}.modalCard textarea{font-family:monospace;user-select:text}.modalCard .stat{white-space:pre-line;line-height:1.7;margin:16px 0;font-size:13px}.modalCard .hint{line-height:1.8;color:#8fabbc}.modalCard details{border-top:1px solid #ffffff10;padding-top:14px;margin-top:20px}.modalCard summary{cursor:pointer}.confirmActions{display:flex;justify-content:flex-end;gap:12px;margin-top:26px}#confirmText{line-height:1.8;white-space:pre-line}
+  .trainingView .lobbyGrid{grid-template-columns:minmax(220px,.7fr) minmax(280px,1fr);grid-template-areas:"operator map";max-width:800px;width:100%;align-self:center}.trainingView .rosterPanel{display:none}.trainingView .roomHead{margin-bottom:5px}.trainingView .seat,.trainingView .rosterToolbar,.trainingView #roomCount{display:none}.trainingView .teamTitle{margin-bottom:0}.trainingView .characterStage{min-height:230px}.trainingView .characterStage #skinPrev{height:260px}
+  @media(max-width:1180px){#ov{padding:22px}.lobby{gap:22px}.lobbyGrid{gap:18px;grid-template-columns:minmax(185px,.7fr) minmax(370px,1.6fr) minmax(205px,.85fr)}.rosterPanel{padding:20px 17px 14px}#roomList{gap:14px}.operatorPanel{padding:18px 12px}.mapDetails{padding:0 16px 18px}.mapHeroText{left:16px}.mapHeroText h3{font-size:25px}.seatContent{gap:7px;padding:7px}.seatPortrait{width:24px;height:35px}.seatAvatar{width:24px;height:28px}.seatAction{width:22px}.roomHead{flex-wrap:wrap}}
+  @media(max-width:940px){.lobbyGrid{grid-template-columns:minmax(200px,.75fr) minmax(390px,1.6fr);grid-template-areas:"operator roster" "map map"}.mapPanel{display:grid;grid-template-columns:1fr 1fr}.mapHero{min-height:205px}.mapHeroText{bottom:68px}.mapDetails{padding:18px 22px}.mapRule{padding-top:0;border:0}#mapDescription{margin:9px 0 12px}.lobby #diffRow{flex-direction:row;align-items:center;gap:16px}.lobby #diffRow label{white-space:nowrap}.lobby #diffRow select{flex:1}.lobbyGrid .operatorPanel{padding-left:20px;padding-right:20px}.trainingView .mapPanel{display:flex}}
+  @media(max-width:680px){#ov{padding:18px 14px}.lobby{gap:19px}.lobbyBrand small{display:none}.lobbyNav{padding-bottom:13px}.lobbyHeading{gap:12px}#ov .lobby h2{font-size:25px}.lobbyActions{gap:8px}.lobbyActions .opt{padding:9px 10px;font-size:11px}.lobbyGrid{grid-template-columns:1fr;grid-template-areas:"roster" "operator" "map";gap:18px}.rosterPanel{padding:19px 16px}.rosterPanel .roomHead{flex-wrap:nowrap;margin-bottom:20px}#roomList{gap:12px}.teamTitle{gap:4px}.teamTitle strong{font-size:12px;letter-spacing:0}.seat{min-height:59px}.seatName{font-size:12px}.seatStatus{font-size:10px}.seatAvatar,.seatPortrait{width:27px}.seatAction{width:26px;opacity:1}.operatorPanel{display:grid;grid-template-columns:minmax(100px,135px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:20px;padding:18px!important}.operatorHead{grid-column:2;align-self:start;justify-content:flex-start}.operatorPanel #nickRow{grid-column:2;align-self:start}.characterStage{grid-column:1;grid-row:1/4;min-height:190px;padding:0 0 23px}.characterStage #skinPrev{height:190px}.operatorPanel #skinRow{grid-column:2;align-self:end}.previewTurn{gap:10px;bottom:0}.previewTurn span{display:none}.mapPanel{grid-template-columns:1fr}.mapHero{min-height:185px}.mapHeroText{bottom:65px}.mapDetails{padding:13px 18px 18px}#mapDescription{display:none}.lobby #diffRow{margin-top:15px}.mapRule{font-size:11px}.lobbyFooter{align-items:flex-start;flex-direction:column;gap:18px}.lobby .btns{width:100%;justify-content:flex-end}.lobby #btnStart{flex:1}.trainingView .lobbyGrid{grid-template-columns:1fr;grid-template-areas:"operator" "map"}.trainingView .characterStage{min-height:190px}.trainingView .characterStage #skinPrev{height:190px}.lobbyModal{padding:12px}.modalCard{padding:20px;max-height:calc(100dvh - 24px)}}
+  @media(min-width:941px) and (max-height:800px){#ov{padding-top:18px;padding-bottom:18px}.lobby{gap:19px}.lobbyNav{padding-bottom:14px}.characterStage{min-height:250px}.characterStage #skinPrev{height:265px}.mapHero{min-height:240px}.seat{min-height:50px;margin:6px 0}.rosterPanel .roomHead{margin-bottom:18px}.lobbyFooter{padding-top:16px}.rosterToolbar{padding-top:15px}}
 </style>
 </head>
 <body>
@@ -189,63 +203,58 @@
   <footer class="buyFooter"><div id="buyStatus" role="status" aria-live="polite"></div><div class="buyHelp">↑ ↓ 选择 · 点击购买或数字 1–9 / 0 购买 · 对局不会暂停，请在安全位置购买 · 4 手雷 / 5 烟雾弹 · 按住左键或右键准备，松开远投 / 近投 · Ctrl 下蹲</div></footer>
 </section></div>
 <div id="ov" class="main">
-  <!-- 第一屏：只放大按钮 -->
-  <div class="scr" data-screen="main">
-    <a id="hubLink" class="hubLink" href="../../" hidden>← 局域网街机厅</a>
-    <h1>导火索<span class="en">FUSELINE</span></h1>
-    <div class="sub">5 v 5 战术射击 · 购买装备 · 安放 / 拆除炸弹</div>
-    <div class="mainBtns">
-      <div class="mbtn" data-go="match"><b>开始对战</b><small>单机 5 v 5 · 机器人队友与对手 · 先赢 8 回合</small></div>
-      <div class="mbtn" data-go="range"><b>训练场</b><small>固定靶 / 移动靶 · 免费购买任意武器</small></div>
-      <div class="mbtn" data-go="online"><b>联机对战</b><small>同一局域网 · 一个邀请码，多人加入</small></div>
-      <div class="mbtn" data-go="settings"><b>设置</b><small>鼠标灵敏度 · 操作说明</small></div>
+  <div class="scr lobby" data-screen="setup">
+    <header class="lobbyNav">
+      <div class="lobbyBrand">导火索 <small>FUSELINE</small></div>
+      <nav aria-label="大厅导航"><a id="hubLink" href="../../" hidden>街机厅</a><button data-go="range">训练场</button><button data-go="settings">设置</button></nav>
+    </header>
+    <div class="lobbyHeading"><div><span class="eyebrow">对战大厅</span><h2 id="scrTitle">我的房间</h2></div><div class="lobbyActions"><button class="opt" id="joinRoomBtn">加入房间</button><button class="opt invite" id="inviteBtn">＋ 邀请朋友</button></div></div>
+    <div id="ovMsg" role="status" aria-live="polite"></div>
+    <div class="lobbyGrid">
+      <section class="operatorPanel" id="ownLoadout" aria-label="你的角色">
+        <div class="operatorHead"><span>你的角色</span><b id="ownTeamTag">CT · 防守</b></div>
+        <div class="row" id="nickRow"><label class="visuallyHidden" for="nick">昵称</label><input id="nick" maxlength="10" value="玩家" autocomplete="nickname" aria-label="修改昵称"><span id="nickMsg" role="status"></span></div>
+        <div class="characterStage"><canvas id="skinPrev" width="320" height="400" role="img" aria-label="当前角色外观预览"></canvas><div class="previewTurn"><button id="skinTurnLeft" aria-label="向左旋转角色" title="向左旋转">↶</button><span>旋转查看</span><button id="skinTurnRight" aria-label="向右旋转角色" title="向右旋转">↷</button></div></div>
+        <div id="skinRow"><label for="skinSelect">角色外观</label><div id="skinOpts"><select id="skinSelect" aria-label="选择角色外观"></select></div><span id="ownSkinName" class="visuallyHidden"></span></div>
+      </section>
+      <section id="roomBox" class="rosterPanel" aria-label="房间成员"><div class="roomHead"><div><b>对战席位</b><p id="teamHint">点击席位选择阵营</p></div><span id="roomCount"></span></div>
+        <div id="roomList"></div><div class="rosterToolbar"><span id="rosterRule"></span><details id="botTools"><summary>管理机器人</summary><div class="botToolsMenu"><button id="removeBots">移除全部机器人</button><button id="fillBots">补满双方</button></div></details></div><p class="visuallyHidden" id="rosterNote"></p></section>
+      <section class="mapPanel" aria-label="地图与规则">
+        <div class="mapHero"><div id="mapHeroPlan" aria-hidden="true"></div><span class="mapStamp" id="mapStamp">战术地图 / 01</span><div class="mapArrows" id="mapArrows"><button id="mapPrev" aria-label="上一张地图">‹</button><span id="mapIndex">1 / 2</span><button id="mapNext" aria-label="下一张地图">›</button></div><div class="mapHeroText"><span id="modeCaption">经典爆破 · 5 对 5</span><h3 id="mapName" aria-live="polite"></h3></div></div>
+        <div class="mapDetails"><div class="mapRule"><span id="mapRule">先赢 8 回合</span></div><p id="mapDescription"></p>
+          <div class="row" id="diffRow"><label for="diffSelect">机器人难度</label><select id="diffSelect"><option value="0">简单</option><option value="1" selected>普通</option><option value="2">困难</option></select></div><small id="configHint">由房主设置地图与难度</small>
+          <div class="hint hidden" id="rangeInfo">固定靶：10 / 25 / 45 / 70 米；移动靶：20 / 35 / 55 米。<br>按 B 免费购买 · N 无限弹匣 · K 重置统计</div>
+        </div>
+      </section>
     </div>
+    <footer class="lobbyFooter"><div class="lobbySummary"><b id="roomSummary">1 名玩家 · 9 名机器人补位</b><span id="startHint">一个人也能立即开始，朋友可通过邀请加入。</span></div><div class="btns"><button class="btn sec hidden" id="btnRestart">重新开局</button><button class="btn sec" id="btnBack">结束房间</button><button class="btn" id="btnStart">开始对局</button></div></footer>
   </div>
-  <!-- 第二屏：开局设置（对战 / 训练场 / 联机）与暂停 / 结算共用 -->
-  <div class="scr hidden" data-screen="setup">
-    <h2 id="scrTitle"></h2>
-    <div id="ovMsg"></div>
-    <div class="cols"><div class="col">
-    <div class="row" id="modeRow"><span>方式</span><div class="opt" data-mode="host">创建房间</div><div class="opt" data-mode="join">加入房间</div></div>
-    <div class="row hidden" id="nickRow"><span>昵称</span><input id="nick" maxlength="10" value="玩家" title="回车或点别处确认；房间内昵称不能重复"><span id="nickMsg"></span></div>
-    <div class="row" id="teamRow"><span>阵营</span><div class="opt sel" data-team="CT">CT 反恐部队（防守）</div><div class="opt" data-team="T">T 恐怖分子（进攻）</div></div>
-    <div class="row" id="mapRow"><span>地图</span><div id="mapOpts" style="display:flex;gap:10px"></div></div>
-    <div class="row" id="skinRow"><span>外观</span><div id="skinOpts" style="display:flex;gap:6px;flex-wrap:wrap;width:300px"></div><canvas id="skinPrev" width="52" height="76"></canvas></div>
-    <div class="row" id="diffRow"><span>难度</span><div class="opt" data-diff="0">简单</div><div class="opt sel" data-diff="1">普通</div><div class="opt" data-diff="2">困难</div></div>
-    <div class="hint hidden" id="rangeInfo">固定靶分布在 10 / 25 / 45 / 70 米，另有 20 / 35 / 55 米的移动靶。命中会显示部位、伤害与距离，<br>
-      累计 100 伤害倒靶，1.6 秒后重新立起。B 随时免费购买任意武器 · N 开关无限弹匣 · K 重置统计。</div>
-    </div>
-  <div class="col netcol hidden" id="netCol">
-    <div id="roomBox" class="hidden"><div class="roomHead"><b>房间成员</b><span id="roomCount"></span></div><div id="roomList"></div></div>
+  <div class="lobbyModal hidden" id="connectModal" role="dialog" aria-modal="true" aria-labelledby="connectTitle"><section class="modalCard netcol" id="netCol"><div class="modalHead"><h3 id="connectTitle">邀请朋友</h3><button data-close-modal aria-label="关闭连接窗口">×</button></div>
     <div id="hostPanel">
-      <div class="codeBox"><span>邀请码</span><b id="roomCode">······</b><div class="opt" id="cpCode">复制</div><div class="opt hidden" id="cpLink">复制链接</div><div class="opt" id="newCode">换一个</div></div>
-      <div class="hint">把这个邀请码发给朋友，所有人都用同一个码加入，无需逐个确认。对局开始后也能继续加入，进来的人会替换掉一个机器人。</div>
-      <div class="stat" id="hostStatus"></div>
-      <details id="hostManual"><summary>没有外网？使用手动连接码（每人单独一轮）</summary>
+      <div class="codeBox"><span>邀请码</span><b id="roomCode">······</b><button class="opt" id="cpCode">复制</button><button class="opt hidden" id="cpLink">复制链接</button><button class="opt" id="newCode">换一个</button></div>
+      <div class="hint">把邀请码发给朋友即可加入。真人优先替换机器人，也能使用已移除补位的空席。中途加入先观战，下一回合上场。</div>
+      <div class="stat" id="hostStatus" role="status" aria-live="polite"></div>
+      <details id="hostManual"><summary>高级连接 · 手动交换连接码</summary>
         <div class="hint">① 生成连接码发给对方 → ② 对方回传回复码 → ③ 粘贴并确认。</div>
-        <div class="opt" id="btnOffer">① 生成连接码</div><div class="opt" id="cpOffer">复制</div>
-        <textarea id="offerOut" readonly placeholder="连接码会显示在这里"></textarea>
-        <textarea id="answerIn" placeholder="③ 把对方的回复码粘贴到这里"></textarea>
-        <div class="opt" id="btnAccept">③ 确认连接</div>
+        <button class="opt" id="btnOffer">① 生成连接码</button><button class="opt" id="cpOffer">复制</button>
+        <textarea id="offerOut" aria-label="生成的连接码" readonly placeholder="连接码会显示在这里"></textarea>
+        <textarea id="answerIn" aria-label="朋友发来的回复码" placeholder="③ 把对方的回复码粘贴到这里"></textarea>
+        <button class="opt" id="btnAccept">③ 确认连接</button>
       </details>
     </div>
     <div id="joinPanel">
-      <div class="codeBox"><span>邀请码</span><input id="codeIn" maxlength="6" placeholder="6 位" autocomplete="off" spellcheck="false"><div class="opt" id="btnJoin">加入房间</div></div>
-      <div class="opt hidden" id="btnReady">准备</div>
-      <div class="stat" id="joinStatus"></div>
-      <details id="joinManual"><summary>没有外网？使用手动连接码</summary>
+      <div class="codeBox"><span>邀请码</span><input id="codeIn" aria-label="房间邀请码" maxlength="6" placeholder="6 位" autocomplete="off" spellcheck="false"><button class="opt" id="btnJoin">加入房间</button></div>
+      <div class="stat" id="joinStatus" role="status" aria-live="polite"></div>
+      <details id="joinManual"><summary>高级连接 · 手动交换连接码</summary>
         <div class="hint">① 把房主发来的连接码粘贴到下面 → ② 生成回复码并发回给房主 → 等待房主确认。</div>
-        <textarea id="offerIn" placeholder="① 粘贴房主的连接码"></textarea>
-        <div class="opt" id="btnAnswer">② 生成回复码</div><div class="opt" id="cpAnswer">复制</div>
-        <textarea id="answerOut" readonly placeholder="回复码会显示在这里"></textarea>
+        <textarea id="offerIn" aria-label="房主发来的连接码" placeholder="① 粘贴房主的连接码"></textarea>
+        <button class="opt" id="btnAnswer">② 生成回复码</button><button class="opt" id="cpAnswer">复制</button>
+        <textarea id="answerOut" aria-label="生成的回复码" readonly placeholder="回复码会显示在这里"></textarea>
       </details>
     </div>
-    <div class="hint" style="margin-top:6px">游戏数据走局域网直连；邀请码握手需要能上网（经公共信令服务器转发，只传连接信息）。联机时会请求一次麦克风权限：公司 Wi-Fi 下浏览器要有这个权限才给出本机局域网地址，不会录音。<span id="sigInfo"></span></div>
-  </div>
-    </div>
-    <div class="btns"><div class="btn" id="btnStart">开始游戏</div><div class="btn hidden" id="btnRestart">重新开局</div>
-      <div class="btn sec hidden" id="btnSettings">设置</div><div class="btn sec" id="btnBack">返回</div></div>
-  </div>
+    <details class="connectionInfo"><summary>连接说明与权限</summary><p class="hint">游戏通过 WebRTC 直连，建议双方在同一局域网。邀请码需要联网交换连接信息。连接时可能请求麦克风权限以帮助发现局域网地址；语音默认关闭，按住 V 才发送。<span id="sigInfo"></span></p></details>
+  </section></div>
+  <div class="lobbyModal hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><section class="modalCard"><div class="modalHead"><h3 id="confirmTitle">结束房间</h3><button data-close-modal aria-label="取消">×</button></div><p id="confirmText"></p><div class="confirmActions"><button class="opt" data-close-modal>取消</button><button class="btn" id="confirmRoomAction">确认结束</button></div></section></div>
   <!-- 设置 -->
   <div class="scr hidden" data-screen="settings">
     <h2>设置</h2>
@@ -259,6 +268,7 @@
     <table id="keyTable">
       <tr><td>WASD</td><td>移动</td><td>鼠标</td><td>上下左右瞄准</td></tr>
       <tr class="touchRow"><td>手机 / 平板</td><td colspan="3">横屏游玩：左半屏按住拖动 = 移动，其余空白区域拖动 = 转视角；右侧按钮开火 / 跳 / 蹲 / 换弹 / 开镜，右上角是暂停 / 购买 / 武器切换。按钮位置、大小、透明度都可以自定义</td></tr>
+      <tr><td>房间</td><td colspan="3">点击对战席位中的队伍标题、机器人或空席选择阵营，在角色预览下方选择外观；地图用大卡片左右箭头切换。点击训练场会沿用当前阵营与外观直接进入。机器人默认补位，房主可移除或加回，双方各至少 1 人即可开局；朋友中途加入先观战，下回合上场。</td></tr>
       <tr><td>阵亡后</td><td colspan="3">左键换队友 · 右键切换第一 / 第三人称 · E 接管观战中的机器人（仅单机）</td></tr>
       <tr><td>左键</td><td>射击 / 观战切换</td><td>空格</td><td>跳跃</td></tr>
       <tr><td>Ctrl（左 / 右）</td><td>按住下蹲</td><td>Shift</td><td>静步</td></tr>
@@ -271,7 +281,7 @@
       <tr><td>Esc</td><td>购买菜单中：关闭菜单；否则暂停</td><td>F</td><td>检视武器</td></tr>
       <tr><td>V（按住）</td><td>队内语音（联机，只有同阵营听得到）</td><td>Z</td><td>快捷消息（再按数字发送给队友）</td></tr>
     </table>
-    <div class="btns"><div class="btn sec" id="btnSetBack">返回</div></div>
+    <div class="btns"><button class="btn sec" id="btnSetBack">返回</button></div>
   </div>
 </div>
 <script>
@@ -343,7 +353,7 @@ function resize() {
   hud.width = (SW * DPR) | 0; hud.height = (SH * DPR) | 0;
 }
 addEventListener('resize', resize); resize();
-if (!gl) { ovMsg.textContent = '你的浏览器不支持 WebGL，无法运行本游戏。'; document.querySelector('[data-screen=main]').appendChild(ovMsg); throw new Error('no webgl'); }
+if (!gl) { ovMsg.textContent = '你的浏览器不支持 WebGL，无法运行本游戏。'; document.querySelector('[data-screen=setup]').appendChild(ovMsg); throw new Error('no webgl'); }
 
 function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
 function program(vs, fs, attrs) {
@@ -619,9 +629,94 @@ const TEXS = { sand: upload(texSand()), tile: upload(texTile()), sandstone: uplo
   winD: upload(texWin('#7a5c3a', '#3f6a78')), winT: upload(texWin('#5c4a3a', '#4f6b3e')), door: upload(texDoor()), sandbag: upload(texSandbag()),
   clothD: upload(texCloth('#b8412e', '#e6d6b4')), clothT: upload(texCloth('#3f6e4a', '#d8cfb8')), barrelD: upload(texBarrel('#8a3a24', '#4a2a1a')), barrelT: upload(texBarrel('#3d5a6e', '#22303a')) };
 
+// 地图美术材质：确定性生成的原创灰泥、瓦片、旧木门、百叶窗和货箱。
+function mapSurfacePixels(kind, base) {
+  const size=128, pixels=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const noise=(((x*1597+y*7919)^(x*y*313))&31)-15;
+    let shade=1+noise*.003, color=base;
+    if(kind==='plaster'){
+      shade+=Math.sin(x*.071+Math.sin(y*.03))*Math.sin(y*.097)*.035;
+      shade-=Math.max(0,(y-101)/27)*.09;
+      if((x*13+y*7)%503<2)shade-=.1;
+    }else if(kind==='roof'){
+      const row=y%25,col=(x+Math.floor(y/25)*10)%25;
+      shade=.76+Math.sin(col/25*PI)*.24+noise*.002;
+      if(row<2||col<2)shade*=.56;
+    }else if(kind==='door'){
+      shade=.8+Math.sin(x*.7+Math.sin(y*.04))*.07+noise*.003;
+      if(x%16<2)shade*=.55;
+      if(y>26&&y<33||y>95&&y<102)shade*=.56;
+      if((x%32<4)&&(y>27&&y<31||y>96&&y<100))color=[.24,.23,.2];
+    }else if(kind==='shutter'){
+      shade=.72+(y%10)/28;
+      if(x<8||x>119||Math.abs(x-64)<3)shade=.64;
+      if(y<7||y>120)shade=.68;
+      shade+=noise*.003;
+    }else if(kind==='crate'){
+      shade=.9+noise*.003;
+      if(x<7||x>120||y<7||y>120)shade=.56;
+      if(Math.abs(x-32)<3||Math.abs(x-96)<3)shade=.6;
+      if(y%22<2)shade*=.84;
+      if(x>42&&x<86&&y>38&&y<54)color=[.84,.78,.6];
+      if(x>46&&x<82&&y>43&&y<50&&x%6<3)shade=.35;
+    }else if(kind==='stone'){
+      const row=y%24, col=(x+(Math.floor(y/24)%2)*32)%64;
+      shade=.94+noise*.003;if(row<2||col<2)shade=.63;
+    }else if(kind==='paving'){
+      const row=y%32,col=(x+(Math.floor(y/32)%2)*16)%32;
+      shade=.9+noise*.005;if(row<2||col<2)shade=.62;
+    }else if(kind==='barrel'){
+      shade=.83+Math.sin(x/128*PI)*.16+noise*.003;
+      if([8,39,87,119].some(at=>Math.abs(y-at)<3))shade*=.6;
+    }else if(kind==='sack'){
+      const row=y%32,col=(x+Math.floor(y/32)*21)%42;
+      shade=.65+Math.sin(row/32*PI)*.25+Math.sin(col/42*PI)*.13+noise*.002;
+      if(row<2||col<2)shade*=.75;
+    }else if(kind==='water'){
+      shade=.86+Math.sin(Math.hypot(x-64,y-64)*.65)*.08+Math.sin(x*.14+y*.21)*.05;
+    }else if(kind==='awning'){
+      if(Math.floor(x/16)%2===0)color=[.83,.77,.6];
+      shade=.86+noise*.002;
+    }else if(kind==='markerA'||kind==='markerB'){
+      const u=x/128,v=y/128,ring=Math.abs(Math.hypot(u-.5,v-.5)-.445)<.018;
+      const a=v>.2&&v<.79&&(Math.abs(Math.abs(u-.5)-(v-.2)*.45)<.036||Math.abs(v-.59)<.025&&Math.abs(u-.5)<.2);
+      const b=u>.29&&u<.36&&v>.2&&v<.8||u>.34&&(Math.abs(Math.hypot((u-.43)*.9,v-.355)-.15)<.032||Math.abs(Math.hypot((u-.43)*.9,v-.638)-.15)<.032);
+      const ink=ring||(kind==='markerA'?a:b),i=(y*size+x)*4;
+      pixels[i]=178;pixels[i+1]=51;pixels[i+2]=32;pixels[i+3]=ink&&noise>-14?255:0;continue;
+    }else if(kind==='sand'){
+      shade=.93+noise*.004+Math.sin(x*.07+y*.024)*.017;
+    }
+    const i=(y*size+x)*4;
+    for(let a=0;a<3;a++)pixels[i+a]=clamp(color[a]*shade*255,0,255);
+    pixels[i+3]=255;
+  }
+  return pixels;
+}
+function uploadMapSurface(kind,color){
+  const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,128,0,gl.RGBA,gl.UNSIGNED_BYTE,mapSurfacePixels(kind,color));gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+  if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);
+  return texture;
+}
+const MAP_SURFACES={
+  lime:['plaster',[.86,.83,.72]],ochre:['plaster',[.77,.54,.32]],rose:['plaster',[.75,.48,.38]],cream:['plaster',[.89,.78,.59]],
+  limestone:['stone',[.72,.64,.49]],terracotta:['roof',[.65,.3,.17]],timber:['door',[.36,.23,.13]],
+  shutterBlue:['shutter',[.28,.43,.5]],shutterGreen:['shutter',[.28,.36,.27]],cargo:['crate',[.61,.57,.4]],
+  paleSand:['sand',[.78,.72,.59]],pavers:['paving',[.58,.55,.47]],road:['paving',[.45,.43,.39]],
+  barrelD:['barrel',[.48,.38,.23]],barrelT:['barrel',[.25,.43,.52]],sandbag:['sack',[.68,.6,.43]],
+  water:['water',[.28,.51,.55]],clothD:['awning',[.52,.23,.14]],clothT:['awning',[.28,.4,.27]],
+  siteA:['markerA',[.7,.2,.13]],siteB:['markerB',[.7,.2,.13]],
+  trim:['plaster',[.73,.69,.58]],iron:['plaster',[.18,.2,.2]],foliage:['plaster',[.27,.35,.17]],brickwork:['stone',[.55,.33,.22]]
+};
+for(const [key,[kind,color]] of Object.entries(MAP_SURFACES)){if(TEXS[key])gl.deleteTexture(TEXS[key]);TEXS[key]=uploadMapSurface(kind,color);}
+
 // ======================= 地图 =======================
-// 每格 3 米。#=墙  .=地面  ,=石板路  t=T出生点  c=CT出生点  s=炸弹点地砖  a=0.5米台阶  b=1米高台  T=有顶通道
-const N = 40, CELL = 3, WALLH = 9, ROOF = 3.4, SUB = 1.5;
+// 对战每格 2 米，训练场每格 3 米。#=墙  .=地面  ,=石板路  t=T出生点  c=CT出生点  s=炸弹点地砖  a=0.5米台阶  b=1米高台  T=有顶通道
+const N = 40, WALLH = 9, ROOF = 3.4, SUB = 1.5;
+let CELL = 3;
 const DESERT_ROWS = [
   "########################################",
   "#...........###cccccccccc###...........#",
@@ -784,7 +879,7 @@ const CS_MAPS = {
       ['.', 14, 33, 26, 37], ['t', 18, 34, 22, 36], ['.', 17, 31, 18, 33], ['#', 19, 31, 20, 32],
       ['.', 15, 23, 16, 25], ['#', 17, 23, 20, 24],
       [',', 17, 3, 23, 6], ['c', 19, 5, 22, 7],
-      ['#', 10, 3, 11, 4], ['#', 3, 9, 4, 10], ['.', 36, 2, 37, 2]]),
+      ['#', 10, 3, 11, 4], ['#', 3, 9, 4, 10], ['.', 36, 2, 37, 2], ['#', 30, 28, 30, 28]]),
     crates: [[3, 4, 1], [4, 4, 0], [9, 3, 1], [10, 9, 0], [3, 8, 0], [8, 6, 1],
       [31, 4, 1], [32, 4, 0], [36, 4, 1], [36, 9, 0], [30, 8, 0],
       [34, 16, 0], [37, 23, 0], [36, 29, 1], [25, 30, 1], [30, 32, 0],
@@ -856,6 +951,79 @@ const CS_MAPS = {
       { name: 'A 大坑', c0: 32, r0: 25, c1: 37, r1: 29 }, { name: 'T 后街', c0: 11, r0: 34, c1: 22, r1: 35 }],
   },
 };
+// 紧凑地图按 2 米格重新布置；数值为本作手工近似，不标称原图测绘尺寸。
+// 地图坐标在加载时选择尺度，训练场仍使用原来的 3 米格。
+function refineLayout(rows, edits) {
+  const grid = rows.map(row => row.split(''));
+  for (const [ch,c0,r0,c1,r1] of edits) for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)grid[r][c]=ch;
+  return grid.map(row=>row.join(''));
+}
+CS_MAPS.desert.rows = refineLayout(CS_MAPS.desert.rows, [
+  // A 包点的凹角 / 鹅位、大道转角与大坑。
+  ['#',29,3,30,5],['#',37,5,37,8],['#',34,14,34,24],['#',32,26,32,26],['#',37,27,37,30],
+  // 中路分为上坡、中段与中门；小道从右侧折返接近 A 点。
+  ['#',22,15,22,17],['#',19,19,19,21],['#',25,18,25,19],
+  // B 洞口与上下层隧道，保留下层连接中路的横向出口。
+  ['#',5,11,5,12],['#',4,13,4,15],['#',9,14,9,16],['#',4,21,4,25],['#',10,20,13,20],
+  // T 外场用建筑体量切开，避免一整块空广场。
+  ['#',3,30,4,33],['#',5,27,7,28],['#',14,37,26,37],['#',14,33,16,33],
+  ['#',3,5,3,6],['#',10,10,11,10]
+]);
+CS_MAPS.desert.crates = [
+  [4,4,1,1.8,2.1,1.7],[8,4,1,2.4,2.3,1.6],[9,8,0,1.8,1.1,1.3],
+  [5,8,1,1.65,1.8,1.65],[10,6,0,1.4,.9,1.25],
+  [32,5,1,2.3,2.25,1.7],[33,8,0,2.5,1.15,1.6],[36,4,0,1.4,1,1.4],
+  [30,9,1,1.5,1.8,1.5],[36,29,0,1.5,1,1.5],
+  [25,31,1,1.6,2.1,1.6],[19,17,0,1.55,1.3,1.6],
+  [22,22,0,1.4,1.1,1.4],[5,16,0,1.4,1.2,1.4],
+  [9,18,0,1.3,1,1.3],[8,31,0,1.6,1.1,1.6],[11,34,0,1.4,1.2,1.4]
+];
+CS_MAPS.desert.coverDensity = 0;
+CS_MAPS.desert.description = '中门对枪 · A 大道 / 小道夹击 · B 点双洞口';
+CS_MAPS.town.rows = refineLayout(CS_MAPS.town.rows, [
+  // 香蕉道以三个错位街角收紧，沙袋位留在内侧凹角。
+  ['#',7,10,7,12],['#',9,15,9,17],['#',10,21,10,23],['#',13,25,13,26],
+  ['#',8,27,9,28],['#',14,27,17,28],['#',8,30,8,30],
+  // 中路顶部、拱门和长廊，不拉直原本的折返路线。
+  ['#',18,22,18,25],['#',20,16,20,17],['#',24,16,24,16],['#',23,12,23,13],
+  // A 车位、墓地、包点与大坑；二楼阳台保持独立入口。
+  ['#',29,17,30,18],['#',37,17,37,19],['.',35,16,36,16],['#',37,27,37,29],
+  // B 点、遗迹和 T 家边界，减少广场面积并留下贴墙掩体位。
+  ['#',3,3,4,4],['#',3,7,3,9],['#',11,3,12,3],['#',4,33,5,34],['#',4,37,10,37]
+]);
+CS_MAPS.town.crates = [
+  [9,4,3,2.3,2.4,2.3],[9,8,1,1.8,2.2,1.8],[4,6,3,1.5,1.2,1.5],
+  [6,6,2,2.15,.65,2.15],[8,5,0,1.35,.95,1.35],
+  [12,4,0,1.5,1.2,1.5],[12,8,1,1.5,1.7,1.5],
+  [32,18,1,2.1,2.2,1.5],[34,21,1,1.7,2.05,1.7],[31,22,0,1.5,1,1.5],
+  [36,23,0,1.4,1.1,1.4],[35,28,0,1.4,.85,1.4],[24,24,0,1.15,.9,1.15]
+];
+CS_MAPS.town.coverDensity = 0;
+CS_MAPS.town.description = '香蕉道争夺 · 二楼公寓 · 喷泉与大坑交叉防守';
+// 两个包点的可下包区域避开纯装饰屋檐，并保留箱后 / 喷泉旁的站位。
+CS_MAPS.desert.sites = {A:{c0:31,r0:5,c1:35,r1:9},B:{c0:4,r0:4,c1:9,r1:8}};
+CS_MAPS.town.sites = {A:{c0:31,r0:18,c1:35,r1:23},B:{c0:5,r0:5,c1:9,r1:8}};
+for(const id of ['desert','town']) {
+  const m=CS_MAPS[id];m.cellSize=2;
+  const scale=p=>({...p,x:p.x*2/3,z:p.z*2/3});
+  m.siteCenter=Object.fromEntries(Object.entries(m.siteCenter).map(([k,p])=>[k,scale(p)]));
+  for(const key of ['vias','entrances'])m[key]=Object.fromEntries(Object.entries(m[key]).map(([k,points])=>[k,points.map(scale)]));
+  m.ctMid=scale(m.ctMid);
+}
+
+// 路线沿用各自的长道 / 中路 / 隧道与香蕉道 / 公寓结构；地面和立面按街区区分。
+Object.assign(CS_MAPS.desert, {
+  wall: (c,r) => (Math.floor(c/4)+Math.floor(r/4))%5===0?'ochre':'lime',
+  floor: {'.':'paleSand',t:'paleSand',c:'pavers',s:'paleSand'},floorDef:'pavers',floorScale:{paleSand:4,pavers:3},
+  step:'limestone',ceil:'limestone',crate:'cargo',win:'shutterBlue',
+  sun:[.38,.82,.43],hor:[.83,.85,.83],zen:[.29,.51,.76],gnd:[.74,.69,.58]
+});
+Object.assign(CS_MAPS.town, {
+  wall: (c,r) => ['cream','rose','ochre','lime'][(Math.floor(c/3)*7+Math.floor(r/3)*3)%4],
+  floor: {'.':'pavers',t:'pavers',c:'pavers',s:'pavers'},floorDef:'road',floorScale:{pavers:2.5,road:3},
+  step:'trim',ceil:'timber',crate:'cargo',win:'shutterGreen',
+  sun:[-.42,.83,.36],hor:[.86,.87,.82],zen:[.34,.54,.76],gnd:[.67,.63,.53]
+});
 for (const id of ['desert', 'town']) {
   Object.assign(MAPS[id], CS_MAPS[id]); MAPS[id].tSpawn = () => true;
   const heights = MAPS[id].heights = new Array(N * N);
@@ -866,6 +1034,7 @@ function zoneAt(x, z) { const c = Math.floor(x / CELL), r = Math.floor(z / CELL)
 const MATCH_MAPS = Object.keys(MAPS).filter(k => !MAPS[k].training);
 // 当前地图（loadMap 切换）
 let MAP = null, ROWS = DESERT_ROWS, CRATES = [], SITES = {}, SITE_CENTER = {}, crateSet = new Set(), VIAS = {}, ENTRANCES = {};
+let navBlocked = new Set();
 let SUN = norm3([0.42, 0.78, 0.46]), FOG = [0.92, 0.83, 0.68];
 const cellCh = (c, r) => (c < 0 || r < 0 || c >= N || r >= N) ? '#' : ROWS[r][c];
 function mapFloorH(map, c, r) {
@@ -883,11 +1052,12 @@ function mapGroundColor(map, c, r) {
   if (height > 0) return height > 1 ? '#d4bd91' : palette.a || '#b7a079';
   return palette[ch] || palette.floor;
 }
-const walkable = (c, r) => cellCh(c, r) !== '#' && !crateSet.has(r * N + c);
-// 点 (x,z) 可站立：所在格可走且不在贴墙掩体（外扩 m 米）里。格中心恒为 true（掩体只占贴墙一侧）
+const walkable = (c, r) => cellCh(c, r) !== '#' && !crateSet.has(r * N + c) && !navBlocked.has(r * N + c);
+// AI 候选站位避开实体掩体；高于头顶的拱石不影响地面通行。
 function freeXZ(x, z, m = 0) {
   const c = Math.floor(x / CELL), r = Math.floor(z / CELL); if (!walkable(c, r)) return false;
-  for (const b of propFoot[r * N + c] || []) if (x > b.mn[0] - m && x < b.mx[0] + m && z > b.mn[2] - m && z < b.mx[2] + m) return false;
+  const h = floorH(c, r);
+  for (const b of propFoot[r * N + c] || []) if (b.mx[1] > h + 0.55 && b.mn[1] < h + 1.8 && x > b.mn[0] - m && x < b.mx[0] + m && z > b.mn[2] - m && z < b.mx[2] + m) return false;
   return true;
 }
 const ambAt = (c, r) => cellCh(c, r) === 'T' ? 0.45 : 1;
@@ -897,10 +1067,10 @@ function siteAt(x, z) {
   for (const k in SITES) { const s = SITES[k]; if (c >= s.c0 && c <= s.c1 && r >= s.r0 && r <= s.r1) return k; }
   return null;
 }
-// 墙高按 3×3 格的街区错落（5.6~9.4 米，玩家跳不上去），外围边界墙统一最高
+// 墙高按 3×3 格的街区错落；紧凑地图为 4.2~6.4 米，外围边界墙统一最高
 function hsh(a, b, s) { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(s | 0, 1013904223)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 const isBorder = (c, r) => c <= 0 || r <= 0 || c >= N - 1 || r >= N - 1;
-const wallH = (c, r) => isBorder(c, r) ? WALLH + 0.5 : 5.6 + Math.floor(hsh(Math.floor(c / 3), Math.floor(r / 3), MAP.seed) * 5) * 0.95;
+const wallH = (c, r) => isBorder(c, r) ? WALLH + 0.5 : (MAP.id === 'range' ? 5.6 : 4.2) + Math.floor(hsh(Math.floor(c / 3), Math.floor(r / 3), MAP.seed) * 5) * (MAP.id === 'range' ? 0.95 : 0.55);
 function intervals(c, r) {
   const ch = cellCh(c, r);
   if (ch === '#') return [[-1, wallH(c, r)]];
@@ -922,8 +1092,13 @@ function subtract(A, B) {
   return res.filter(([a, b]) => b - a > 0.01);
 }
 // 地图道具（loadMap 时按 MAP.seed 确定性生成）：solid=有碰撞的掩体（沙袋/油桶/箱堆/扶壁），一律贴墙、外伸 ≤0.8 米，
-// 格中心（寻路点、出生点）始终空出；其余为只烘焙不碰撞的立面装饰（窗/门/遮阳布/窗台）
+// 手工点位允许掩体跨格；寻路图读取实际碰撞后避开被占用的节点。窗 / 檐口只用于立面装饰。
 let PROPS = [], propFoot = new Array(N * N);
+// 任意跨格实体都登记到完整覆盖范围，子弹、投掷物、角色和寻路共享碰撞。
+function registerFootprint(grid, box) {
+  for(let r=Math.max(0,Math.floor(box.mn[2]/CELL));r<=Math.min(N-1,Math.floor((box.mx[2]-1e-6)/CELL));r++)
+    for(let c=Math.max(0,Math.floor(box.mn[0]/CELL));c<=Math.min(N-1,Math.floor((box.mx[0]-1e-6)/CELL));c++)(grid[r*N+c]||(grid[r*N+c]=[])).push(box);
+}
 // 以格 (c,r) 的 dir 侧墙面为基准的局部坐标：a=沿墙 0..CELL，e=离墙距离，y=高度
 function wallPt(c, r, d, a, e, y) { const [dx, dz] = DIR4[d], x0 = c * CELL, z0 = r * CELL;
   return dx ? [dx > 0 ? x0 + CELL - e : x0 + e, y, z0 + a] : [x0 + a, y, dz > 0 ? z0 + CELL - e : z0 + e]; }
@@ -932,11 +1107,11 @@ function wallBox(c, r, d, a0, a1, e0, e1, y0, y1) { const p = wallPt(c, r, d, a0
 function buildProps() {
   PROPS = []; propFoot = new Array(N * N);
   const S = MAP.seed, centers = new Set(Object.values(SITE_CENTER).map(p => Math.floor(p.z / CELL) * N + Math.floor(p.x / CELL)));
-  const solid = (c, r, p) => { p.solid = true; PROPS.push(p); const i = r * N + c; (propFoot[i] || (propFoot[i] = [])).push(p.b); };
+  const solid = (c, r, p) => { p.solid = true; PROPS.push(p); registerFootprint(propFoot,p.b); };
   const deco = p => PROPS.push(p);
   for (let r = 1; r < N - 1; r++) for (let c = 1; c < N - 1; c++) {
     const ch = cellCh(c, r); if (ch === '#' || ch === 'a' || !walkable(c, r)) continue;
-    const f = floorH(c, r), inT = ch === 'T', spawn = ch === 't' || ch === 'c';
+    const f = floorH(c, r), inT = ch === 'T', spawn = ch === 't' || ch === 'c', wy = CELL < 3 ? 2.45 : 3.4;
     const sides = [0, 1, 2, 3].filter(d => cellCh(c + DIR4[d][0], r + DIR4[d][1]) === '#');
     if (!sides.length) continue;
     // 有碰撞掩体：每格最多一个，所在侧对面不能也是墙（单格宽通道不放）
@@ -961,25 +1136,128 @@ function buildProps() {
     for (const d of sides) {
       if (d === sd && sdKind === 'pillar') continue;
       const top = wallH(c + DIR4[d][0], r + DIR4[d][1]) - f, u = hsh(c * 4 + d, r, S + 7);
-      if (inT) { if (d !== sd && u < 0.14) deco({ kind: 'flat', key: 'door', c, r, d, a0: 0.8, a1: 2.2, y0: f, y1: f + 2.3 }); continue; }
-      if (u < 0.32 && top >= 5) {
-        const a = 0.95 + hsh(c, r * 4 + d, S + 8) * 0.3;
-        deco({ kind: 'flat', key: MAP.win, c, r, d, a0: a, a1: a + 1.1, y0: f + 3.4, y1: f + 4.8 });
-        deco({ kind: 'box', key: MAP.step, b: wallBox(c, r, d, a - 0.12, a + 1.22, 0, 0.16, f + 3.28, f + 3.4) });
+      if (inT) { if (d !== sd && u < 0.14) deco({ kind: 'flat', key: MAP.id === 'range' ? 'door' : 'timber', c, r, d, a0: CELL/2-.52, a1: CELL/2+.52, y0: f, y1: f + 2.3 }); continue; }
+      if (u < 0.38 && top >= 3.8) {
+        const a = CELL/2-.6 + hsh(c, r * 4 + d, S + 8) * 0.15;
+        deco({ kind: 'flat', key: MAP.win, c, r, d, a0: a, a1: a + 1.1, y0: f + wy, y1: f + wy + 1.2 });
+        deco({ kind: 'box', key: MAP.step, b: wallBox(c, r, d, a - 0.12, a + 1.22, 0, 0.16, f + wy-.12, f + wy) });
         if (top >= 7.4 && hsh(c, r, S + 9 + d) < 0.6) { deco({ kind: 'flat', key: MAP.win, c, r, d, a0: a, a1: a + 1.1, y0: f + 5.7, y1: f + 7.0 });
           deco({ kind: 'box', key: MAP.step, b: wallBox(c, r, d, a - 0.12, a + 1.22, 0, 0.16, f + 5.58, f + 5.7) }); }
       } else if (u < 0.44 && d !== sd) {
-        deco({ kind: 'flat', key: 'door', c, r, d, a0: 0.8, a1: 2.2, y0: f, y1: f + 2.3 });
-        deco({ kind: 'box', key: MAP.step, b: wallBox(c, r, d, 0.66, 2.34, 0, 0.14, f + 2.3, f + 2.5) });
-      } else if (u < 0.56 && top >= 5) deco({ kind: 'awning', key: MAP.cloth, c, r, d, a0: 0.25, a1: CELL - 0.25, y0: f + 3.8, out: 1.25, drop: 0.6 });
+        deco({ kind: 'flat', key: MAP.id === 'range' ? 'door' : 'timber', c, r, d, a0: CELL/2-.52, a1: CELL/2+.52, y0: f, y1: f + 2.3 });
+        deco({ kind: 'box', key: MAP.step, b: wallBox(c, r, d, CELL/2-.62, CELL/2+.62, 0, 0.14, f + 2.3, f + 2.45) });
+      } else if (u < 0.6 && top >= 3.8) deco({ kind: 'awning', key: MAP.cloth, c, r, d, a0: 0.15, a1: CELL - 0.15, y0: f + 3.05, out: 0.9, drop: 0.35 });
     }
   }
+  buildArchitecture();
   for (const [letter, c, r, d] of MAP.signs || []) {
     const [dx, dz] = DIR4[d]; if (cellCh(c + dx, r + dz) !== '#') continue;
     const height = floorH(c, r);
-    deco({ kind: 'flat', key: 'site' + letter, c, r, d, a0: 0.4, a1: 2.6, y0: height + 1, y1: height + 3.2 });
+    deco({ kind: 'flat', key: 'site' + letter, c, r, d, a0: 0.25, a1: CELL-.25, y0: height + 1, y1: height + 2.5 });
   }
 }
+// 建筑地标使用统一的碰撞登记：装饰高于通行空间，实体门框和掩体仍参与射线与投掷物碰撞。
+function buildArchitecture(){
+  if(MAP.id==='range')return;
+  const town=MAP.id==='town',stone=town?'trim':'limestone';
+  const solidBox=b=>registerFootprint(propFoot,b);
+  const bx=(key,x,y,z,sx,sy,sz,solid=false)=>{
+    const b={mn:[x-sx/2,y,z-sz/2],mx:[x+sx/2,y+sy,z+sz/2]};
+    PROPS.push({kind:'box',key,b,wuv:['timber','cargo','shutterBlue','shutterGreen'].includes(key)?undefined:2,solid});
+    if(solid)solidBox(b);
+  };
+  const cylinder=(key,x,y,z,rad,h)=>PROPS.push({kind:'barrel',key,cx:x,cz:z,y0:y,rad,h,b:{mn:[x-rad,y,z-rad],mx:[x+rad,y+h,z+rad]}});
+  const patch=(key,points)=>PROPS.push({kind:'surface',key,points,b:{mn:[0,1,2].map(a=>Math.min(...points.map(p=>p[a]))),mx:[0,1,2].map(a=>Math.max(...points.map(p=>p[a])))}});
+  const portal=(x,z,width,axis,base,doors=false)=>{
+    const depth=.38,inner=width/2-.24,spring=base+2.18,rise=.72;
+    const at=(u,v,y)=>axis?[x+v,y,z+u]:[x+u,y,z+v];
+    for(const side of [-1,1]){
+      const p=at(side*(width/2-.12),0,base);
+      bx(stone,p[0],base,p[2],axis?depth:.24,2.24,axis?.24:depth,true);
+      // 门扇沿门洞纵深敞开，保留真实通行净宽。
+      if(doors){const q=at(side*(width/2-.28),side*.28,base);bx('timber',q[0],base,q[2],axis?1.1:.14,2.15,axis?.14:1.1,true);}
+    }
+    for(let i=0;i<12;i++){
+      const a=i/12*PI,b=(i+1)/12*PI,ia=[Math.cos(a)*inner,spring+Math.sin(a)*rise],ib=[Math.cos(b)*inner,spring+Math.sin(b)*rise];
+      const oa=[Math.cos(a)*(inner+.24),spring+Math.sin(a)*(rise+.22)],ob=[Math.cos(b)*(inner+.24),spring+Math.sin(b)*(rise+.22)];
+      for(const s of [-1,1])patch(stone,[at(ia[0],s*depth/2,ia[1]),at(ib[0],s*depth/2,ib[1]),at(ob[0],s*depth/2,ob[1]),at(oa[0],s*depth/2,oa[1])]);
+      patch(stone,[at(ia[0],-depth/2,ia[1]),at(ib[0],-depth/2,ib[1]),at(ib[0],depth/2,ib[1]),at(ia[0],depth/2,ia[1])]);
+      const points=[at(ia[0],-depth/2,ia[1]),at(ib[0],depth/2,ib[1]),at(oa[0],-depth/2,oa[1]),at(ob[0],depth/2,ob[1])];
+      solidBox({mn:[0,1,2].map(a=>Math.min(...points.map(p=>p[a]))),mx:[0,1,2].map(a=>Math.max(...points.map(p=>p[a])))});
+    }
+  };
+  // 建筑贴着实际通道布置，檐口和首层窗口按人物尺度制作。
+  for(let r=1;r<N-1;r++)for(let c=1;c<N-1;c++){
+    if(cellCh(c,r)==='#'||cellCh(c,r)==='T')continue;
+    const floor=floorH(c,r);
+    for(let d=0;d<4;d++){
+      const [dx,dz]=DIR4[d],nc=c+dx,nr=r+dz;if(cellCh(nc,nr)!=='#'||isBorder(nc,nr))continue;
+      const top=wallH(nc,nr),p=wallPt(c,r,d,CELL/2,.045,0);
+      bx(town?'brickwork':stone,p[0],floor,p[2],dx?.1:CELL,.38,dx?CELL:.1);
+      bx(stone,p[0],top-.17,p[2],dx?.24:CELL,.14,dx?CELL:.24);
+      if(town){
+        const e1=wallPt(c,r,d,0,.24,top),e2=wallPt(c,r,d,CELL,.24,top),e3=wallPt(c,r,d,CELL,-.72,top+.5),e4=wallPt(c,r,d,0,-.72,top+.5);
+        patch('terracotta',[e1,e2,e3,e4]);
+        patch('terracotta',[e1,e4,wallPt(c,r,d,0,-.72,top)]);patch('terracotta',[e2,wallPt(c,r,d,CELL,-.72,top),e3]);
+        if((c+r+d)%5===0){const q=wallPt(c,r,d,CELL/2,.16,floor+2.35);bx('timber',q[0],q[1],q[2],dx?.28:1.3,.16,dx?1.3:.28);bx('foliage',q[0],q[1]+.16,q[2],dx?.25:1.25,.16,dx?1.25:.25);}
+      }else bx('lime',p[0],top,p[2],dx?.22:CELL,.24,dx?CELL:.22);
+    }
+  }
+  const cover=(key,c,r,sx,sy,sz)=>{const p=P3(c,r);bx(key,p.x,floorH(c,r),p.z,sx,sy,sz,true);};
+  const car=(c,r,sideways=false)=>{
+    const p=P3(c,r),y=floorH(c,r),part=(key,u,v,h,sx,sy,sz)=>bx(key,p.x+(sideways?v:u),y+h,p.z+(sideways?u:v),sideways?sz:sx,sy,sideways?sx:sz,true);
+    part('iron',0,0,.25,1.65,.54,3.7);part('shutterBlue',0,-.18,.79,1.36,.43,1.75);part('iron',0,-.18,1.22,1.43,.09,1.9);
+    for(const a of [-1,1])for(const v of [-1.15,1.15])part('iron',a*.79,v,.06,.2,.5,.55);
+    part('trim',0,1.86,.38,1.6,.15,.07);
+  };
+  if(!town){
+    portal(40,25.6,4,0,0,true);portal(64,56,4,1,0,true);portal(24,18,4,1,0,true);
+    portal(14,22.1,4,0,0);portal(13,44,6,0,0);
+    // A 大道车位与贴墙短掩体；B 点箱后、死角和窗口形成不同高度的对枪位置。
+    car(35,23);cover('sandbag',37,14,.65,.8,2.1);
+    cover('limestone',29,7,.7,1.1,2.2);cover('limestone',11,5,.55,.8,1.6);
+    bx('limestone',67,1.5,6.16,12,.32,.3,true);
+    bx('timber',24.1,.85,12, .22,.16,3.7,true);
+    // 中路箱前的矮挡板与 T 外场货物，打断过长的水平视线。
+    cover('cargo',18,26,1.45,1.35,1.5);cover('sandbag',4,29,1.4,.82,.8);
+    cylinder('limestone',15,6.3,3,3.05,.28);
+    for(let band=0;band<6;band++)for(let seg=0;seg<24;seg++){
+      const p=(u,v)=>[15+3*Math.cos(v)*Math.cos(u),6.58+2.2*Math.sin(v),3+3*Math.cos(v)*Math.sin(u)];
+      const u=seg*PI/12,w=(seg+1)*PI/12,v=band*PI/12,t=(band+1)*PI/12;
+      patch('lime',band===5?[p(u,v),p(w,v),p(u,t)]:[p(u,v),p(w,v),p(w,t),p(u,t)]);
+    }
+  }else{
+    portal(12,20.1,4,0,0);portal(49,30.1,6,0,0);portal(30,8,4,1,0);
+    // 香蕉道沙袋凹位、木堆与半墙：中央保留连续的双人通过空间。
+    cover('sandbag',5,12,.65,1,2.7);cover('timber',9,18,.65,1.25,2.6);
+    cover('brickwork',10,24,.55,1.05,1.8);
+    // A 区车位、墓地矮墙与坑内贴墙掩体。
+    car(27,19,true);cover('trim',36,16,1.6,1.12,.6);cover('brickwork',36,26,.5,.95,2.6);
+    cover('cargo',33,19,1.55,1.55,1.55);
+    // 公寓阳台只封外侧，不挡面向包点的落点；栏杆在墙沿上。
+    bx('trim',61,1.32,53.75,6,.18,.28);
+    for(let x=58.35;x<63.8;x+=.6)bx('iron',x,1.5,53.72,.035,.76,.035,true);
+    bx('iron',61,2.24,53.72,5.7,.045,.045,true);
+    // 喷泉杯沿，B 点蓝桶与棺材方向的短挡墙。
+    const f=P3(6,6);cylinder('trim',f.x,.62,f.z,1.12,.12);cylinder('water',f.x,.75,f.z,.97,.012);
+    cylinder('trim',f.x,1.58,f.z,.44,.14);cylinder('water',f.x,1.73,f.z,.35,.01);
+    bx('trim',22.12,0,17,.25,1.25,1.7,true);
+    // 钟楼在遗迹背后的实墙内，尺寸与两层民居相配。
+    bx('cream',26,5.2,3,2.5,3.4,2.5);bx('trim',26,8.5,3,2.8,.18,2.8);
+    for(const x of [24.95,27.05])for(const z of [1.95,4.05])bx('trim',x,8.68,z,.22,1.3,.22);
+    bx('iron',26,8.9,3,.45,.65,.45);
+    for(const [a,b] of [[[24.5,1.5],[27.5,1.5]],[[27.5,1.5],[27.5,4.5]],[[27.5,4.5],[24.5,4.5]],[[24.5,4.5],[24.5,1.5]]])patch('terracotta',[[a[0],10,a[1]],[b[0],10,b[1]],[26,11.2,3]]);
+  }
+}
+function architectureSurface(prop,ambient){
+  const points=prop.points,arr=meshData[prop.key]||(meshData[prop.key]=[]);
+  const a=points[0],b=points[1],c=points[2],u=b.map((v,i)=>v-a[i]),v=c.map((q,i)=>q-a[i]);
+  const n=norm3([u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]);
+  if(n[1]<0){n[0]*=-1;n[1]*=-1;n[2]*=-1;}
+  const uv=[[0,0],[1,0],[1,1],[0,1]],order=points.length===3?[0,1,2]:[0,1,2,0,2,3];
+  for(const i of order){const p=points[i];arr.push(...p,...n,...uv[i],sunVis(p,n),ambient);}
+}
+
 // 碰撞盒（loadMap 时重建）
 let cellBoxes = new Array(N * N), crateBoxes = [];
 function buildBoxes() {
@@ -989,13 +1267,18 @@ function buildBoxes() {
     cellBoxes[r * N + c] = intervals(c, r).map(([y0, y1]) => ({ mn: [x0, y0, z0], mx: [x0 + CELL, isBorder(c, r) ? 60 : y1, z0 + CELL] }));
     for (const b of propFoot[r * N + c] || []) cellBoxes[r * N + c].push(b);
   }
-  for (const [c, r, type] of CRATES) {
-    const s = type ? 2.4 : 1.5, h = type === 2 ? 0.65 : type ? 2.4 : 1.1, cx = (c + .5) * CELL, cz = (r + .5) * CELL, y0 = floorH(c, r);
-    const b = { mn: [cx - s / 2, y0, cz - s / 2], mx: [cx + s / 2, y0 + h, cz + s / 2] };
-    cellBoxes[r * N + c].push(b); crateBoxes.push({ b, c, r, type });
-    if (type === 2) cellBoxes[r * N + c].push({ mn: [cx - 0.16, y0 + h, cz - 0.16], mx: [cx + 0.16, y0 + 1.8, cz + 0.16] });
+  for (const [c,r,type,sx,sy,sz] of CRATES) {
+    const size = type ? 2.4 : 1.5, h = sy ?? (type === 2 ? .65 : type ? 2.4 : 1.1), p=P3(c,r),y=floorH(c,r);
+    const w=sx??size,d=sz??size,b={mn:[p.x-w/2,y,p.z-d/2],mx:[p.x+w/2,y+h,p.z+d/2]};
+    registerFootprint(cellBoxes,b);crateBoxes.push({b,c,r,type});
+    if(type===2)registerFootprint(cellBoxes,{mn:[p.x-.44,y+h,p.z-.44],mx:[p.x+.44,y+1.82,p.z+.44]});
+  }
+  navBlocked = new Set();
+  for(let r=1;r<N-1;r++)for(let c=1;c<N-1;c++)if(cellCh(c,r)!=='#') {
+    const p=P3(c,r);if(hitAtH({r:.38},p.x,floorH(c,r)+.01,p.z,1.79))navBlocked.add(r*N+c);
   }
 }
+
 function getBoxes(c, r) {
   if (c < 0 || r < 0 || c >= N || r >= N) return [{ mn: [c * CELL, -1, r * CELL], mx: [c * CELL + CELL, 60, r * CELL + CELL] }];
   return cellBoxes[r * N + c];
@@ -1100,16 +1383,18 @@ function buildMap() {
   for (const { b, c, r, type } of crateBoxes) {
     const center = P3(c, r), height = floorH(c, r), ambient = ambAt(c, r);
     if (type === 2) {
-      pbarrel('stone', center.x, center.z, height, 1.2, 0.65, ambient);
+      pbarrel(MAP.id === 'town' ? 'trim' : 'stone', center.x, center.z, height, (b.mx[0]-b.mn[0])/2, 0.65, ambient);
       pbarrel('water', center.x, center.z, height + 0.65, 0.98, 0.008, ambient);
-      pbarrel('stone', center.x, center.z, height + 0.65, 0.16, 1.15, ambient);
+      pbarrel(MAP.id === 'town' ? 'trim' : 'stone', center.x, center.z, height + 0.65, 0.16, 1.15, ambient);
     } else if (type === 3) {
-      for (const dx of [-0.6, 0.6]) for (const dz of [-0.6, 0.6]) for (const tier of [0, 1]) pbarrel(MAP.barrel, center.x + dx, center.z + dz, height + tier * 1.2, 0.54, 1.2, ambient);
+      const sx=b.mx[0]-b.mn[0],sz=b.mx[2]-b.mn[2],h=b.mx[1]-b.mn[1],tiers=Math.max(1,Math.round(h/1.2));
+      for (const dx of [-sx/4,sx/4]) for (const dz of [-sz/4,sz/4]) for(let tier=0;tier<tiers;tier++)pbarrel(MAP.barrel,center.x+dx,center.z+dz,height+tier*h/tiers,Math.min(sx,sz)*.225,h/tiers,ambient);
     } else pbox(MAP.crate, b, ambient);
   }
   for (const p of PROPS) {
     const am = p.c !== undefined ? ambAt(p.c, p.r) : ambAt(Math.floor((p.b.mn[0] + p.b.mx[0]) / 2 / CELL), Math.floor((p.b.mn[2] + p.b.mx[2]) / 2 / CELL));
-    if (p.kind === 'barrel') pbarrel(p.key, p.cx, p.cz, p.y0, p.rad, p.h, am);
+    if (p.kind === 'surface') architectureSurface(p, am);
+    else if (p.kind === 'barrel') pbarrel(p.key, p.cx, p.cz, p.y0, p.rad, p.h, am);
     else if (p.kind === 'flat') { const [dx, dz] = DIR4[p.d], o = wallPt(p.c, p.r, p.d, p.a0, 0.015, p.y1), e = wallPt(p.c, p.r, p.d, p.a1, 0.015, p.y1), U = [e[0] - o[0], 0, e[2] - o[2]], V = [0, p.y0 - p.y1, 0];
       quad(p.key, o, U, V, [-dx, 0, -dz], am, fitUV(o, U, V)); }
     else if (p.kind === 'awning') { const [dx, dz] = DIR4[p.d], o = wallPt(p.c, p.r, p.d, p.a0, 0.02, p.y0), e = wallPt(p.c, p.r, p.d, p.a1, 0.02, p.y0), q = wallPt(p.c, p.r, p.d, p.a0, p.out, p.y0 - p.drop);
@@ -1119,7 +1404,7 @@ function buildMap() {
     else pbox(p.key, p.b, am, p.wuv);
   }
   for (const k in SITE_CENTER) {
-    const sc = SITE_CENTER[k], y = heightAtXZ(sc.x, sc.z) + 0.02, S = 4.5;
+    const sc = SITE_CENTER[k], y = heightAtXZ(sc.x, sc.z) + 0.02, S = CELL < 3 ? 3.1 : 4.5;
     quad('site' + k, [sc.x - S / 2, y, sc.z - S / 2], [S, 0, 0], [0, 0, S], [0, 1, 0], 1, p => [(p[0] - sc.x + S / 2) / S, (p[2] - sc.z + S / 2) / S]);
   }
   const meshes = [];
@@ -1134,6 +1419,218 @@ let mapMeshes = [];
 const CYL_SIDES = 10, CYL_N = CYL_SIDES * 12, SPH_LAT = 10, SPH_LON = 14, SPH_N = SPH_LAT * SPH_LON * 6, RB_G = 6, RB_N = 6 * RB_G * RB_G * 6;
 // 刀身侧视轮廓（单位包围盒内的 [z, y]，凸多边形）：刀背平直→弧形下削到刀尖→刀腹圆弧上挑→平直刃口；沿 x 拉伸成一整块
 const BLADE_P = [[0.5, 0.5], [-0.1667, 0.5], [-0.2949, 0.3833], [-0.3974, 0.2333], [-0.5, 0.05], [-0.459, -0.2], [-0.3872, -0.3833], [-0.2795, -0.5], [0.5, -0.5]], BL_N = BLADE_P.length * 12 - 12;
+// 原创人物：轮廓网格与 128 像素材质块。顶点与枪械共用缓冲，按现有骨骼姿势绘制。
+// 所有纹理在启动时确定性生成，离线可用；帧内只提交变换，不生成纹理或顶点。
+const CHAR_MESH = {};
+function characterAtlasPixels() {
+  const width = 512, height = 256, data = new Uint8Array(width * height * 4);
+  const ridge = (v, at, span) => Math.max(0, 1 - Math.abs(v - at) / span);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const tile = (x >> 7) + (y >> 7) * 4, u = (x % 128) / 127, v = (y % 128) / 127;
+    const noise = (((x * 1973 + y * 9277) ^ (x * y * 26699)) & 31) - 15;
+    let q = 219 + noise * 0.42, r, g, b;
+    if (tile === 0 || tile === 1) {
+      // 袖管 / 裤腿：不对称斜褶、接缝、磨白的膝肘；不把褶皱做成几何环。
+      const side = Math.sin(u * PI * 2), crease = v + side * 0.065;
+      q += Math.sin(u * 25 + v * 3) * 5;
+      for (const fold of [0.12, 0.27, 0.78, 0.91]) {
+        const width = fold < 0.5 ? 0.022 : 0.03;
+        const weight = 0.4 + 0.6 * Math.max(0, Math.sin(u * 17 + fold * 29));
+        q -= ridge(crease, fold, width) * 34 * weight;
+        q += ridge(crease, fold + width, width * 0.65) * 13 * weight;
+      }
+      q -= ridge(u, 0.24, 0.014) * 36 + ridge(u, 0.76, 0.014) * 36;
+      q += ridge(u, 0.255, 0.005) * 12 + ridge(u, 0.775, 0.005) * 12;
+      if (tile === 1) {
+        q -= ridge(v, 0.15 + Math.sin(u * 13) * 0.035, 0.013) * 30;
+        if (u > 0.15 && u < 0.32 && v > 0.5 && v < 0.84) q -= 13;
+        if (u > 0.15 && u < 0.32) q -= ridge(v, 0.8, 0.008) * 45;
+      }
+      q -= (x % 3 === 0 ? 4 : 0) + (y % 3 === 0 ? 3 : 0);
+    } else if (tile === 2) {
+      // 软质背心：缝边、前开襟、横向织带与缝线，避免现代厚板甲外形。
+      q = 205 + noise * 0.5;
+      q -= ridge(u, 0.5, 0.009) * 70 + ridge(v, 0.05, 0.009) * 42 + ridge(v, 0.93, 0.009) * 42;
+      if (v > 0.2 && v < 0.65) q -= Math.pow(Math.max(0, Math.cos(v * 82)), 8) * 24;
+      for (const seam of [0.28, 0.38, 0.62, 0.72]) q -= ridge(u, seam, 0.007) * 25;
+      if ((u > 0.435 && u < 0.485 || u > 0.515 && u < 0.565) && v > 0.73 && v < 0.82) q = 115 + noise;
+      if (u > 0.44 && u < 0.56 && v > 0.75 && v < 0.8 && (x % 5 < 2)) q = 228;
+    } else if (tile === 3) {
+      q = 177 + noise * 0.65 + ridge(v, 0.14, 0.04) * 28;
+      if (v < 0.18) q -= 30 + (x % 8 < 3 ? 25 : 0);
+      if (Math.abs(u - 0.5) < 0.1 && v > 0.35 && v < 0.85) q -= 27;
+      if (Math.abs(u - 0.5) < 0.08 && v > 0.4 && v < 0.8 && (y % 8 < 2)) q += 48;
+    } else if (tile === 4) {
+      q = 212 + noise * 0.6 - ridge(v, 0.12, 0.025) * 65;
+      q += ridge(u, 0.43, 0.11) * ridge(v, 0.67, 0.22) * 16;
+    } else if (tile === 5) {
+      q = 224 + noise * 0.6 - (x % 12 < 2 ? 48 : 0) - (y % 12 < 2 ? 42 : 0);
+      q -= ridge(v, 0.4 + Math.sin(u * 18) * 0.07, 0.024) * 27;
+    } else if (tile === 6 || tile === 7) {
+      const front = Math.abs(u - 0.5), eye = Math.min(Math.abs(u - 0.444), Math.abs(u - 0.556));
+      q = tile === 7 ? 85 + noise * 0.25 : 233 + noise * 0.22;
+      if (tile === 7 && front < 0.117 && Math.abs(v - 0.57) < 0.065) q = 205;
+      if (tile === 6 || front < 0.117 && Math.abs(v - 0.57) < 0.065) {
+        q -= ridge(eye, 0, 0.034) * ridge(v, 0.568, 0.06) * 63;
+        if (eye < 0.024 && v > 0.568 && v < 0.582) q = 61;
+        if (eye < 0.031 && v > 0.623 && v < 0.64) q = 76;
+        q += ridge(front, 0, 0.028) * ridge(v, 0.44, 0.11) * 15;
+        q -= ridge(front, 0.034, 0.014) * ridge(v, 0.4, 0.06) * 26;
+        if (tile === 6) {
+          q -= ridge(front, 0, 0.064) * ridge(v, 0.256, 0.012) * 92;
+          q -= ridge(front, 0, 0.13) * ridge(v, 0.17, 0.13) * 35;
+          if (v > 0.82 + ridge(front, 0, 0.22) * 0.08 || front > 0.23 && v > 0.4) q = 65 + noise * 0.3;
+        }
+      }
+    }
+    r = g = b = clamp(Math.round(q), 0, 255);
+    if (tile === 6 || tile === 7 && Math.abs(u - 0.5) < 0.117 && Math.abs(v - 0.57) < 0.065) { g *= 0.79; b *= 0.65; }
+    const i = (y * width + x) * 4; data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
+  }
+  return data;
+}
+function uploadCharacterAtlas() {
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 512, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, characterAtlasPixels());
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+const characterTex = uploadCharacterAtlas();
+function buildCharacterGeometry(vertices) {
+  // 每环 [高度, 半宽, 半深, 前后偏移]；十二边截面将轮廓细节放在肩线、下颌和衣摆。
+  const profile = (name, rings, tile, sides = 12, face = false) => {
+    const first = vertices.length / 10;
+    const point = (i, j) => {
+      const r = rings[i], t = j / sides * PI * 2, sn = Math.sin(t), cs = Math.cos(t);
+      const nose = face ? Math.pow(Math.max(0, -cs), 22) * Math.max(0, 1 - Math.abs(r[0] + 0.005) / 0.075) * 0.021 : 0;
+      return [r[1] * sn, r[0], r[2] * cs + (r[3] || 0) - nose];
+    };
+    const emit = (i, j) => {
+      const p = point(i, j), prev = point(Math.max(0, i - 1), j), next = point(Math.min(rings.length - 1, i + 1), j);
+      const t = j / sides * PI * 2, r = rings[i], nx = Math.sin(t) / Math.max(0.008, r[1]), nz = Math.cos(t) / Math.max(0.008, r[2]);
+      const ny = -(nx * (next[0] - prev[0]) + nz * (next[2] - prev[2])) / Math.max(0.001, next[1] - prev[1]);
+      const n = norm3([nx, ny, nz]), v = (p[1] - rings[0][0]) / (rings[rings.length - 1][0] - rings[0][0]);
+      vertices.push(...p, ...n, ((tile % 4) * 128 + 2 + j / sides * 123) / 512, (Math.floor(tile / 4) * 128 + 2 + v * 123) / 256, 1, 1);
+    };
+    for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < sides; j++) {
+      emit(i, j); emit(i, j + 1); emit(i + 1, j + 1);
+      emit(i, j); emit(i + 1, j + 1); emit(i + 1, j);
+    }
+    for (const i of [0, rings.length - 1]) for (let j = 0; j < sides; j++) {
+      const r = rings[i], n = i === 0 ? -1 : 1;
+      vertices.push(0, r[0], r[3] || 0, 0, n, 0, ((tile % 4) * 128 + 64) / 512, (Math.floor(tile / 4) * 128 + 64) / 256, 1, 1);
+      emit(i, i === 0 ? j + 1 : j); emit(i, i === 0 ? j : j + 1);
+    }
+    CHAR_MESH[name] = { first, count: vertices.length / 10 - first };
+  };
+  profile('torso', [[.035,.158,.112],[.14,.16,.11],[.28,.18,.12],[.42,.208,.125],[.49,.215,.115],[.535,.165,.095],[.56,.073,.066]], 0);
+  profile('vest', [[.13,.165,.121],[.18,.186,.141],[.34,.211,.149],[.46,.203,.14],[.505,.16,.111]], 2);
+  profile('pelvis', [[-.105,.139,.095],[0,.174,.122],[.09,.161,.112],[.12,.151,.106]], 1);
+  profile('thigh', [[-.53,.32,.34],[-.4,.37,.38],[-.2,.43,.43],[.1,.49,.48],[.36,.51,.48],[.52,.42,.4]], 1);
+  profile('shin', [[-.53,.29,.3],[-.36,.34,.33],[-.19,.43,.38],[.03,.45,.43],[.24,.41,.41],[.52,.38,.39]], 1);
+  profile('upperArm', [[-.53,.34,.35],[-.3,.41,.39],[.04,.49,.45],[.3,.51,.48],[.5,.39,.4]], 0);
+  profile('forearm', [[-.52,.27,.29],[-.34,.32,.31],[-.08,.42,.39],[.2,.45,.42],[.52,.38,.37]], 0);
+  profile('joint', [[-.5,.03,.03],[-.35,.36,.36],[0,.5,.5],[.35,.36,.36],[.5,.03,.03]], 0);
+  profile('boot', [[-.08,.065,.135,-.045],[-.055,.068,.137,-.045],[-.012,.066,.13,-.05],[.028,.06,.096,-.025],[.07,.057,.061,.006],[.13,.06,.057,.01]], 3);
+  const head = [[-.132,.044,.067,-.022],[-.11,.073,.088,-.015],[-.061,.1,.108,0],[-.005,.115,.12,0],[.047,.116,.121,.002],[.097,.104,.111,.008],[.132,.073,.084,.01],[.145,.01,.016,.01]];
+  profile('head', head, 6, 20, true); profile('hood', head, 7, 20, true);
+  profile('helmet', [[.017,.148,.158,.012],[.043,.153,.163,.008],[.095,.145,.155,.008],[.147,.117,.129,.008],[.182,.074,.085,.008],[.195,.008,.009,.008]], 4, 16);
+  profile('beanie', [[.033,.123,.13],[.06,.127,.134],[.12,.112,.12],[.165,.07,.08],[.18,.005,.005]], 0, 16);
+  profile('bandana', [[.058,.121,.128],[.1,.116,.12],[.14,.08,.085],[.15,.007,.008]], 5, 16);
+  profile('scarf', [[-.1,.087,.098,-.003],[-.075,.12,.123],[-.027,.122,.124],[-.008,.102,.111]], 5, 16);
+  profile('collar', [[0,.094,.085],[.045,.084,.077],[.07,.075,.07]], 0);
+  profile('pouch', [[-.5,.37,.4],[-.4,.5,.5],[.36,.5,.5],[.5,.41,.44]], 2, 8);
+}
+function charMesh(name, mb, color, spec = 0) {
+  const mesh = CHAR_MESH[name];
+  gl.bindTexture(gl.TEXTURE_2D, characterTex);
+  gl.uniformMatrix4fv(U.uModel, false, mb.m); setNormalFix(mb.m, true);
+  gl.uniform3fv(U.uColor, color); setMat(0, spec);
+  gl.drawArrays(gl.TRIANGLES, mesh.first, mesh.count);
+  gl.bindTexture(gl.TEXTURE_2D, TEXS.white);
+}
+function charSegment(name, A, B, width, color) {
+  const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], length = Math.hypot(dx, dy, dz);
+  const frame = new MB().t((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2)
+    .ry(Math.atan2(-dx, -dz)).rx(Math.atan2(dy, Math.hypot(dx, dz))).rx(PI / 2).s(width, length, width);
+  charMesh(name, frame, color);
+}
+
+// 枪械专用低面数轮廓与 UV。所有零件沿用原握点、动画标签和外包围盒。
+const WEAPON_MESH = {};
+function weaponAtlasPixels() {
+  const pixels = new Uint8Array(512 * 128 * 4);
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 512; x++) {
+    const tile = x >> 7, u = x % 128, n = (((x * 1747 + y * 7907) ^ (x * y * 971)) & 31) - 15;
+    let value = 224 + n * 0.45;
+    if (tile === 0) { value += Math.sin(y * 2.1) * 3; if ((u * 37 + y * 13) % 191 === 0) value += 20; }
+    if (tile === 1) { const grain = Math.sin(u * 0.28 + Math.sin(y * 0.038) * 3 + Math.sin(u * 0.067) * 2); value = 212 + grain * 20 + n * 0.65; }
+    if (tile === 2) value = 212 + n * 0.7 - ((u % 5 === 0 && y % 5 === 0) ? 25 : 0);
+    if (tile === 3) value = 232 + Math.sin(y * 2.7) * 4 + n * 0.2;
+    const edge = Math.min(u,127-u,y,127-y); value += Math.max(0,1-edge/4)*14;
+    const i = (y * 512 + x) * 4;
+    pixels[i] = pixels[i+1] = pixels[i+2] = clamp(value,0,255); pixels[i+3]=255;
+  }
+  return pixels;
+}
+function uploadWeaponAtlas() {
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,128,0,gl.RGBA,gl.UNSIGNED_BYTE,weaponAtlasPixels());gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  return tex;
+}
+const weaponTex=uploadWeaponAtlas();
+function buildWeaponGeometry(out) {
+  const shapes={
+    bevel:[[-.42,-.5],[.42,-.5],[.5,-.39],[.5,.39],[.42,.5],[-.42,.5],[-.5,.39],[-.5,-.39]],
+    stock:[[-.5,-.5],[.15,-.5],[.28,-.2],[.5,.37],[.45,.5],[-.48,.5]],
+    grip:[[-.45,-.5],[.4,-.5],[.5,.32],[.3,.5],[-.36,.5],[-.5,.3]],
+    magazine:[[-.5,-.37],[-.46,-.5],[.45,-.3],[.5,-.14],[.42,.18],[.22,.5],[-.47,.5],[-.27,.12]],
+    receiver:[[-.38,-.5],[.35,-.5],[.5,-.38],[.5,.38],[.27,.5],[-.5,.5],[-.5,-.38]]
+  };
+  for(const [name,poly] of Object.entries(shapes))for(let tile=0;tile<4;tile++){
+    const first=out.length/10;
+    const vertex=(x,p,n)=>out.push(x,p[0],p[1],...n,(tile*128+3+(p[1]+.5)*121)/512,(3+(p[0]+.5)*121)/128,1,1);
+    // 多边形侧面切耳三角化，弯弹匣的内凹边也不会跨面。
+    const ids=poly.map((_,i)=>i),cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    const triangles=[];
+    while(ids.length>3){
+      let clipped=false;
+      for(let i=0;i<ids.length;i++){
+        const a=ids[(i+ids.length-1)%ids.length],b=ids[i],c=ids[(i+1)%ids.length];
+        if(cross(poly[a],poly[b],poly[c])<=1e-8)continue;
+        if(ids.some(j=>j!==a&&j!==b&&j!==c&&cross(poly[a],poly[b],poly[j])>=0&&cross(poly[b],poly[c],poly[j])>=0&&cross(poly[c],poly[a],poly[j])>=0))continue;
+        triangles.push([a,b,c]);ids.splice(i,1);clipped=true;break;
+      }
+      if(!clipped)break;
+    }
+    if(ids.length===3)triangles.push(ids.slice());
+    for(const side of [-1,1]){
+      for(const tri of triangles)for(const i of tri)vertex(side*.5,poly[i].map(v=>v*.9),[side,0,0]);
+      for(let i=0;i<poly.length;i++){
+        const p=poly[i],q=poly[(i+1)%poly.length],normal=norm3([0,q[1]-p[1],p[0]-q[0]]),chamfer=norm3([side*.7,normal[1],normal[2]]);
+        vertex(side*.5,p.map(v=>v*.9),chamfer);vertex(side*.5,q.map(v=>v*.9),chamfer);vertex(side*.38,q,chamfer);
+        vertex(side*.5,p.map(v=>v*.9),chamfer);vertex(side*.38,q,chamfer);vertex(side*.38,p,chamfer);
+      }
+    }
+    for(let i=0;i<poly.length;i++){
+      const p=poly[i],q=poly[(i+1)%poly.length],normal=norm3([0,q[1]-p[1],p[0]-q[0]]);
+      vertex(-.38,p,normal);vertex(.38,p,normal);vertex(.38,q,normal);vertex(-.38,p,normal);vertex(.38,q,normal);vertex(-.38,q,normal);
+    }
+    WEAPON_MESH[name+tile]={first,count:out.length/10-first};
+  }
+}
+function weaponPart(key,frame,color,specular){
+  const mesh=WEAPON_MESH[key];gl.bindTexture(gl.TEXTURE_2D,weaponTex);
+  gl.uniformMatrix4fv(U.uModel,false,frame.m);setNormalFix(frame.m,true);gl.uniform3fv(U.uColor,color);setMat(0,specular);
+  gl.drawArrays(gl.TRIANGLES,mesh.first,mesh.count);gl.bindTexture(gl.TEXTURE_2D,TEXS.white);
+}
+
 function makeCube() {
   const F = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]],
              [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
@@ -1173,6 +1670,7 @@ function makeCube() {
     let n = norm3([0, -ez, ey]); if (n[1] * my + n[2] * mz < 0) n = [0, -n[1], -n[2]];   // 侧面法线朝轮廓外
     bv(0.5, p0, n); bv(0.5, p1, n); bv(-0.5, p1, n); bv(0.5, p0, n); bv(-0.5, p1, n); bv(-0.5, p0, n);
   }
+  buildCharacterGeometry(a); buildWeaponGeometry(a);
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b;
 }
 const cubeBuf = makeCube();
@@ -1186,7 +1684,7 @@ function buildRadar() {
     const ch = cellCh(c, r); if (ch === '#') continue;
     rg.fillStyle = mapGroundColor(MAP, c, r); rg.fillRect(c * RPX, r * RPX, RPX, RPX);
   }
-  rg.fillStyle = R.crate; for (const { c, r } of crateBoxes) rg.fillRect(c * RPX + 1, r * RPX + 1, RPX - 2, RPX - 2);
+  rg.fillStyle = R.crate; for (const { b } of crateBoxes) rg.fillRect(b.mn[0]/CELL*RPX,b.mn[2]/CELL*RPX,(b.mx[0]-b.mn[0])/CELL*RPX,(b.mx[2]-b.mn[2])/CELL*RPX);
   for (const p of PROPS) if (p.solid) { const k = RPX / CELL; rg.fillRect(p.b.mn[0] * k, p.b.mn[2] * k, Math.max(1, (p.b.mx[0] - p.b.mn[0]) * k), Math.max(1, (p.b.mx[2] - p.b.mn[2]) * k)); }
   for (const { c, r, type } of crateBoxes) if (type === 2) { rg.fillStyle = '#64b4c3'; rg.beginPath(); rg.arc((c + .5) * RPX, (r + .5) * RPX, RPX * .35, 0, 2 * PI); rg.fill(); }
   rg.font = 'bold 30px sans-serif'; rg.textAlign = 'center'; rg.textBaseline = 'middle'; rg.fillStyle = 'rgba(220,60,40,.9)';
@@ -1197,7 +1695,7 @@ let T_SPAWNS = [], CT_SPAWNS = [], BUYZONE = { T: new Set(), CT: new Set() };
 function loadMap(id) {
   if (!MAPS[id]) id = 'desert';
   if (MAP && MAP.id === id) return;
-  MAP = MAPS[id]; MAP.id = id;
+  MAP = MAPS[id]; MAP.id = id; CELL = MAP.cellSize || 3; navBlocked = new Set();
   ROWS = MAP.rows; CRATES = MAP.crates; SITES = MAP.sites; SITE_CENTER = MAP.siteCenter; VIAS = MAP.vias; ENTRANCES = MAP.entrances;
   crateSet = new Set(CRATES.map(([c, r]) => r * N + c));
   SUN = norm3(MAP.sun); FOG = MAP.hor;
@@ -1450,23 +1948,20 @@ const DIFF = [
 // 角色外观：每个阵营 4 套
 const SKINS = {
   T: [
-    // T 阵营统一暖色系（沙土 / 棕 / 锈红 + 红橙色围巾），软质头饰、轻装、斜挎背包；CT 统一冷色系（深蓝 / 蓝灰），硬质头盔、厚背心、肩甲
-    // face=面部遮挡：visor 全脸防弹面罩 / balaclava 头套（只露眼缝）/ wrap 围巾裹住口鼻 / mask 半脸面罩 / open 露脸；faceC=遮挡物颜色
-    // eyes=护目镜 goggles / 墨镜 shades / 不戴（露出眼睛）；lens=镜片颜色
-    { name: '沙漠游击', shirt: [0.66, 0.5, 0.3], vest: [0.5, 0.36, 0.22], pants: [0.42, 0.32, 0.2], glove: [0.36, 0.27, 0.18], hat: 'none', hatC: [0.24, 0.18, 0.13], skin: [0.78, 0.6, 0.47], scarf: [0.78, 0.3, 0.12], face: 'balaclava', faceC: [0.24, 0.18, 0.13] },
-    { name: '城市暴徒', shirt: [0.45, 0.3, 0.2], vest: [0.62, 0.22, 0.13], pants: [0.32, 0.26, 0.2], glove: [0.14, 0.11, 0.09], hat: 'beanie', hatC: [0.55, 0.18, 0.1], skin: [0.82, 0.66, 0.54], scarf: [0.3, 0.2, 0.14], face: 'mask', faceC: [0.2, 0.14, 0.11], eyes: 'shades' },
-    { name: '荒漠佣兵', shirt: [0.56, 0.43, 0.27], vest: [0.44, 0.3, 0.17], pants: [0.38, 0.28, 0.18], glove: [0.26, 0.2, 0.14], hat: 'bandana', hatC: [0.78, 0.26, 0.1], skin: [0.55, 0.4, 0.3], scarf: [0.66, 0.5, 0.3], face: 'wrap', faceC: [0.68, 0.52, 0.32], eyes: 'goggles', lens: [0.55, 0.32, 0.12] },
-    { name: '赤沙叛军', shirt: [0.68, 0.4, 0.24], vest: [0.42, 0.27, 0.18], pants: [0.36, 0.28, 0.22], glove: [0.3, 0.22, 0.16], hat: 'furhood', hatC: [0.64, 0.5, 0.33], skin: [0.85, 0.7, 0.6], scarf: [0.55, 0.2, 0.1], face: 'wrap', faceC: [0.6, 0.24, 0.12] },
+    // 暖色便装与冷色制服区分阵营；头饰、贴图和装备都是原创。
+    { name: '沙地游击', shirt: [0.65, 0.56, 0.41], vest: [0.34, 0.3, 0.23], pants: [0.46, 0.41, 0.3], glove: [0.18, 0.16, 0.13], hat: 'none', hatC: [0.17, 0.16, 0.13], skin: [0.86, 0.77, 0.65], scarf: [0.44, 0.39, 0.28], face: 'balaclava', faceC: [0.22, 0.2, 0.17] },
+    { name: '旧城哨兵', shirt: [0.59, 0.46, 0.35], vest: [0.28, 0.25, 0.22], pants: [0.36, 0.37, 0.34], glove: [0.17, 0.15, 0.12], hat: 'beanie', hatC: [0.27, 0.25, 0.22], skin: [0.9, 0.83, 0.73], scarf: [0.4, 0.33, 0.27], face: 'open', eyes: 'shades' },
+    { name: '荒原斥候', shirt: [0.61, 0.58, 0.43], vest: [0.37, 0.34, 0.24], pants: [0.4, 0.42, 0.3], glove: [0.22, 0.2, 0.15], hat: 'bandana', hatC: [0.48, 0.28, 0.21], skin: [0.76, 0.66, 0.55], scarf: [0.65, 0.59, 0.43], face: 'wrap', faceC: [0.65, 0.59, 0.43] },
+    { name: '边境猎手', shirt: [0.57, 0.43, 0.32], vest: [0.3, 0.28, 0.23], pants: [0.44, 0.42, 0.35], glove: [0.22, 0.18, 0.14], hat: 'cap', hatC: [0.42, 0.38, 0.29], skin: [0.87, 0.78, 0.65], scarf: [0.5, 0.45, 0.33], face: 'wrap', faceC: [0.5, 0.45, 0.33] },
   ],
   CT: [
-    { name: '特警', shirt: [0.2, 0.3, 0.5], vest: [0.12, 0.17, 0.28], pants: [0.16, 0.2, 0.3], glove: [0.1, 0.11, 0.13], hat: 'helmet', hatC: [0.16, 0.22, 0.33], skin: [0.78, 0.6, 0.47], face: 'visor' },
-    { name: '突击队', shirt: [0.3, 0.38, 0.48], vest: [0.2, 0.26, 0.35], pants: [0.22, 0.27, 0.35], glove: [0.12, 0.13, 0.15], hat: 'helmet', hatC: [0.25, 0.31, 0.4], skin: [0.7, 0.53, 0.4], face: 'balaclava', faceC: [0.09, 0.1, 0.12], eyes: 'goggles', lens: [0.2, 0.42, 0.55] },
-    { name: '城市特勤', shirt: [0.12, 0.15, 0.23], vest: [0.08, 0.1, 0.16], pants: [0.1, 0.12, 0.19], glove: [0.06, 0.06, 0.08], hat: 'helmet', hatC: [0.08, 0.09, 0.12], skin: [0.8, 0.63, 0.5], face: 'mask', faceC: [0.05, 0.05, 0.06], eyes: 'shades' },
-    { name: '海岸巡逻', shirt: [0.34, 0.46, 0.6], vest: [0.18, 0.26, 0.37], pants: [0.2, 0.26, 0.37], glove: [0.12, 0.13, 0.16], hat: 'helmet', hatC: [0.3, 0.4, 0.52], skin: [0.74, 0.56, 0.42], face: 'mask', faceC: [0.14, 0.18, 0.24], eyes: 'goggles', lens: [0.12, 0.14, 0.16] },
+    { name: '灰隼特警', shirt: [0.35, 0.42, 0.5], vest: [0.18, 0.22, 0.26], pants: [0.3, 0.36, 0.43], glove: [0.12, 0.13, 0.14], hat: 'helmet', hatC: [0.29, 0.34, 0.39], skin: [0.88, 0.8, 0.71], face: 'balaclava', faceC: [0.13, 0.15, 0.17] },
+    { name: '海港突击', shirt: [0.41, 0.48, 0.53], vest: [0.22, 0.26, 0.28], pants: [0.35, 0.41, 0.45], glove: [0.15, 0.16, 0.16], hat: 'helmet', hatC: [0.35, 0.4, 0.41], skin: [0.86, 0.76, 0.64], face: 'open', eyes: 'goggles', lens: [0.2, 0.24, 0.24] },
+    { name: '夜巡特勤', shirt: [0.27, 0.31, 0.38], vest: [0.14, 0.17, 0.21], pants: [0.24, 0.28, 0.34], glove: [0.1, 0.11, 0.13], hat: 'none', hatC: [0.12, 0.14, 0.17], skin: [0.89, 0.8, 0.7], face: 'balaclava', faceC: [0.12, 0.14, 0.17] },
+    { name: '山地卫队', shirt: [0.4, 0.46, 0.45], vest: [0.23, 0.28, 0.27], pants: [0.33, 0.39, 0.38], glove: [0.14, 0.16, 0.15], hat: 'helmet', hatC: [0.34, 0.39, 0.35], skin: [0.83, 0.73, 0.6], face: 'wrap', faceC: [0.26, 0.3, 0.28] },
   ],
 };
-const BAND = { T: [0.95, 0.55, 0.1], CT: [0.25, 0.5, 1] };   // 臂章：远处也能分清阵营
-const GLOW = { T: [1, 0.52, 0.08], CT: [0.22, 0.6, 1] };      // 阵营发光色带（头带 / 肩带 / 胸前 / 背后，不受明暗影响，阴影里也看得清）
+const BAND = { T: [0.53, 0.36, 0.23], CT: [0.35, 0.45, 0.56] };   // 布质臂章
 const skinOf = c => SKINS[c.team][c.skin] || SKINS[c.team][0];
 const BOOT = [0.12, 0.1, 0.08], METAL = [0.16, 0.16, 0.18];
 const NAMES = { T: ['毒蝎', '沙狐', '秃鹫', '响尾蛇', '胡狼'], CT: ['猎鹰', '灰狼', '铁砧', '黑豹', '北极星'] };
@@ -1474,7 +1969,7 @@ const TEAMNAME = { T: '恐怖分子', CT: '反恐部队' };
 const WIN = 8, STEP = 0.5, GRAV = 18, JUMPV = 6.2;
 
 let chars = [], player = null, gtime = 0;
-const cfg = { gameMode: !IS_TOUCH, team: 'CT', diff: 1, sens: 1.5, map: 'desert', skin: { T: 0, CT: 0 } };
+const cfg = { gameMode: !IS_TOUCH, team: 'CT', diff: 1, sens: 1.5, map: 'desert', slots: { CT: 5, T: 5 }, skin: { T: 0, CT: 0 } };
 const D = () => DIFF[cfg.diff];
 
 function newChar(team, name, isPlayer, id) {
@@ -1552,6 +2047,8 @@ function accelerate(c, wx, wz, wish, acc, dt) {
   const a = Math.min(acc * wish * dt, add); c.vx += a * wx; c.vz += a * wz;
 }
 function physics(c, wx, wz, maxSpeed, dt) {
+  // 负步长会把重力反转，并把地板误判为头顶障碍，导致人物被推到地下。
+  if (!Number.isFinite(dt) || dt <= 0) return;
   if (c.onGround) {
     const sp = Math.hypot(c.vx, c.vz);
     if (sp > 0) { const ns = Math.max(sp - Math.max(sp, 1.5) * 6 * dt, 0) / sp; c.vx *= ns; c.vz *= ns; }
@@ -1572,6 +2069,14 @@ function physics(c, wx, wz, maxSpeed, dt) {
 const PATH_G = new Float32Array(N * N), PATH_FROM = new Int32Array(N * N), PATH_CLOSED = new Uint8Array(N * N);
 const PATH_NEIGHBORS = new Array(N * N);
 // 地图切换时预计算可达邻居（含高度与禁止斜穿墙规则），无需每个机器人每次 A* 都重复检查。
+function navEdgeClear(c,r,nc,nr) {
+  const a=P3(c,r),b=P3(nc,nr),steps=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.25);let previous=floorH(c,r);
+  for(let i=1;i<=steps;i++){
+    const t=i/steps,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,h=heightAtXZ(x,z);
+    if(h-previous>.55||hitAtH({r:.38},x,h+.551,z,1.249))return false;previous=h;
+  }
+  return true;
+}
 function buildPathGraph() {
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const list = PATH_NEIGHBORS[r * N + c] = [], h = floorH(c, r);
@@ -1580,6 +2085,7 @@ function buildPathGraph() {
       const nc = c + dx, nr = r + dz;
       if (!walkable(nc, nr) || floorH(nc, nr) - h > 0.55) continue;
       if (dx && dz && (!walkable(c + dx, r) || !walkable(c, r + dz) || floorH(c + dx, r) - h > 0.55 || floorH(c, r + dz) - h > 0.55)) continue;
+      if (!navEdgeClear(c,r,nc,nr)) continue;
       list.push(nr * N + nc, dx && dz ? 1.414 : 1);
     }
   }
@@ -1592,7 +2098,7 @@ function heapPop(h) {
 }
 function findPath(sx, sz, gx, gz) {
   const sc = Math.floor(sx / CELL), sr = Math.floor(sz / CELL);
-  let gc = Math.floor(gx / CELL), gr = Math.floor(gz / CELL), exact = true;
+  let gc = Math.floor(gx / CELL), gr = Math.floor(gz / CELL), exact = freeXZ(gx,gz,.38);
   if (!walkable(gc, gr)) {
     exact = false; let best = null, bd = 1e9;
     for (let r = gr - 2; r <= gr + 2; r++) for (let c = gc - 2; c <= gc + 2; c++) if (walkable(c, r)) { const d = (c - gc) ** 2 + (r - gr) ** 2; if (d < bd) { bd = d; best = [c, r]; } }
@@ -1648,9 +2154,9 @@ function randomNear(x, z, rad) {
 }
 const yawTo = (fx, fz, tx, tz) => Math.atan2(-(tx - fx), -(tz - fz));
 
-// humans: [{ name, team, peer, sk }]，peer 为 null 表示本机玩家，sk={T,CT} 为两边阵营各自选的外观。真人按所选阵营入队（满 5 人则换边），空位由机器人补满
+// humans: [{ name, team, peer, sk }]；slots 是每队启用的席位数，真人优先，只有启用的空席补机器人。
 const skinIdx = v => clamp(v | 0, 0, 3);
-function buildRoster(humans) {
+function buildRoster(humans, slots = cfg.slots) {
   const teams = { CT: [], T: [] };
   for (const h of humans) {
     let t = h.team === 'T' ? 'T' : 'CT';
@@ -1662,7 +2168,8 @@ function buildRoster(humans) {
   for (const team of ['CT', 'T']) {
     let bi = 0;
     const botName = () => { const n = NAMES[team][bi++]; return used.has(n) ? n + '[AI]' : n; };
-    for (let i = 0; i < 5; i++) {
+    const size = Math.max(teams[team].length, clamp(slots[team] | 0, 0, 5));
+    for (let i = 0; i < size; i++) {
       const h = teams[team][i];
       list.push(h ? { id: id++, team, name: h.name, human: true, peer: h.peer || null, self: !h.peer, skin: skinIdx(h.sk && h.sk[team]) }
         : { id: id++, team, name: botName(), human: false, peer: null, self: false, skin: (Math.random() * 4) | 0 });
@@ -1674,8 +2181,8 @@ function buildRoster(humans) {
 function newMatch(demo) {
   clearUtilities(); game.mode = 'match'; loadMap(cfg.map);
   const humans = [{ name: uiMode === 'solo' ? '你' : net.name, team: cfg.team, peer: null, sk: cfg.skin }];
-  if (!demo && net.role === 'host') for (const p of net.peers) { p.char = null; if (p.open && p.hello) humans.push({ name: p.name, team: p.team, peer: p, sk: p.sk }); }
-  chars = buildRoster(humans).map(r => {
+  if (!demo && net.role === 'host') for (const p of net.peers) { p.char = p.waitingChar = null; if (p.open && p.hello) humans.push({ name: p.name, team: p.team, peer: p, sk: p.sk }); }
+  chars = buildRoster(humans, demo ? { CT: 5, T: 5 } : cfg.slots).map(r => {
     const c = newChar(r.team, r.name, r.self, r.id);
     c.human = r.human; c.bot = !r.human; c.remote = r.peer; c.skin = r.skin; c.alive = false;   // alive=false：首回合按"阵亡"发放初始装备
     if (r.peer) r.peer.char = c;
@@ -1703,6 +2210,7 @@ function resetChar(c, cell, yaw, keep) {
   if (keep) { for (const s of [1, 2]) if (c.inv[s]) c.ammo[c.inv[s]] = fullAmmo(c.inv[s]); }
   else { c.inv = { 1: null, 2: 'glock', 3: 'knife', 4: null, 5: null, 6: null }; c.ammo = { glock: fullAmmo('glock') }; }
   c.kit = true;
+  c.animTurn = c.animAccelF = c.animAccelS = 0; c.motionYaw = null; c.motionVx = c.motionVz = null; c.hipBackZ = 0;
   c.walkPhase = 0; c.gaitPhase = 0; c.stepDY = 0; c.prevY = null; c.stepAcc = 0; c.stepFoot = 0; c.animSp = c.animFv = c.animSv = c.legYaw = c.airK = c.landK = 0; c.legSgn = 1;
   c.cur = c.inv[1] || c.inv[2] || 'knife'; c.last = c.inv[1] ? (c.inv[2] || 'knife') : 'knife'; c.scope = 0; c.rescope = 0; c.fireCd = 0; c.reload = 0; c.drawT = 0; c.shots = 0; c.punchP = c.punchY = 0; c.eyeOff = 0; c.stabAt = 0; c.slashT = 0;
   c.gaitFeet = null; c.gaitMoving = false; c.visualCur = c.cur; c.equipT = 0; c.equipFrom = null; c.drawSoundMask = -1; c.throwT = 0; c.throwW = null; c.blindT = c.blindDur = 0; c.deathPoseSeq = -1; c.deathImpactKnown = false; c.deathDrift = [0, 0];
@@ -1711,14 +2219,15 @@ function resetChar(c, cell, yaw, keep) {
   c.ai = c.bot ? newAI(c, yaw) : null;
 }
 function startRound() {
+  const joined = activateWaitingPlayers(), filled = fillConfiguredSlots();
   game.round++; game.phase = 'freeze'; game.timer = FREEZE; game.buyT = FREEZE + BUYTIME; items = [];
   const ts = shuffle(T_SPAWNS.slice()), cs = shuffle(CT_SPAWNS.slice());
   let ti = 0, ci = 0;
   for (const c of chars) { const keep = c.alive && game.round > 1; if (c.team === 'T') resetChar(c, ts[ti++], 0, keep); else resetChar(c, cs[ci++], PI, keep); }
   for (const c of chars) if (c.bot) botBuy(c);
   const tTeam = chars.filter(c => c.team === 'T');
-  const carrier = pick(tTeam); carrier.hasBomb = true;
-  Object.assign(bomb, { state: 'carried', carrier, timer: 0, site: null, defuser: null, beepT: 0 });
+  const carrier = pick(tTeam) || null; if (carrier) carrier.hasBomb = true;
+  Object.assign(bomb, { state: carrier ? 'carried' : 'none', carrier, timer: 0, site: null, defuser: null, beepT: 0 });
   game.tSite = Math.random() < 0.5 ? 'A' : 'B';
   AI_TACTICS.T = AI_TACTICS.CT = null; AI_TACTICS.humanAt = -9; AI_TACTICS.defuser = null;
   AI_TACTICS.planWindow = gtime; AI_TACTICS.plans = 0;
@@ -1736,7 +2245,8 @@ function startRound() {
     const site = i % 2 === 0 ? 'A' : 'B', pos = aiEntryHold(c, site, i >> 1, false);
     c.ai.holdSite = site; c.ai.holdPos = pos; c.ai.holdYaw = pos.yaw;
   });
-  emitFx({ e: 'round', n: game.round, cr: carrier.id });
+  if (joined.length || filled) { for (const p of joined) sendStart(p); broadcastRoster(); refreshLobby(); }
+  emitFx({ e: 'round', n: game.round, cr: carrier ? carrier.id : -1 });
 }
 function aliveCount(team) { let n = 0; for (const c of chars) if (c.alive && c.team === team) n++; return n; }
 function checkRoundEnd() {
@@ -3089,7 +3599,21 @@ function animTick(dt) {
     c.animSp = (c.animSp || 0) + ((c.onGround && !(c.act > 0) ? clamp(hs / 5, 0, 1) : 0) - (c.animSp || 0)) * ke;
     c.airK = (c.airK || 0) + ((c.onGround ? 0 : 1) - (c.airK || 0)) * kf;
     c.animFv = (c.animFv || 0) + (fv - (c.animFv || 0)) * ke; c.animSv = (c.animSv || 0) + (sv - (c.animSv || 0)) * ke;
-    c.legSgn = fv < 0 ? -1 : 1; c.legYaw = 0;
+    // 角速度和加速度只驱动外观；每台客户端从已有位置 / 速度独立重建。
+    const yawDelta = c.motionYaw == null ? 0 : Math.atan2(Math.sin(c.yaw - c.motionYaw), Math.cos(c.yaw - c.motionYaw));
+    const turn = dt > 0 ? clamp(yawDelta / dt, -6, 6) : 0;
+    c.animTurn = (c.animTurn || 0) + (turn - (c.animTurn || 0)) * kf;
+    const ax = dt > 0 && c.motionVx != null ? clamp((c.vx - c.motionVx) / dt, -18, 18) : 0;
+    const az = dt > 0 && c.motionVz != null ? clamp((c.vz - c.motionVz) / dt, -18, 18) : 0;
+    c.animAccelF = (c.animAccelF || 0) + ((-ax * Math.sin(c.yaw) - az * Math.cos(c.yaw)) / 18 - (c.animAccelF || 0)) * ke;
+    c.animAccelS = (c.animAccelS || 0) + ((ax * Math.cos(c.yaw) - az * Math.sin(c.yaw)) / 18 - (c.animAccelS || 0)) * ke;
+    c.motionYaw = c.yaw; c.motionVx = c.vx; c.motionVz = c.vz;
+    c.legSgn = fv < 0 ? -1 : 1;
+    const hipTurn = clamp(Math.atan2(sv, Math.abs(fv) + 0.5) * 0.18 - c.animTurn * 0.035, -0.24, 0.24) * c.animSp;
+    c.legYaw = (c.legYaw || 0) + (hipTurn - (c.legYaw || 0)) * ke;
+    // 提前更新步态参考点，避免不同绘制次数影响脚的位置。
+    const lean = 0.11 - 0.05 * c.animSp * (1 - c.crouchK) + 0.18 * c.crouchK + clamp(c.animFv / 5, -1, 1) * 0.05 + c.animAccelF * 0.035;
+    c.hipBackZ = clamp(Math.sin(lean - c.pitch * 0.1) * CB.headY * 0.9, -0.15, 0.15);
     updateGaitFeet(c, dt);
     if (travel > 0 && hs > 3.3 && !c.crouch) {
       c.stepAcc += travel * PI / stride;
@@ -3105,12 +3629,12 @@ function animTick(dt) {
 // kick=跑步时脚跟先向后上方踢，bob=髋部起伏（跑步触地最低、腾空最高；走路单脚支撑中间最高），drop=移动时髋部平均下沉。
 // 髋部高度按腿长（0.86 米）算过：走路单脚支撑时髋 ≈ 0.915（腿几乎伸直），双脚着地时 ≈ 0.86（前脚够得着落脚点）
 // 落脚点 lead 让触地那一段（stance × 2 × stride）以髋部为中心、略偏前：脚在髋部正下方前后对称地划过，而不是一直在身体前面
-function gaitStride(c, hs) { return c.crouch ? 0.7 : hs <= 3.3 ? 0.68 : 1.45; }
+function gaitStride(c, hs) { const run = sstep(2.6, 4.5, hs), crouch = c.crouchK || (c.crouch ? 1 : 0); return (0.68 + run * 0.77) * (1 - crouch) + 0.7 * crouch; }
 function gaitStyle(c, hs) {
-  // 走路：每只脚着地接近一半时间（0.47；再长摆动腿在 30 帧下单帧会窜太远），不会出现双脚同时离地的“小跳步”
-  const G = c.crouch ? { stride: 0.7, stance: 0.5, lift: 0.07, kick: 0, bob: -0.006, drop: 0 }
-    : hs <= 3.3 ? { stride: 0.68, stance: 0.47, lift: 0.07 + 0.02 * clamp(hs / 3.3, 0, 1), kick: 0, bob: 0.028, drop: 0.062 }
-    : { stride: 1.45, stance: 0.22, lift: 0.15 + 0.05 * clamp((hs - 3.3) / 2, 0, 1), kick: 1, bob: -0.02, drop: 0.055 };
+  const run = sstep(2.6, 4.5, hs), crouch = c.crouchK || (c.crouch ? 1 : 0);
+  const G = { stride: gaitStride(c, hs), stance: (0.47 - run * 0.23) * (1 - crouch) + 0.5 * crouch,
+    lift: (0.075 + run * 0.085) * (1 - crouch) + 0.07 * crouch, kick: run * 0.4 * (1 - crouch),
+    bob: (0.023 - run * 0.04) * (1 - crouch) - 0.006 * crouch, drop: (0.062 - run * 0.007) * (1 - crouch) };
   G.lead = G.stance * G.stride + 0.03; return G;
 }
 function gaitHome(character, side) {
@@ -3135,9 +3659,22 @@ function updateGaitFeet(character, dt) {
   for (const foot of character.gaitFeet) {
     const home = gaitHome(character, foot.side), phase = (((character.gaitPhase || 0) + (foot.side > 0 ? 0 : PI)) % (2 * PI)) / (2 * PI);
     if (!moving) {
-      const blend = 1 - Math.exp(-dt * 10); foot.ankle = lerp3(foot.ankle, home, blend); foot.planted = foot.ankle.slice(); foot.from = foot.ankle.slice(); foot.stance = false; foot.lift = 0; foot.phase = phase;
+      const distance = Math.hypot(foot.ankle[0] - home[0], foot.ankle[2] - home[2]);
+      const other = character.gaitFeet.find(q => q !== foot);
+      if (!foot.turnStep && distance > 0.055 && Math.abs(character.animTurn || 0) > 0.35 && !(other && other.turnStep)) {
+        foot.turnStep = { from: foot.ankle.slice(), target: home.slice(), time: 0 };
+      }
+      if (foot.turnStep) {
+        const turn = foot.turnStep; turn.time += dt; const u = clamp(turn.time / 0.19, 0, 1);
+        foot.ankle = lerp3(turn.from, turn.target, sstep(0, 1, u)); foot.lift = Math.sin(PI * u) * 0.035; foot.ankle[1] += foot.lift;
+        if (u >= 1) foot.turnStep = null;
+      } else {
+        const blend = 1 - Math.exp(-dt * 14); foot.ankle = lerp3(foot.ankle, home, blend); foot.lift = 0;
+      }
+      foot.planted = foot.ankle.slice(); foot.from = foot.ankle.slice(); foot.stance = false; foot.phase = phase;
       continue;
     }
+    foot.turnStep = null;
     const leading = lateral * -foot.side > 0, stanceLength = G.stance * (1 - strafe * (leading ? 0.45 : 0.72));
     const target = [home[0] + character.gaitVx / speed * lead, home[1], home[2] + character.gaitVz / speed * lead];
     const localX = (target[0] - character.x) * Math.cos(character.yaw) - (target[2] - character.z) * Math.sin(character.yaw), limitX = foot.side > 0 ? Math.min(-0.065, localX) : Math.max(0.065, localX);
@@ -3251,8 +3788,8 @@ function possessSpectated() {
 }
 function getCamera(now) {
   if (state === 'menu') {
-    const t = now / 1000 * 0.06, ex = 60 + Math.cos(t) * 48, ez = 60 + Math.sin(t) * 48;
-    return { eye: [ex, 26, ez], yaw: yawTo(ex, ez, N * CELL / 2, N * CELL / 2), pitch: -0.42, who: null };
+    const span=N*CELL,t=now/1000*.06,ex=span*(.5+Math.cos(t)*.4),ez=span*(.5+Math.sin(t)*.4);
+    return { eye: [ex, span*26/120, ez], yaw: yawTo(ex, ez, span/2, span/2), pitch: -0.42, who: null };
   }
   const p = player; let cam;
   if (p.alive) cam = { eye: eyePos(p), yaw: p.yaw + p.punchY, pitch: clamp(p.pitch + p.punchP, -1.55, 1.55), who: p, fp: true };
@@ -3320,7 +3857,7 @@ const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t 
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 // 材质：[颜色, 高光强度]
 const MAT = {
-  m: [METAL, 0.55], d: [[0.075, 0.075, 0.085], 0.4], p: [[0.13, 0.13, 0.14], 0.12], w: [[0.31, 0.18, 0.1], 0.3], s: [[0.72, 0.72, 0.75], 0.95],
+  m: [METAL, 0.55], d: [[0.075, 0.075, 0.085], 0.4], p: [[0.17, 0.18, 0.19], 0.08], w: [[0.43, 0.25, 0.13], 0.16], s: [[0.72, 0.72, 0.75], 0.95],
   o: [[0.27, 0.31, 0.2], 0.15], b: [[0.03, 0.03, 0.035], 0.55], g: [[0.3, 0.3, 0.32], 0.45], r: [[0.06, 0.06, 0.06], 0.04],
   l: [[0.12, 0.28, 0.4], 1.6], u: [[0.78, 0.62, 0.25], 0.9],
   // 投掷物：k 烟雾弹罐（灰绿）、f 闪光弹罐（亮钢）、q 闪光弹蓝色识别带、y 白色字样带
@@ -3501,6 +4038,24 @@ const GUN_FINE = {
     pb(0.018, -0.012, -0.03, 0.004, 0.01, 0.012, 'g'), ...[0, 1, 2].map(i => pb(0, 0.062, -0.14 + 0.06 * i, 0.014, 0.003, 0.008, 'b', 0, 'slide'))],
 };
 for (const k in GUN_FINE) for (const q of GUN_FINE[k]) { q[10] = 1; GUN[k].b.push(q); }
+// 主要零件改用有倒角的连续轮廓；细小瞄具和活动机件保留各自几何。
+for (const [key, spec] of Object.entries(GUN)) {
+  if (['he', 'flash', 'smoke', 'knife'].includes(key)) continue;
+  for (const part of spec.b) {
+    if (part[0] !== 0 || part[4] < 0.024 || part[5] < 0.024 || part[6] < 0.035) continue;
+    const tile = part[7] === 'w' ? 1 : ['p','r','o'].includes(part[7]) ? 2 : ['s','g'].includes(part[7]) ? 3 : 0;
+    let shape = 'bevel';
+    if (part[9] === 'mag' && key === 'rifle' && part[5] > 0.1) shape = 'magazine';
+    else if (part[3] > 0.21 && part[6] > 0.1 && part[5] > 0.06) shape = 'stock';
+    else if (part[8] < -0.2 && part[5] > 0.065) shape = 'grip';
+    else if (part[6] > 0.19 && part[3] < 0.1 && part[3] > -0.15) shape = 'receiver';
+    part[12] = shape + tile;
+  }
+}
+// M4 的机匣销、弹匣压筋和枪托调节杆；装饰都跟随对应的动画标签。
+GUN.m4.b.push(...[-0.075, 0.075].flatMap(z => [-1,1].map(side => pc(side*0.027, -0.014, z, .007,.007,.003,'g',0,'',1,PI/2))),
+  ...[-1,1].flatMap(side => [-.085,-.06,-.035].map(z => pb(side*.0178,-.136,z,.002,.12,.004,'d',-.08,'mag',1))),
+  pb(0,-.047,.335,.022,.008,.085,'d',0,'',1));
 const NOANIM = { mag: 0, pump: 0, slide: 0, bolt: 0, lift: 0 };
 function drawGun(g, spec, C, A, lod) {
   A = A || NOANIM;
@@ -3514,7 +4069,7 @@ function drawGun(g, spec, C, A, lod) {
     else if (tag === 'bolt') { m.t(0, 0, A.bolt * (spec.boltL || 0.07)); if (A.lift) m.rz(A.lift); }
     m.t(q[1], q[2], q[3]); if (q[8]) m.rx(q[8]); if (q[11]) m.ry(q[11]);
     const mt = MAT[q[7]]; m.s(q[4], q[5], q[6]);
-    if (q[0] === 3) blade(m, C(mt[0]), mt[1]); else if (q[0] === 2) rbox(m, C(mt[0]), mt[1]); else if (q[0]) cyl(m, C(mt[0]), mt[1]); else box(m, C(mt[0]), 0, mt[1]);
+    if (q[12]) weaponPart(q[12], m, C(mt[0]), mt[1]); else if (q[0] === 3) blade(m, C(mt[0]), mt[1]); else if (q[0] === 2) rbox(m, C(mt[0]), mt[1]); else if (q[0]) cyl(m, C(mt[0]), mt[1]); else box(m, C(mt[0]), 0, mt[1]);
   }
 }
 // 开枪后的泵动（0..1）：只对刚才开火的那把霰弹枪
@@ -3556,13 +4111,20 @@ function seg(A, B, w, col, round) {
 // 两段式手臂 IK：肩 S → 腕 H，肘部朝 bend 方向弯曲；够不着时肩部顺着手臂方向前移，保证手始终握在枪上
 const ARM = 0.3;
 // wrist=手套颜色：前臂末端画收窄的袖口 + 手套腕部（第一人称用，避免粗袖管把手盖住）
-function arm(S, H, bend, sleeve, band, L = ARM, wd = 1, wrist = null) {
+function arm(S, H, bend, sleeve, band, L = ARM, wd = 1, wrist = null, tailored = false) {
   const d = [H[0] - S[0], H[1] - S[1], H[2] - S[2]], L0 = Math.hypot(d[0], d[1], d[2]) || 1e-3, u = [d[0] / L0, d[1] / L0, d[2] / L0];
   let D = L0;
   if (D > L * 1.96) { D = L * 1.96; S = add3(H, u, -D); }
   const k = bend[0] * u[0] + bend[1] * u[1] + bend[2] * u[2];
   const pv = norm3([bend[0] - u[0] * k, bend[1] - u[1] * k, bend[2] - u[2] * k]), h = Math.sqrt(Math.max(0, L * L - D * D / 4));
   const E = add3(add3(S, u, D / 2), pv, h), se = [E[0] - S[0], E[1] - S[1], E[2] - S[2]];
+  if (tailored) {
+    charSegment('upperArm', S, E, 0.153 * wd, sleeve);
+    charMesh('joint', new MB().t(...E).s(0.13 * wd, 0.125 * wd, 0.13 * wd), sleeve);
+    charSegment('forearm', E, H, 0.133 * wd, sleeve);
+    if (band) seg(add3(S, se, 0.27), add3(S, se, 0.4), 0.155 * wd, band, true);
+    return E;
+  }
   seg(S, E, 0.115 * wd, sleeve, true);
   if (band) seg(add3(S, se, 0.22), add3(S, se, 0.48), 0.125 * wd, band, true);
   box(new MB().t(E[0], E[1], E[2]).s(0.1 * wd, 0.1 * wd, 0.1 * wd), sleeve);
@@ -3698,79 +4260,37 @@ function chargingLeftHandFrame(gunFrame, specification, deployment, action, supp
   const m = sstep(CHARGE.grip, 1, L), p = add3(lerp3([f[0] + rl[0], f[1] + rl[1], f[2] + rl[2]], target, m), CHARGE.arc, Math.sin(PI * m));
   return gunFrame.clone().t(p[0], p[1], p[2]);
 }
-// 头部装备
-// 阵营发光头带：绕头饰一圈（[高度, 宽, 深, 前后偏移]），任何角度都看得到
-const HEADBAND = { balaclava: [0.09, 0.27, 0.275, 0], beanie: [0.115, 0.285, 0.285, 0], bandana: [0.075, 0.28, 0.28, 0], furhood: [0.1, 0.325, 0.295, 0.03],
-  helmet: [0.095, 0.305, 0.325, 0], cap: [0.095, 0.275, 0.275, 0.01], boonie: [0.1, 0.275, 0.275, 0], none: [0.09, 0.27, 0.275, 0] };
-function drawHeadgear(head, S, C, glow, lod) {
-  const hc = C(S.hatC), dk = C([0.07, 0.075, 0.08]);
-  switch (S.hat) {
-    case 'beanie': rbox(head.clone().t(0, 0.1, 0).s(0.27, 0.14, 0.27), hc); rbox(head.clone().t(0, 0.05, 0).s(0.28, 0.035, 0.28), mulc(hc, 0.8)); break;
-    case 'bandana': rbox(head.clone().t(0, 0.08, 0).s(0.265, 0.12, 0.265), hc); box(head.clone().t(0, 0.06, 0.145).s(0.06, 0.06, 0.04), hc); break;
-    case 'furhood':   // 兜帽：罩住头顶和两侧，脸部开口一圈毛边
-      rbox(head.clone().t(0, 0.04, 0.03).s(0.31, 0.33, 0.28), hc); rbox(head.clone().t(0, 0.155, -0.115).s(0.3, 0.05, 0.05), mulc(hc, 1.1));
-      for (const sx of [-1, 1]) rbox(head.clone().t(sx * 0.135, 0.0, -0.115).s(0.045, 0.28, 0.05), mulc(hc, 1.1));
-      break;
-    case 'helmet':   // 高切耳战术头盔：圆润盔壳 + 两侧导轨 + 降噪耳机 + 正面夜视仪挂座 + 背后发光识别灯
-      rbox(head.clone().t(0, 0.115, 0.005).s(0.3, 0.16, 0.315), hc, 0.3); rbox(head.clone().t(0, 0.05, 0.06).s(0.3, 0.09, 0.2), hc, 0.3);
-      rbox(head.clone().t(0, 0.18, 0).s(0.23, 0.06, 0.25), hc, 0.3);
-      for (const sx of [-1, 1]) {
-        box(head.clone().t(sx * 0.152, 0.06, 0.01).s(0.014, 0.03, 0.18), dk, 0, 0.4);
-        rbox(head.clone().t(sx * 0.148, -0.005, 0.012).s(0.055, 0.105, 0.105), dk, 0.3);
-        if (!lod) rbox(head.clone().t(sx * 0.177, -0.005, 0.012).s(0.012, 0.07, 0.07), C([0.13, 0.14, 0.15]), 0.3);
-      }
-      box(head.clone().t(0, 0.115, -0.163).s(0.075, 0.05, 0.02), dk, 0, 0.5);
-      if (!lod) box(head.clone().t(0, 0.088, -0.172).s(0.032, 0.03, 0.02), dk, 0, 0.5);
-      if (glow) box(head.clone().t(0, 0.17, 0.152).s(0.045, 0.03, 0.02), glow, 1);
-      break;
-    case 'cap': rbox(head.clone().t(0, 0.11, 0.01).s(0.26, 0.09, 0.26), hc); box(head.clone().t(0, 0.08, -0.16).s(0.22, 0.02, 0.1), hc); break;
-    case 'boonie': rbox(head.clone().t(0, 0.11, 0).s(0.26, 0.1, 0.26), hc); box(head.clone().t(0, 0.07, 0).s(0.4, 0.015, 0.4), hc); break;
-  }
-  const hb = HEADBAND[S.hat];
-  if (glow && hb) box(head.clone().t(0, hb[0], hb[3]).s(hb[1], 0.026, hb[2]), glow, 1);
-}
-// 头部基础形（头部坐标系按 0.24×0.26×0.25 建模，帽饰同一坐标系）：颅骨 + 收窄的面颊 / 下颌 + 下巴
-function drawHeadBase(head, S, C) {
-  const sk = C(S.skin);
-  rbox(head.clone().t(0, 0.035, 0).s(0.235, 0.19, 0.245), sk);
-  rbox(head.clone().t(0, -0.075, -0.01).s(0.2, 0.11, 0.22), sk);
-  box(head.clone().t(0, -0.118, -0.103).s(0.1, 0.03, 0.04), sk);
-}
-// 面部：方块拼出的写实五官在近处很怪，所以脸基本都被装备遮住——全脸防弹面罩 / 头套（只露眼缝）/ 围巾裹口鼻 / 半脸面罩，
-// 再配护目镜或墨镜；露出的眼睛只画眼窝阴影 + 深色眼睛 + 眉毛（没有眼白）。遮挡物远近都画（决定轮廓），眼睛 / 眉毛等小细节远处省略
-function drawFace(head, S, C, lod) {
-  const F = S.face || 'open', fc = C(S.faceC || [0.1, 0.1, 0.11]), dk = C([0.045, 0.04, 0.04]), sk = C(S.skin), sd = C(mulc(S.skin, 0.7));
-  const f = (x, y, z, sx, sy, sz, col, sp) => box(head.clone().t(x, y, z).s(sx, sy, sz), col, 0, sp);
-  if (F === 'visor') {   // 全脸深色防弹面罩（高光反射），上沿收进头盔帽檐
-    rbox(head.clone().t(0, -0.02, -0.115).s(0.25, 0.22, 0.06), C([0.035, 0.05, 0.065]), 1.6);
-    if (!lod) for (const sx of [-1, 1]) rbox(head.clone().t(sx * 0.126, 0.05, -0.1).s(0.02, 0.04, 0.04), C(S.hatC), 0.3);
-    return;
-  }
-  if (F === 'balaclava') rbox(head.clone().t(0, -0.005, 0).s(0.252, 0.27, 0.258), fc);
-  if (F === 'wrap') { rbox(head.clone().t(0, -0.062, -0.005).s(0.258, 0.15, 0.262), fc); if (!lod) f(0, -0.03, -0.136, 0.2, 0.012, 0.006, C(mulc(S.faceC, 0.72))); }
-  if (F === 'mask') { rbox(head.clone().t(0, -0.06, -0.012).s(0.215, 0.12, 0.24), fc); if (!lod) for (const sx of [-1, 1]) f(sx * 0.04, -0.07, -0.133, 0.03, 0.035, 0.006, C(mulc(S.faceC, 0.6))); }
-  if (!lod && (F === 'open' || F === 'mask') && S.hat !== 'helmet') for (const sx of [-1, 1]) f(sx * 0.122, 0, 0.015, 0.02, 0.055, 0.045, sd);   // 耳朵（戴头盔时被耳机挡住）
-  const fz = F === 'balaclava' ? -0.13 : -0.1225;
-  if (S.eyes === 'goggles') {   // 护目镜：圆角镜框 + 反光镜片 + 绕头一圈的绑带
-    rbox(head.clone().t(0, 0.028, fz - 0.006).s(0.24, 0.068, 0.032), dk, 0.4);
-    f(0, 0.028, fz - 0.022, 0.19, 0.042, 0.006, C(S.lens || [0.25, 0.35, 0.42]), 1.6);
-    f(0, 0.028, 0.005, F === 'balaclava' ? 0.262 : 0.25, 0.022, 0.25, dk);
-  } else if (S.eyes === 'shades') {   // 战术墨镜：两片深色镜片 + 镜腿
-    for (const sx of [-1, 1]) f(sx * 0.047, 0.024, fz - 0.007, 0.078, 0.034, 0.01, C([0.02, 0.022, 0.026]), 1.7);
-    f(0, 0.034, fz - 0.007, 0.2, 0.01, 0.01, dk);
-    if (!lod) for (const sx of [-1, 1]) f(sx * 0.122, 0.03, fz + 0.06, 0.01, 0.01, 0.13, dk);
-  } else if (!lod) {   // 露出的眼睛：头套留一道眼缝；眼窝阴影 + 深色眼睛 + 眉毛
-    if (F === 'balaclava') f(0, 0.022, fz - 0.002, 0.17, 0.04, 0.004, sd);
-    for (const sx of [-1, 1]) {
-      if (F !== 'balaclava') f(sx * 0.048, 0.022, fz - 0.001, 0.056, 0.034, 0.004, sd);
-      f(sx * 0.046, 0.021, fz - 0.004, 0.026, 0.013, 0.003, dk);
-      if (F !== 'balaclava') f(sx * 0.048, 0.043, fz - 0.004, 0.058, 0.011, 0.01, C([0.1, 0.075, 0.06]));
+// 传统头盔 / 毛线帽 / 头巾；脸部纹理贴在有下颌、颧骨和鼻梁的网格上。
+function drawHeadgear(head, S, C, lod) {
+  const hc = C(S.hatC), dk = C([0.095, 0.1, 0.1]);
+  if (S.hat === 'helmet') {
+    charMesh('helmet', head, hc, 0.06);
+    if (!lod) for (const side of [-1, 1]) {
+      seg(mbPoint(head, [side * 0.139, 0.04, 0.012]), mbPoint(head, [side * 0.072, -0.113, -0.05]), 0.013, dk);
     }
+  } else if (S.hat === 'beanie') charMesh('beanie', head, hc);
+  else if (S.hat === 'bandana') {
+    charMesh('bandana', head, hc);
+    if (!lod) charMesh('pouch', head.clone().t(0.06, 0.015, 0.124).rz(-0.25).s(0.04, 0.12, 0.016), hc);
+  } else if (S.hat === 'cap') {
+    charMesh('beanie', head.clone().s(1, 0.84, 1), hc);
+    charMesh('pouch', head.clone().t(0, 0.063, -0.145).rx(-0.08).s(0.2, 0.012, 0.11), hc);
   }
-  if (F === 'open' && !lod) {   // 只有完全露脸时才画鼻子和嘴
-    f(0, -0.012, -0.132, 0.028, 0.055, 0.022, sk); f(0, -0.036, -0.14, 0.036, 0.018, 0.018, sd);
-    f(0, -0.07, -0.122, 0.06, 0.01, 0.006, C(mulc(S.skin, 0.55)));
+}
+function drawHeadBase(head, S, C) {
+  charMesh(S.face === 'balaclava' ? 'hood' : 'head', head, S.face === 'balaclava' ? C(mulc(S.faceC, 2.7)) : C(S.skin));
+}
+function drawFace(head, S, C, lod) {
+  if (S.face === 'wrap' || S.face === 'mask') charMesh('scarf', head, C(S.faceC));
+  if (!S.eyes || lod) return;
+  const dark = C([0.065, 0.067, 0.067]), lens = C(S.lens || [0.085, 0.09, 0.09]);
+  for (const side of [-1, 1]) {
+    const eye = head.clone().t(side * 0.057, 0.027, -0.115).ry(-side * 0.18);
+    rbox(eye.clone().s(0.102, S.eyes === 'goggles' ? 0.064 : 0.041, 0.028), dark);
+    rbox(eye.clone().t(0, 0, -0.015).s(0.082, S.eyes === 'goggles' ? 0.044 : 0.029, 0.008), lens, 0.5);
+    seg(mbPoint(head, [side * 0.1, 0.027, -0.098]), mbPoint(head, [side * 0.119, 0.027, 0.055]), 0.012, dark);
   }
+  box(head.clone().t(0, 0.035, -0.135).s(0.033, 0.013, 0.012), dark);
 }
 // 正握刀的手（刀坐标系：刀柄沿 z，刃朝 -z，刃口朝 -y；K 原点在刀柄中部）：握持手绕 x 转 -90°，四指从刃口一侧环握刀柄
 function knifeHand(K, glove, cuff, fine) { return gripHand(K.clone().rx(-PI / 2), glove, cuff, false, fine, false); }
@@ -3809,7 +4329,7 @@ function combatLegPose(character, root, pelvis, side, speed, crouch, air) {
   const normal = norm3(bend.map((value, index) => value - axis[index] * projection));
   const along = (CB.thigh ** 2 - CB.shin ** 2 + distance ** 2) / (2 * Math.max(0.001, distance));
   const knee = add3(add3(hip, axis, along), normal, Math.sqrt(Math.max(0, CB.thigh ** 2 - along ** 2)));
-  return { hip, knee, ankle, yaw: -side * 0.07, pitch: (foot ? foot.lift : lift * 0.1 * speed) * (phase < 0.75 ? -0.8 : 0.5) - heel * 0.5, stance: foot ? foot.stance : stance };
+  return { hip, knee, ankle, yaw: -side * 0.07 + (character.legYaw || 0) * 0.65, pitch: (foot ? foot.lift : lift * 0.1 * speed) * (phase < 0.75 ? -0.8 : 0.5) - heel * 0.5, stance: foot ? foot.stance : stance };
 }
 function drawChar(c) {
   const S = skinOf(c), k = ambAt(Math.floor(c.x / CELL), Math.floor(c.z / CELL)) < 1 ? 0.55 : 1;
@@ -3830,7 +4350,7 @@ function drawChar(c) {
   // sp=平滑后的走路幅度（animTick），airK=腾空程度；idle=站立权重（呼吸、重心左右换脚、膝盖微屈、头部小幅张望）
   const live = alive && !acting, sp = live ? (c.animSp || 0) * (1 - ck * 0.5) : 0, ph = c.gaitPhase || 0, airK = live ? (c.airK || 0) : 0;
   const idle = live ? (1 - sp) * (1 - airK) : 0, tI = gtime + c.id * 2.3, shift = Math.sin(tI * 0.55);
-  const sw0 = c.legSgn || 1, ly = 0;
+  const sw0 = c.legSgn || 1, ly = live ? c.legYaw || 0 : 0;
   const breath = alive ? Math.sin(gtime * 1.9 + c.id * 1.7) : 0;
   // 下蹲：髋部降 0.52 米、大腿前抬 1.2 弧度、小腿后收，脚踝仍落在地面；头部中心正好落在下蹲判定框里
   // 步行：触地（双腿分开）时髋部最低、过渡时最高；重心随支撑腿左右移
@@ -3844,28 +4364,26 @@ function drawChar(c) {
   // 被闪：左手抬起挡在眼前、头低下并偏向一侧，枪口垂下（cover 0..1，闪到后 0.18 秒抬到位，致盲快结束时放下）
   const cover = alive ? blindCover(c) : 0, lowerK = Math.max(equip.lower, cover * 0.8);
   const afv = live ? (c.animFv || 0) : 0, asv = live ? (c.animSv || 0) : 0;
-  const lean = alive ? (acting ? 0.6 : 0.11 - 0.05 * sp * (1 - ck) + 0.18 * ck + clamp(afv / 5, -1, 1) * 0.05 + breath * 0.005) : 0, tilt = -lean + pa * 0.1;
-  const roll = live ? -clamp(asv / 5, -1, 1) * 0.035 - Math.sin(ph) * 0.014 * sp - shift * 0.008 * idle : 0;   // 侧移时身体轻微侧倾，肩膀与支撑脚协调。
+  const lean = alive ? (acting ? 0.6 : 0.11 - 0.05 * sp * (1 - ck) + 0.18 * ck + clamp(afv / 5, -1, 1) * 0.05 + (c.animAccelF || 0) * 0.035 + breath * 0.005) : 0, tilt = -lean + pa * 0.1;
+  const roll = live ? -clamp(asv / 5, -1, 1) * 0.035 - (c.animAccelS || 0) * 0.018 - (c.animTurn || 0) * 0.004 - Math.sin(ph) * 0.014 * sp - shift * 0.008 * idle : 0;   // 侧移时身体轻微侧倾，肩膀与支撑脚协调。
   // 躯干前倾 / 后仰时臀部反向移动，头部保持在角色中心（判定框）正上方
   const hz = clamp(-Math.sin(tilt) * CB.headY * 0.9, -0.15, 0.15);
-  if (live) c.hipBackZ = hz;   // 步态落脚点跟着骨盆走（gaitHome）
+  // 步态参考点由 animTick 更新，绘制只读取状态。
   // 骨盆与腿
-  const pelvis = root.clone().t(hipX, hipY, hz).ry(Math.sin(ph) * 0.025 * sp).rz(Math.sin(ph) * 0.015 * sp + shift * 0.01 * idle);
-  rbox(pelvis.clone().s(0.34, 0.22, 0.22), pants);
+  const pelvis = root.clone().t(hipX, hipY, hz).ry(ly + Math.sin(ph) * 0.035 * sp).rz(Math.sin(ph) * 0.015 * sp + shift * 0.01 * idle);
+  charMesh('pelvis', pelvis, pants);
   box(pelvis.clone().t(0, 0.09, 0).s(0.35, 0.045, 0.23), dark);
   if (!lod) box(pelvis.clone().t(0, 0.09, -0.117).s(0.06, 0.035, 0.01), C(METAL), 0, 0.6);
   for (const [sx, sg] of [[-0.1, 1], [0.1, -1]]) {
     if (live) {
       const pose = combatLegPose(c, root, pelvis, sg, sp, ck, airK, ly);
-      seg(pose.hip, pose.knee, 0.16, pants, true);
-      seg(pose.knee, pose.ankle, 0.125, pants, true);
+      charSegment('thigh', pose.hip, pose.knee, 0.205, pants);
+      charSegment('shin', pose.knee, pose.ankle, 0.185, pants);
       const kneeFrame = new MB().t(...pose.knee).ry(c.yaw + ly);
-      rbox(kneeFrame.clone().s(0.135, 0.12, 0.13), pants);
-      if (!lod) box(kneeFrame.clone().t(0, 0, -0.075).s(0.11, 0.1, 0.035), dark);
+      charMesh('joint', kneeFrame.clone().s(0.15, 0.14, 0.15), pants);
+      if (!lod && c.team === 'CT') charMesh('pouch', kneeFrame.clone().t(0, 0, -0.073).s(0.095, 0.11, 0.021), vestD);
       const foot = new MB().t(...pose.ankle).ry(c.yaw + pose.yaw).rx(pose.pitch);
-      box(foot.clone().t(0, 0.03, 0.005).s(0.115, 0.13, 0.13), boot);
-      box(foot.clone().t(0, -0.045, -0.06).s(0.11, 0.07, 0.2), boot);
-      box(foot.clone().t(0, -0.08, -0.055).s(0.12, 0.022, 0.28), dark);
+      charMesh('boot', foot, C([0.2, 0.2, 0.19]), 0.035);
       continue;
     }
     let th, kn;
@@ -3877,54 +4395,39 @@ function drawChar(c) {
       kn = -(0.12 + 0.95 * lift) * sp - 2.33 * ck - airK * 0.9 - (0.15 + shift * sg * 0.08) * idle;
     }
     const leg = pelvis.clone().t(sx, 0, 0).rz(-sg * 0.05 * idle).rx(th);
-    cyl(leg.clone().t(0, -CB.thigh / 2, 0).rx(PI / 2).s(0.155, 0.165, CB.thigh + 0.03), pants, 0.03);
+    charMesh('thigh', leg.clone().t(0, -CB.thigh / 2, 0).s(0.205, CB.thigh, 0.205), pants);
     if (!lod && sg < 0) { box(leg.clone().t(0.088, -0.16, 0).s(0.04, 0.15, 0.1), dark); box(leg.clone().t(0.086, -0.08, 0).s(0.045, 0.025, 0.105), dark); }
     const knee = leg.clone().t(0, -CB.thigh, 0).rx(kn);
-    if (!lod) box(knee.clone().t(0, -0.02, -0.07).s(0.11, 0.1, 0.035), dark);
-    cyl(knee.clone().t(0, -CB.shin / 2, 0).rx(PI / 2).s(0.12, 0.13, CB.shin + 0.02), pants, 0.03);
+    if (!lod && c.team === 'CT') charMesh('pouch', knee.clone().t(0, -0.02, -0.075).s(0.095, 0.11, 0.021), vestD);
+    charMesh('shin', knee.clone().t(0, -CB.shin / 2, 0).s(0.185, CB.shin, 0.185), pants);
+    charMesh('joint', knee.clone().s(0.15, 0.14, 0.15), pants);
     const foot = knee.clone().t(0, -CB.shin, 0).rx(-(th + kn) * (acting && sg < 0 ? 0 : 1));
-    box(foot.clone().t(0, 0.03, 0.005).s(0.115, 0.13, 0.13), boot);
-    box(foot.clone().t(0, -0.045, -0.06).s(0.11, 0.07, 0.2), boot);
-    box(foot.clone().t(0, -0.08, -0.055).s(0.12, 0.022, 0.28), dark);
+    charMesh('boot', foot, C([0.2, 0.2, 0.19]), 0.035);
   }
   // 躯干：脊柱随俯仰轻微前后仰，持长枪时上身右转（左肩在前）
   // 上身：呼吸时胸口起伏、肩膀与骨盆反向扭转 / 侧倾；上身始终朝瞄准方向（不跟随下半身转向）
   const spine = root.clone().t(hipX * 0.6, hipY + breath * 0.004, hz).rx(tilt).rz(roll);
   const torso = spine.clone().ry(-tw - Math.sin(ph) * 0.025 * sp * sw0 - (alive && c.throwT > 0 ? throwPose(c).twist : 0));
-  // 圆角躯干：腹部 → 胸廓（上宽下窄）→ 背心；CT 背心更厚、带肩甲和高领护颈，T 是薄战术背心 + 斜挎带 + 围巾，远看剪影就不一样
-  const isCT = c.team === 'CT', glow = alive ? GLOW[c.team] : mulc(GLOW[c.team], 0.3);   // 尸体的色带熄灭，免得误认成活人
-  rbox(torso.clone().t(0, 0.19, 0).s(0.3, 0.22, 0.19), shirt);
-  rbox(torso.clone().t(0, 0.4, 0).s(0.4 + breath * 0.003, 0.27, 0.22 + breath * 0.004), shirt);
-  if (isCT) {
-    rbox(torso.clone().t(0, 0.32, -0.005).s(0.4, 0.36, 0.29), vest);                                   // 厚防弹背心
-    rbox(torso.clone().t(0, 0.5, 0.005).s(0.24, 0.06, 0.24), vestD);                                     // 高领护颈
-    for (const sx of [-1, 1]) rbox(torso.clone().t(sx * 0.215, 0.5, 0).rz(-sx * 0.35).s(0.15, 0.08, 0.19), vest);   // 肩甲
-  } else {
-    rbox(torso.clone().t(0, 0.3, -0.005).s(0.36, 0.3, 0.25), vest);                                     // 轻便战术背心
-    for (const x of [-0.1, 0.1]) box(torso.clone().t(x, 0.465, 0).s(0.065, 0.04, 0.26), vest);          // 背心肩带
-    for (const x of [-0.2, 0.2]) rbox(torso.clone().t(x, 0.48, 0).s(0.13, 0.11, 0.15), shirt);
-    const sc = C(S.scarf || [0.7, 0.3, 0.12]);
-    rbox(torso.clone().t(0, 0.53, -0.01).s(0.25, 0.08, 0.23), sc);                                       // 围巾
-    if (!lod) rbox(torso.clone().t(0.03, 0.46, -0.115).rx(-0.3).s(0.12, 0.12, 0.03), sc);               // 围巾垂在胸前的一角
-    seg(mbPoint(torso, [0.17, 0.47, -0.125]), mbPoint(torso, [-0.16, 0.13, -0.11]), 0.035, dark);       // 斜挎带
+  // 连续衣身轮廓与薄软背心；布质肩带、腰带、弹匣袋决定装备剪影。
+  const isCT = c.team === 'CT';
+  charMesh('torso', torso, shirt);
+  charMesh('vest', torso.clone().s(isCT ? 1 : 0.96, 1, isCT ? 1 : 0.94), vest);
+  charMesh('collar', torso.clone().t(0, 0.525, 0), shirt);
+  for (const side of [-1, 1]) {
+    charMesh('pouch', torso.clone().t(side * 0.123, 0.505, 0).s(0.06, 0.038, 0.23), vestD);
+    charMesh('pouch', torso.clone().t(side * 0.095, 0.25, -0.152).s(0.083, 0.145, 0.047), vestD);
+    if (!lod) {
+      box(torso.clone().t(side * 0.095, 0.316, -0.179).s(0.078, 0.016, 0.012), vest);
+      charMesh('pouch', pelvis.clone().t(side * 0.16, -0.1, 0.012).s(0.065, 0.14, 0.12), pants);
+    }
   }
-  if (!lod) {
-    const pz = isCT ? -0.16 : -0.145;
-    for (const x of [-0.1, 0, 0.1]) { rbox(torso.clone().t(x, 0.24, pz).s(0.085, 0.11, 0.045), vestD); box(torso.clone().t(x, 0.3, pz - 0.005).s(0.09, 0.022, 0.046), vest); }
-    box(torso.clone().t(-0.2, 0.25, 0).s(0.03, 0.1, 0.1), vestD);
-  }
-  // 阵营发光色带：胸前一条 + 两肩各一块（不受明暗影响，背光 / 阴影里远远就能看出是哪一边）
-  box(torso.clone().t(0, isCT ? 0.43 : 0.37, isCT ? -0.152 : -0.128).s(isCT ? 0.26 : 0.22, 0.026, 0.008), glow, 1);
-  for (const sx of [-1, 1]) box(torso.clone().t(sx * (isCT ? 0.22 : 0.2), isCT ? 0.545 : 0.54, 0).rz(isCT ? -sx * 0.35 : 0).s(0.1, 0.012, 0.12), glow, 1);
-  // 背部：CT 电台（带天线）/ T 背包；背上同样有发光色带；携带炸弹时挂在背后
-  if (isCT) {
-    rbox(torso.clone().t(0.02, 0.33, 0.18).s(0.17, 0.22, 0.08), dark);
-    box(torso.clone().t(0.02, 0.4, 0.222).s(0.13, 0.028, 0.008), glow, 1);
-    if (!lod) seg(mbPoint(torso, [0.07, 0.42, 0.2]), mbPoint(torso, [0.1, 0.76, 0.24]), 0.012, dark, true);
+  if (!isCT) {
+    charMesh('scarf', torso.clone().t(0, 0.62, 0).s(0.88, 0.7, 0.86), C(S.scarf));
+    seg(mbPoint(torso, [0.15, 0.49, -0.12]), mbPoint(torso, [-0.14, 0.15, -0.15]), 0.029, dark);
+    charMesh('pouch', torso.clone().t(-0.11, 0.25, 0.157).s(0.19, 0.23, 0.085), vestD);
   } else {
-    rbox(torso.clone().t(0, 0.3, 0.17).s(0.3, 0.32, 0.12), vestD);
-    if (!lod) rbox(torso.clone().t(0, 0.43, 0.17).s(0.31, 0.06, 0.13), vest);
-    box(torso.clone().t(0, 0.34, 0.232).s(0.24, 0.03, 0.008), glow, 1);
+    charMesh('pouch', torso.clone().t(0.105, 0.31, 0.151).s(0.08, 0.16, 0.056), dark);
+    if (!lod) seg(mbPoint(torso, [0.125, 0.37, 0.16]), mbPoint(torso, [0.13, 0.59, 0.165]), 0.007, dark, true);
   }
   if (c.hasBomb) {
     box(torso.clone().t(0, 0.2, 0.24).s(0.24, 0.17, 0.09), C([0.25, 0.3, 0.15]));
@@ -3935,12 +4438,12 @@ function drawChar(c) {
   const HSc = CB.headS, head = torso.clone().t(twoHand ? 0.025 : 0, CB.headY, 0).rz(-roll * 0.6 - (twoHand ? 0.06 : 0)).ry(tw + Math.sin(tI * 0.31) * (twoHand ? 0.025 : 0.07) * idle + Math.sin(ph) * 0.035 * sp * sw0).ry(cover * 0.35).rx(-tilt + pa * 0.45 * (1 - cover) - cover * 0.45 + Math.sin(tI * 0.47 + 1) * 0.02 * idle).s(HSc[0], HSc[1], HSc[2]);
   drawHeadBase(head, S, C);
   drawFace(head, S, C, lod);
-  drawHeadgear(head, S, C, glow, lod);
+  drawHeadgear(head, S, C, lod);
   // 手臂与武器（枪与手都是真实尺寸）
   const bendR = mbDir(root, [0.18, -1, 0.22]), bendL = mbDir(root, [-0.14, -1, 0.12]);
   const shR = mbPoint(torso, [CB.sh[0], CB.sh[1], 0]), shL = mbPoint(torso, [-CB.sh[0], CB.sh[1], 0]);
   const glove = C(S.glove), band = C(BAND[c.team]);
-  const limb = (S0, H) => arm(S0, H, S0 === shR ? bendR : bendL, shirt, band, CB.arm, CB.armW);
+  const limb = (S0, H) => arm(S0, H, S0 === shR ? bendR : bendL, shirt, band, CB.arm, CB.armW, null, true);
   const fist = (H) => rbox(new MB().t(H[0], H[1], H[2]).s(0.08, 0.09, 0.08), glove, 0.08);
   // 捂眼的手：手掌平贴在脸前（比拳头宽扁），手背朝外
   const eyes = cover > 0 ? mbPoint(head, [0.01, 0.03, -0.27]) : null;
@@ -3992,7 +4495,7 @@ function drawChar(c) {
   // 手枪上膛：枪身朝左侧过来；霰弹枪：枪口上跳滞后于枪口焰
   const cant = spec.pistol ? D.tilt : 0, tiltG = spec.pistol ? 0 : D.tilt, rise = w.pellets ? muzzleRise(c, visibleWeapon) : rec;
   const G = spine.clone().t(spec.pistol ? 0.04 : 0.1, (spec.pistol ? 0.54 : 0.53) - lowerK * 0.32, (spec.pistol ? -0.1 : -0.06) + lowerK * 0.1)
-    .ry(Math.sin(ph) * 0.018 * sp + Math.sin(tI * 0.83) * 0.006 * idle).rx(aim * (1 - cover * 0.6) + equip.lower * 0.65 - cover * 0.75 + rise * spec.kick[1] * 0.8 - R.tilt * 0.35 - tiltG * 0.1 - Math.cos(ph * 2) * 0.012 * sp + breath * 0.005 * idle).rz(R.tilt * 0.4 + tiltG * 0.25 + cant * PISTOL_CANT * 0.8 - roll * 0.5 + lowerK * 0.16)
+    .ry(Math.sin(ph) * 0.011 * sp + Math.sin(tI * 0.83) * 0.006 * idle).rx(aim * (1 - cover * 0.6) + equip.lower * 0.65 - cover * 0.75 + rise * spec.kick[1] * 0.8 - R.tilt * 0.35 - tiltG * 0.1 - Math.cos(ph * 2) * 0.012 * sp + breath * 0.005 * idle).rz(R.tilt * 0.4 + tiltG * 0.25 + cant * PISTOL_CANT * 0.8 - roll * 0.5 + lowerK * 0.16)
     .t(spec.tp[0], spec.tp[1], spec.tp[2] + rec * 0.04);
   drawGun(G, spec, C, A, lod);
   if (visibleWeapon === c.cur && equip.lower < 0.02) { c.muzW = mbPoint(G, spec.muz); c.muzT = gtime; c.muzK = c.cur; }   // 仅记录已进入持枪姿态的当前武器枪口。
@@ -4340,7 +4843,7 @@ function drawHUD() {
   if (bomb.state === 'planted' && live) txt('💣 ' + fmtTime(bomb.timer), cx, 41, 24, Math.sin(gtime * 10) > 0 ? '#ff4040' : '#ff9a9a', 'center');
   else txt(game.phase === 'freeze' ? fmtTime(game.timer) : fmtTime(game.phase === 'end' ? 0 : game.timer), cx, 41, 24, game.phase === 'freeze' ? '#aaa' : '#fff', 'center');
   for (const [team, sx] of [['CT', -1], ['T', 1]]) {
-    const n = aliveCount(team); for (let i = 0; i < 5; i++) { hc.fillStyle = i < n ? TCOL[team] : 'rgba(255,255,255,.15)'; hc.fillRect(cx + sx * (66 + i * 12) - 4, 58, 8, 12); }
+    const n = aliveCount(team), count = chars.filter(c => c.team === team).length; for (let i = 0; i < count; i++) { hc.fillStyle = i < n ? TCOL[team] : 'rgba(255,255,255,.15)'; hc.fillRect(cx + sx * (66 + i * 12) - 4, 58, 8, 12); }
   }
   }
   // 击杀信息
@@ -4384,6 +4887,7 @@ function drawHUD() {
     }
   } else {
     const s = specTarget();
+    if (net.waitingRound) txt('观战中 · 下一回合加入', cx, SH - 100, 20, '#f3c463', 'center');
     if (deathInfo && player.deathT < 2.5) txt(`你被 ${deathInfo.by} 击杀${deathInfo.head ? '（爆头）' : ''}`, cx, cy + 80, 22, '#f66', 'center');
     if (s) {
       const sw = WPN[s.cur], am = s.ammo && s.ammo[s.cur] && !sw.melee && !sw.throwable ? `  ${s.ammo[s.cur][0]} / ${s.ammo[s.cur][1]}` : '';
@@ -4495,7 +4999,7 @@ function drawScoreboard() {
 // ======================= 局域网联机 =======================
 // 房主权威：房主跑完整模拟（机器人、回合、炸弹、伤害），每秒 30 次广播快照；
 // 加入者本机预测自己的移动与射击，把位置/朝向和命中结果报给房主。连接走 WebRTC 点对点，靠手动交换连接码握手。
-let uiMode = 'solo';
+let uiMode = 'host';
 let peerSeq = 0;   // 房间成员编号（房主 = 0）
 const net = { lobby: null, pid: -1, myReady: false, role: 'solo', name: '玩家', peers: [], pending: null, host: null, inMatch: false, started: false, lost: false,
   evq: [], seq: 0, lastQ: -1, snapT: 0, inT: 0, inSeq: 0, spotIds: new Set(), invHold: 0,
@@ -4567,14 +5071,14 @@ function applyFx(ev) {
 function sendR(p, m) { if (p && p.r && p.r.readyState === 'open') try { p.r.send(JSON.stringify(m)); } catch (e) { console.warn('send', e); } }
 function sendU(p, m) { if (p && p.u && p.u.readyState === 'open' && p.u.bufferedAmount < 65536) try { p.u.send(JSON.stringify(m)); } catch (e) { console.warn('send', e); } }
 const rosterList = () => chars.map(c => [c.id, c.team, c.name, c.human ? 1 : 0, c.skin]);
-function sendStart(p) { sendR(p, { t: 'start', me: p.char.id, diff: cfg.diff, map: MAP.id, r: rosterList() }); voiceRoute(); }
+function sendStart(p) { const c = p.char || p.waitingChar; if (!c) return; sendR(p, { t: 'start', me: c.id, q: net.seq, waiting: !!p.waitingChar, team: c.team, diff: cfg.diff, map: MAP.id, r: rosterList() }); voiceRoute(); }
 const cleanSkins = sk => ({ T: skinIdx(sk && sk.T), CT: skinIdx(sk && sk.CT) });
 const wkIdx = w => w ? WK.indexOf(w) : -1;
-function broadcastRoster(except) { const m = { t: 'roster', r: rosterList() }; for (const q of net.peers) if (q.char && q !== except) sendR(q, m); }
+function broadcastRoster(except) { const m = { t: 'roster', r: rosterList() }; for (const q of net.peers) if ((q.char || q.waitingChar) && q !== except) sendR(q, m); }
 function netTick(dt, now) {
   voiceTick();
   if (net.role === 'host') {
-    const live = net.peers.filter(p => p.char && p.open);
+    const live = net.peers.filter(p => p.hello && p.open);
     if (net.evq.length) { const m = { t: 'ev', l: net.evq }; net.evq = []; for (const p of live) sendR(p, m); }
     net.snapT -= dt;
     if (net.snapT <= 0) { net.snapT = 1 / 30; if (net.inMatch && live.length) { const m = makeSnap(); for (const p of live) sendU(p, m); } }
@@ -4595,10 +5099,18 @@ function makeSnap() {
     sm: smokeClouds.map(s => [s.id, f3(s.x), f3(s.y), f3(s.z), f2(s.age)]) };
 }
 function hostOnMsg(p, m) {
+  if (p.gone || net.role !== 'host') return;
   switch (m.t) {
     case 'hello': hostOnHello(p, m); break;
-    case 'team': p.team = m.team === 'T' ? 'T' : 'CT'; refreshLobby(); break;
-    case 'ready': if (p.hello) { p.ready = !!m.v; refreshLobby(); } break;
+    case 'team': {
+      if (!p.hello || net.inMatch) break;
+      const team = m.team === 'T' ? 'T' : 'CT';
+      if (teamAvailable(team, p.pid)) { p.team = team; p.ready = false; normalizeRoomSlots(); }
+      else sendR(p, { t: 'teamErr', s: '该阵营已有 5 名玩家，请选择另一方。' });
+      refreshLobby(); break;
+    }
+    case 'ready': if (p.hello && !net.inMatch) { p.ready = !!m.v; refreshLobby(); } break;
+    case 'leave': p.intentional = true; hostPeerLeft(p); break;
     case 'nick': {   // 改昵称：房主统一校验，房间内不能重名
       if (!p.hello) break;
       const n = cleanNick(m.name);
@@ -4626,9 +5138,10 @@ function hostOnMsg(p, m) {
     }
     case 'drop': { const c = p.char; if (c && c.alive && net.inMatch && hasWeapon(c, m.w)) dropWeapon(c, m.w, true); break; }
     case 'skin': {
+      if (!p.hello) break;
       p.sk = cleanSkins(m.sk);
       if (p.char) { p.char.skin = p.sk[p.char.team]; broadcastRoster(); }
-      break;
+      refreshLobby(); break;
     }
     case 'vt': if (p.hello) voiceRelayTalk(p.pid, p.name, peerTeam(p), !!m.v); break;
     case 'qm': {
@@ -4652,21 +5165,51 @@ function hostOnHello(p, m) {
   if (1 + net.peers.filter(q => q.hello && q.open).length >= 10) { sendR(p, { t: 'full' }); setTimeout(() => hostPeerLeft(p), 800); return; }
   p.tok = tok; if (back) p.pid = back.pid;   // 沿用原来的成员编号，房间列表里还是同一行
   p.hello = true; p.name = uniqueName(cleanNick(m.name) || (back && back.name) || '玩家', p.pid); p.team = m.team === 'T' ? 'T' : 'CT'; p.sk = cleanSkins(m.sk);
+  if (!teamAvailable(p.team, p.pid)) p.team = p.team === 'CT' ? 'T' : 'CT';
+  normalizeRoomSlots();
   p.ready = !!(back && back.ready && !net.inMatch); sendR(p, { t: 'welcome', pid: p.pid, name: p.name });
   refreshLobby(); hostStatus(back ? `✔ ${p.name} 已重新连上` : `✔ ${p.name} 已连接`); voiceGetMic();
-  if (net.inMatch) joinMidMatch(p, back && back.match === net.matchId ? chars[back.cid] : null);
+  if (net.inMatch) { joinMidMatch(p, back && back.match === net.matchId ? chars[back.cid] : null); refreshLobby(); }
 }
-// 对局进行中加入：接管所选阵营的一个机器人（满了就去另一边）；断线重连的人优先拿回自己原来的角色（掉线期间由机器人代打）
+// 新加入者先观战；下一回合开始时再把预留的机器人席位交给他。
 function joinMidMatch(p, prefer) {
-  const other = p.team === 'CT' ? 'T' : 'CT';
-  const c = prefer && prefer.bot && !prefer.remote ? prefer : chars.find(c => c.bot && c.team === p.team) || chars.find(c => c.bot && c.team === other);
-  if (!c) { sendR(p, { t: 'full' }); return; }
+  const reserved = c => net.peers.some(q => q !== p && q.waitingChar === c);
+  const reclaim = prefer && prefer.bot && !prefer.remote && !reserved(prefer);
+  let c = reclaim ? prefer : chars.find(c => c.bot && c.team === p.team && !reserved(c));
+  if (!c) { c = newChar(p.team, p.name, false, -1); c.alive = false; c.skin = skinIdx(p.sk && p.sk[p.team]); }
+  p.team = c.team;
+  if (reclaim) { assignPeerChar(p, c); broadcastRoster(p); }
+  else { p.waitingChar = c; p.char = null; }
+  sendStart(p);
+  emitFx({ e: 'note', t: `${p.name} ${reclaim ? '重新连上了' : '加入了房间'}`, s: reclaim ? '拿回了自己的角色' : '正在观战，下一回合上场' });
+}
+function assignPeerChar(p, c) {
   c.bot = false; c.human = true; c.ai = null; c.remote = p; c.name = p.name; c.eHeld = false; c.act = 0; c.spawnSeq++; c.skin = skinIdx(p.sk && p.sk[c.team]);
   c.crouch = false; c.height = 1.8; c.scope = c.rescope = 0;
   if (bomb.defuser === c) bomb.defuser = null;
-  p.char = c; p.lastIn = -1;
-  sendStart(p); broadcastRoster(p);
-  emitFx(c === prefer ? { e: 'note', t: `${p.name} 重新连上了`, s: '拿回了自己的角色' } : { e: 'note', t: `${p.name} 加入了对局`, s: `接管了一名${TEAMNAME[c.team]}机器人` });
+  p.char = c; p.waitingChar = null; p.lastIn = -1; p.team = c.team;
+}
+function fillConfiguredSlots() {
+  if (net.role !== 'host' || !net.inMatch) return false;
+  let added = false;
+  for (const team of ['CT', 'T']) {
+    let count = chars.filter(c => c.team === team).length;
+    while (count < cfg.slots[team] && count < 5) {
+      const name = NAMES[team].find(n => !chars.some(c => c.name === n)) || '补位机器人';
+      const c = newChar(team, name, false, chars.length); c.bot = true; c.alive = false; c.skin = count % 4;
+      chars.push(c); count++; added = true;
+    }
+  }
+  return added;
+}
+function activateWaitingPlayers() {
+  if (net.role !== 'host' || !net.inMatch) return [];
+  const joined = [];
+  for (const p of net.peers) if (p.hello && p.open && p.waitingChar) {
+    const c = p.waitingChar; if (c.id < 0) { c.id = chars.length; chars.push(c); }
+    assignPeerChar(p, c); joined.push(p);
+  }
+  return joined;
 }
 function hostPeerLeft(p) {
   if (p.gone) return; p.gone = true; p.open = false;
@@ -4674,9 +5217,9 @@ function hostPeerLeft(p) {
   if (net.pending === p) net.pending = null;
   try { p.pc.close(); } catch (e) { /* 已关闭 */ }
   voiceDrop(p); if (p.name) voiceSetTalker(p.name, false);
-  const c = p.char; p.char = null;
+  const c = p.char; p.char = null; p.waitingChar = null;
   // 给他留位置：AWAY_KEEP 内用同一个令牌连回来，就沿用原编号，对局中还能拿回原来的角色
-  if (p.hello && p.tok) net.away.set(p.tok, { pid: p.pid, name: p.name, team: p.team, ready: p.ready, cid: c && c.remote === p ? c.id : -1, match: net.matchId, t: performance.now() });
+  if (p.hello && p.tok && !p.intentional) net.away.set(p.tok, { pid: p.pid, name: p.name, team: p.team, ready: p.ready, cid: c && c.remote === p ? c.id : -1, match: net.matchId, t: performance.now() });
   if (c && c.remote === p) {
     c.remote = null; c.human = false; c.bot = true; c.eHeld = false; c.act = 0; c.name = p.name + '[AI]';
     if (bomb.defuser === c) bomb.defuser = null;
@@ -4684,7 +5227,7 @@ function hostPeerLeft(p) {
     broadcastRoster();
     if (net.inMatch) emitFx({ e: 'note', t: `${p.name} 离开了对局`, s: '由机器人接替' });
   }
-  if (net.role === 'host') refreshLobby();
+  if (net.role === 'host') refreshMenu();
   if (p.hello) hostStatus(`${p.name} 已断开`);
 }
 function hostOnInput(p, m) {
@@ -4720,9 +5263,12 @@ function sendInput() {
   sendU(net.host, m);
 }
 function clientOnMsg(m) {
+  if (net.role !== 'client') return;
   switch (m.t) {
     case 'welcome': {
-      net.pid = m.pid | 0; net.myReady = false; joinStatus('✔ 已进入房间，等待房主开始（现在仍可切换阵营）');
+      net.pid = m.pid | 0; net.myReady = false;
+      if (joinAttempt) { clearTimeout(joinAttempt.timer); joinAttempt = null; setJoinBusy(false); }
+      closeModal(); joinStatus('已进入房间，准备好后点击准备。');
       const n = cleanNick(m.name);
       if (n && n !== net.name) { nickMsg(`“${net.name}”已有人使用，已自动改为“${n}”`); net.name = n; nickEl.value = n; }
       voicePlay(net.host, VOICE_SLOTS); if (voice.mic) voiceAttachMic(); else voiceGetMic(); break;   // 进房时就请求麦克风，免得对局中弹权限框
@@ -4733,16 +5279,30 @@ function clientOnMsg(m) {
     case 'nickErr': nickMsg(String(m.s || '昵称不可用')); if (m.name) net.name = cleanNick(m.name) || net.name; nickEl.value = net.name; break;
     case 'lobby': {
       if (!Array.isArray(m.l)) break;
-      net.pid = m.you | 0; net.lobby = m.l.map(([id, name, team, ready, host, inM]) => ({ id, name: String(name), team: team === 'T' ? 'T' : 'CT', ready: !!ready, host: !!host, inMatch: !!inM }));
+      net.pid = m.you | 0; net.lobby = m.l.map(([id, name, team, ready, host, inM, waiting, skin]) => ({ id, name: String(name), team: team === 'T' ? 'T' : 'CT', ready: !!ready, host: !!host, inMatch: !!inM, waiting: !!waiting, skin: skinIdx(skin) }));
       const mine = net.lobby.find(e => e.id === net.pid); net.myReady = !!(mine && mine.ready);
+      if (mine) cfg.team = mine.team;
+      if (MATCH_MAPS.includes(m.map)) cfg.map = m.map;
+      if ([0, 1, 2].includes(m.diff)) cfg.diff = m.diff;
+      if (m.slots && Number.isInteger(m.slots.CT) && Number.isInteger(m.slots.T)) cfg.slots = { CT: clamp(m.slots.CT, 0, 5), T: clamp(m.slots.T, 0, 5) };
       // 对局中掉线、重连回来时那一局已经结束了：别停在原地的"死"画面里，回到等待界面
       if (net.rejoinMatch && !net.inMatch && !m.l.some(e => e[5])) { net.rejoinMatch = false; if (state === 'play' || state === 'paused') rejoinedAfterMatch(); }
-      if (uiMode === 'join') renderRoom(net.lobby, net.pid);
-      refreshReadyBtn(); break;
+      refreshMenu(); break;
     }
-    case 'full': joinStatus('房间已满（最多 10 名真人）'); break;
+    case 'full':
+      if (joinAttempt) { cancelJoin(); joinStatus('房间已满（最多 10 名玩家），你的房间设置已保留。'); }
+      else returnOwnRoom('房间已满，已返回自己的房间。');
+      break;
+    case 'teamErr': nickMsg(String(m.s || '该阵营已满')); break;
+    case 'closed': returnOwnRoom('房主已结束房间。已返回你的房间，可以直接开始新对局。'); break;
     case 'start': clientStart(m); break;
-    case 'roster': if (net.started) for (const [id, , name, h, sk] of m.r) { const c = chars[id]; if (c) { c.name = name; c.human = !!h; c.skin = skinIdx(sk); } } break;
+    case 'roster':
+      if (net.started && Array.isArray(m.r)) for (const [id, team, name, h, sk] of m.r) {
+        if (!Number.isInteger(id) || id < 0 || id >= 10) continue;
+        let c = chars[id]; if (!c) { c = newChar(team === 'T' ? 'T' : 'CT', String(name), false, id); c.alive = false; c.deathT = 9; chars[id] = c; }
+        c.name = String(name); c.human = !!h; c.bot = !h; c.skin = skinIdx(sk);
+      }
+      break;
     case 'bought': {
       const it = SHOP[m.k], wk = it && (WPN[m.w] ? m.w : shopWeapon(it, player)); sfx('buy');
       if (it && WPN[wk] && player.alive) { giveWeapon(player, wk, Array.isArray(m.a) ? m.a : fullAmmo(wk)); net.invHold = gtime + 0.6; }
@@ -4761,13 +5321,20 @@ function clientOnMsg(m) {
 }
 function clientStart(m) {
   clearUtilities(); game.mode = 'match'; loadMap(m.map);
-  chars = m.r.map(([id, team, name, h, sk]) => { const c = newChar(team, name, id === m.me, id); c.human = !!h; c.skin = skinIdx(sk); c.alive = false; c.deathT = 9; return c; });
-  player = chars[m.me]; cfg.diff = m.diff | 0;
+  net.waitingRound = !!m.waiting;
+  chars = m.r.map(([id, team, name, h, sk]) => { const c = newChar(team, name, !m.waiting && id === m.me, id); c.human = !!h; c.skin = skinIdx(sk); c.alive = false; c.deathT = 9; return c; });
+  player = chars[m.me]; cfg.diff = m.diff | 0; cfg.map = m.map;
+  if (m.waiting) {
+    const anchor = player; player = newChar(m.team === 'T' ? 'T' : 'CT', net.name, true, -1);
+    player.alive = false; player.hp = 0; player.deathT = 9; player.bot = false;
+    if (anchor) { player.x = anchor.x; player.y = anchor.y; player.z = anchor.z; }
+  }
   killfeed = []; decals = []; particles = []; tracers = []; items = []; deathInfo = null; boomFlash = 0; dmgFlash = 0; shake = 0; game.bannerT = 0; buyOpen = false;
-  net.inMatch = true; net.started = true; net.rejoinMatch = false; net.lastQ = -1; net.spotIds.clear(); net.myReady = false; refreshReadyBtn();
-  if (state === 'menu' || state === 'over') { state = 'paused'; showOverlay('房主已开始对局！', '进入游戏', false); }
-  else if (state === 'paused') btnStart.textContent = '进入游戏';
-  joinStatus('对局进行中');
+  net.inMatch = true; net.started = true; net.rejoinMatch = false; net.lastQ = Number.isFinite(m.q) ? m.q : -1; net.spotIds.clear(); net.myReady = false; refreshReadyBtn();
+  closeModal();
+  if (state === 'menu' || state === 'over') { state = 'paused'; showOverlay(m.waiting ? '对局进行中。你将先观战，在下一回合上场。' : '房主已开始对局！', startLabel(), false); }
+  else if (state === 'paused') { ovMsg.textContent = m.waiting ? '先观战，下一回合上场。' : '对局进行中，点击返回战场。'; refreshMenu(); }
+  joinStatus(m.waiting ? '观战中 · 下一回合加入' : '对局进行中');
 }
 // 新回合出生：武器栏以房主为准，弹药补满
 function clientRespawn(c, s) {
@@ -4817,10 +5384,9 @@ function applySnap(m) {
   }
 }
 function hostLost() {
-  if (net.lost) return; net.lost = true; net.inMatch = false; net.reconn = null; voiceDrop(net.host); voice.talkers.clear();
-  if (document.exitPointerLock) document.exitPointerLock();
-  state = 'over'; mouseDown = false; net.lobby = null; refreshReadyBtn(); $('roomBox').classList.add('hidden');
-  showOverlay(net.code ? '与房主的连接已断开，自动重连没有成功\n（房主可能已经退出了游戏或离开了联机房间页面）' : '与房主的连接已断开', '返回主菜单', false); joinStatus('连接已断开');
+  if (net.lost) return;
+  const message = net.code ? '与房主的连接已断开，自动重连未成功。已返回你的房间，可以重新邀请或加入。' : '与房主的连接已断开。已返回你的房间。';
+  net.lost = true; returnOwnRoom(message);
 }
 function rejoinedAfterMatch() {
   if (document.exitPointerLock) document.exitPointerLock();
@@ -4918,7 +5484,8 @@ async function voiceGetMic() {
   voice.asking = true;
   try {
     const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    voice.mic = st.getAudioTracks()[0]; voice.mic.enabled = false; voiceAttachMic();
+    if (net.role === 'solo') st.getTracks().forEach(t => t.stop());
+    else { voice.mic = st.getAudioTracks()[0]; voice.mic.enabled = false; voiceAttachMic(); }
   } catch (e) {
     voice.denied = e && e.name === 'NotAllowedError' ? '麦克风权限被拒绝：点地址栏左侧的图标允许麦克风，然后刷新页面' : '打不开麦克风：' + (e && e.message || e);
     vNote = { s: voice.denied, t: performance.now() + 4000 };
@@ -5209,7 +5776,7 @@ function openSignal(topics, onMsg) {
 }
 
 // 房主：房间一直开放，同一个邀请码可以被任意多人使用
-let roomSig = null, roomSigCode = '', roomSigBusy = false;
+let roomSig = null, roomSigCode = '', roomSigBusy = false, roomSigEpoch = 0;
 // 本机局域网地址：Chrome / Edge / Safari 默认把连接信息里的本机 IP 换成随机的 xxx.local 名字，对方要靠局域网组播（mDNS）解析。
 // 公司 / 校园 Wi-Fi 常屏蔽组播，名字解析不了；出口又多是对称 NAT，STUN 拿到的公网地址也用不上 → 同一 Wi-Fi 下也直连超时。
 // 浏览器规则：网页有麦克风权限时直接给出真实局域网 IP（实测只要权限、不需要一直开着麦克风）。
@@ -5235,18 +5802,25 @@ function lanUnlock(say) {
 const lanHint = () => lanIp === false ? '。本页没有麦克风权限，浏览器隐藏了本机局域网地址，公司 Wi-Fi 下常因此连不上：点地址栏左侧的图标允许麦克风，刷新后重试（不会录音）' : '';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 隐私模式 / file:// 下可能不可用 */ } };
-function myRoomCode() { let c = normCode(lsGet('sct.roomCode')); if (!validCode(c)) { c = randStr(6); lsSet('sct.roomCode', c); } return c; }
+let roomCodeMemory = '';
+function myRoomCode() { if (!roomCodeMemory) { roomCodeMemory = normCode(lsGet('sct.roomCode')); if (!validCode(roomCodeMemory)) renewRoomCode(); } return roomCodeMemory; }
+function renewRoomCode() { roomCodeMemory = randStr(6); lsSet('sct.roomCode', roomCodeMemory); }
 const shareLink = code => /^https?:$/.test(location.protocol) ? location.origin + location.pathname + '#room=' + code : '';
 async function openHostRoom() {
+  if (!window.RTCPeerConnection || !window.WebSocket) { hostStatus('此浏览器不支持联机，你仍可关闭窗口开始机器人对局。'); return; }
   const code = myRoomCode();
   $('roomCode').textContent = code; $('cpLink').classList.toggle('hidden', !shareLink(code));
   if (roomSig && roomSigCode === code) return;
-  if (roomSigBusy) return; roomSigBusy = true;
+  if (roomSigBusy) return; roomSigBusy = true; const epoch = roomSigEpoch;
   if (roomSig) { roomSig.close(); roomSig = null; }
-  await lanUnlock(hostStatus);
+  await lanUnlock(s => { if (epoch === roomSigEpoch) hostStatus(s); });
+  if (epoch !== roomSigEpoch) return;
   hostStatus('正在开放房间…');
   const base = sigBase(code);
-  const sig = await openSignal([base + '/h'], (t, m) => hostOnSignal(base, m));
+  let sig;
+  try { sig = await openSignal([base + '/h'], (t, m) => { if (epoch === roomSigEpoch) hostOnSignal(base, m); }); }
+  catch (e) { if (epoch === roomSigEpoch) { roomSigBusy = false; hostStatus('邀请服务暂不可用，你仍可关闭窗口开始机器人对局。'); } return; }
+  if (epoch !== roomSigEpoch) { if (sig) sig.close(); return; }
   roomSigBusy = false;
   if (!(uiMode === 'host' || net.role === 'host') || myRoomCode() !== code) { if (sig) sig.close(); if (myRoomCode() !== code && uiMode === 'host') openHostRoom(); return; }
   if (!sig) { hostStatus('无法连接信令服务器：当前网络可能屏蔽了它们（公司 / 校园网常见），可换手机热点再试，或展开下方「手动连接码」'); return; }
@@ -5255,7 +5829,7 @@ async function openHostRoom() {
   const show = first => { if (roomSig === sig && (first || $('hostStatus').textContent.startsWith('✔ 房间已开放'))) hostStatus(`✔ 房间已开放：把邀请码发给朋友即可加入（信令：${sig.names()}）`); };
   sig.onChange = () => { show(false); sigInfo(sig); }; show(true); sigInfo(sig);
 }
-function closeHostRoom() { if (roomSig) roomSig.close(); roomSig = null; roomSigCode = ''; sigInfo(null); }
+function closeHostRoom() { roomSigEpoch++; roomSigBusy = false; if (roomSig) roomSig.close(); roomSig = null; roomSigCode = ''; sigInfo(null); }
 // 说明文字后面常驻显示本机连上的信令服务器（状态行会被其他提示覆盖）
 function sigInfo(sig) { const e = $('sigInfo'); if (e) e.textContent = sig ? ` 本机连上的信令：${sig.names()}。` : ''; }
 async function hostOnSignal(base, m) {
@@ -5266,8 +5840,9 @@ async function hostOnSignal(base, m) {
   if (net.peers.filter(p => !p.hello).length >= 4) { reply({ k: 'err', s: '房主这边正在连接的人太多，请稍后再试' }); return; }
   if (1 + net.peers.filter(p => p.hello && p.open).length >= 10) { reply({ k: 'err', s: '房间已满（最多 10 名真人）' }); return; }
   if (net.role === 'client') return;
+  let p; try { p = makePeer(); } catch (e) { reply({ k: 'err', s: '房主无法创建连接，请稍后重试' }); return; }
   if (net.role === 'solo') becomeHost();
-  const p = makePeer(); p.cid = m.cid;
+  p.cid = m.cid;
   wirePeer(p, () => {}, msg => hostOnMsg(p, msg), () => hostPeerLeft(p));
   net.peers.push(p); refreshLobby();
   try {
@@ -5281,21 +5856,25 @@ async function hostOnSignal(base, m) {
 }
 
 // 加入者：输入邀请码 → 生成 offer 发到房间 → 收到 answer → 建立直连
-let joinBusy = false;
+let joinBusy = false, joinAttempt = null;
 // 经邀请码与房主握手一次：成功返回 { h }（数据通道已打开，之后掉线时调用 h.onDrop），失败返回 { err }
-function dialRoom(code, say) {
-  return new Promise(async resolve => {
-    const cid = randStr(12, 'abcdefghijklmnopqrstuvwxyz0123456789'), base = sigBase(code), h = makePeer();
+function dialRoom(code, say, attempt) {
+  return new Promise(resolve => {
+    const cid = randStr(12, 'abcdefghijklmnopqrstuvwxyz0123456789'), base = sigBase(code);
+    let h; try { h = makePeer(); } catch (e) { resolve({ err: '无法创建连接：' + e.message }); return; }
     let answered = false, ended = false, sig = null;
     const end = err => {
       if (ended) return; ended = true; if (sig) { sig.close(); sig = null; }
       if (err) { h.gone = true; try { h.pc.close(); } catch (e) { /* 已关闭 */ } resolve({ err }); } else resolve({ h });
     };
-    wirePeer(h, () => end(''), clientOnMsg, () => {
+    if (attempt) attempt.cancel = () => end('已取消加入');
+    const run = async () => {
+    wirePeer(h, () => end(''), m => { if (net.host === h && !h.gone) clientOnMsg(m); }, () => {
       if (!ended) end('直连失败：请确认和房主在同一局域网（同一 Wi-Fi / 路由器）后重试' + lanHint());
       else if (!h.gone && h.onDrop) h.onDrop();
     });
     await lanUnlock(say);
+    if (ended) return;
     say('正在连接信令服务器…');
     const s = await openSignal([base + '/c/' + cid], async (t, m) => {
       if (ended || answered) return;
@@ -5311,10 +5890,13 @@ function dialRoom(code, say) {
     say(`正在寻找房间…（信令：${s.names()}）`);
     try { voiceOffer(h.pc); await h.pc.setLocalDescription(await h.pc.createOffer()); await waitIce(h.pc); }
     catch (e) { end('生成连接信息失败：' + e.message); return; }
+    if (ended) return;
     const msg = { k: 'join', cid, sdp: h.pc.localDescription.sdp };
     // 找 30 秒：信令服务器陆续连上，房主那边也可能晚几秒才连上和自己相同的服务器
     for (let i = 0; i < 15 && !answered && !ended; i++) { s.pub(base + '/h', msg); await new Promise(r => setTimeout(r, 2000)); }
-    if (!answered) end(`找不到房间：请核对邀请码，并确认房主停留在联机房间页面。你连上的信令：${s.names()}，请对照房主房间页上显示的信令，两边没有相同的就是网络拦截，可换手机热点或用下方「手动连接码」`);
+    if (!answered) end(`找不到房间：请核对邀请码，并确认房主已点击「邀请朋友」。你连上的信令：${s.names()}，可在「连接说明与权限」中对照双方信令，或使用高级连接。`);
+    };
+    run().catch(e => end('连接失败：' + e.message));
   });
 }
 // 握手成功：接管这条连接，向房主报到（带上令牌，房主据此认出断线重连的人）
@@ -5322,23 +5904,51 @@ function attachHost(h) {
   net.host = h; h.onDrop = () => clientHostDropped(h); h.seen = performance.now();   // 握手本身可能花了十几秒，从现在开始计时
   sendR(h, { t: 'hello', name: net.name, team: cfg.team, sk: cfg.skin, tok: net.tok });
 }
+function setJoinBusy(v) {
+  joinBusy = v; $('btnJoin').disabled = $('btnAnswer').disabled = $('codeIn').disabled = v;
+  $('btnJoin').textContent = v ? '连接中…' : '加入房间';
+}
+function cancelJoin() {
+  const a = joinAttempt; if (!a) return;
+  joinAttempt = null; clearTimeout(a.timer); if (a.cancel) a.cancel();
+  if (a.h) { a.h.gone = true; voiceDrop(a.h); try { a.h.pc.close(); } catch (e) {} }
+  if (net.role === 'client' && net.pid < 0) {
+    net.host = null; net.role = 'solo'; uiMode = 'host'; net.code = ''; net.lobby = null;
+    if (localRoomCfg) { Object.assign(cfg, localRoomCfg); localRoomCfg = null; }
+  }
+  answerOut.value = ''; setJoinBusy(false); refreshMenu();
+}
+function beginJoin() {
+  if (joinBusy || net.reconn || sharedRoom() || net.inMatch) return null;
+  commitNick(); closeHostRoom();
+  if (net.role === 'host') net.role = 'solo';
+  const a = joinAttempt = { cancel: null, h: null, timer: null }; setJoinBusy(true); return a;
+}
+function joinedChannel(h, code, a) {
+  if (joinAttempt !== a) { h.gone = true; h.pc.close(); return; }
+  a.h = h;
+  localRoomCfg = { map: cfg.map, diff: cfg.diff, team: cfg.team, slots: { ...cfg.slots } };
+  net.role = 'client'; uiMode = 'join'; net.pid = -1; net.lobby = null; net.inMatch = net.started = net.lost = false; net.code = code;
+  joinStatus('已连接，正在进入房间…'); attachHost(h); refreshMenu();
+  clearTimeout(a.timer); a.timer = setTimeout(() => { if (joinAttempt === a) { cancelJoin(); joinStatus('房主没有确认加入，请重试。你的房间设置已保留。'); } }, 12000);
+}
 async function joinByCode() {
   const code = normCode($('codeIn').value); $('codeIn').value = code;
   if (!validCode(code)) { joinStatus('请输入房主给的 6 位邀请码'); return; }
-  if (!window.RTCPeerConnection || !window.WebSocket) { joinStatus('此浏览器不支持 WebRTC'); return; }
-  if (net.host && net.host.open) { joinStatus('已经在房间里了'); return; }
-  if (joinBusy || net.reconn) return;   // 正在加入 / 正在重连
-  if (net.host) { net.host.gone = true; try { net.host.pc.close(); } catch (e) { /* 已关闭 */ } net.host = null; }
-  commitNick(); joinBusy = true;
-  net.role = 'client'; net.pid = -1; net.lobby = null; net.inMatch = false; net.started = false; net.lost = false; net.code = code; refreshMenu();
-  const r = await dialRoom(code, joinStatus);
-  joinBusy = false;
-  if (r.err) { if (net.role === 'client' && !net.host) { net.role = 'solo'; net.code = ''; refreshMenu(); } joinStatus(r.err); return; }
-  joinStatus('已连接，正在进入房间…'); attachHost(r.h);
+  if (!window.RTCPeerConnection || !window.WebSocket) { joinStatus('此浏览器不支持 WebRTC 或 WebSocket'); return; }
+  const a = beginJoin(); if (!a) return;
+  const say = s => { if (joinAttempt === a) joinStatus(s); };
+  try {
+    const r = await dialRoom(code, say, a);
+    if (joinAttempt !== a) { if (r.h) { r.h.gone = true; r.h.pc.close(); } return; }
+    if (r.err) { cancelJoin(); joinStatus(r.err + '\n你的房间设置已保留，也可以关闭窗口直接开始。'); return; }
+    joinedChannel(r.h, code, a);
+  } catch (e) { if (joinAttempt === a) { cancelJoin(); joinStatus('连接失败：' + e.message); } }
 }
 // 与房主的连接断了（通道关闭 / ICE 失败 / 长时间收不到消息）：邀请码进房的自动重连，手动连接码进房的只能提示断开
 function clientHostDropped(h) {
   if (!h || h.gone || net.host !== h || net.lost) return;
+  if (joinAttempt) { cancelJoin(); joinStatus('连接中断，请重试。你的房间设置已保留。'); return; }
   h.gone = true; try { h.pc.close(); } catch (e) { /* 已关闭 */ }
   voiceDrop(h); voice.talkers.clear(); voice.talking = false;
   if (!net.code || !window.WebSocket) { hostLost(); return; }
@@ -5353,7 +5963,7 @@ async function clientReconnect() {
   const say = s => { if (net.reconn === rc) joinStatus(`与房主的连接中断，正在自动重连（第 ${rc.n} 次）：${s}`); };
   while (net.reconn === rc && performance.now() - rc.t0 < RECONNECT_FOR) {
     rc.n++;
-    const r = await dialRoom(code, say);
+    const r = await dialRoom(code, say, rc);
     if (net.reconn !== rc) { if (r.h) { r.h.gone = true; try { r.h.pc.close(); } catch (e) { /* 已关闭 */ } } return; }   // 已放弃重连
     if (r.h) {
       net.reconn = null; net.inMatch = false; net.started = false;   // 房主会重新发 start（对局还在）或 lobby（对局已结束）
@@ -5397,101 +6007,243 @@ const hostStatus = s => { $('hostStatus').textContent = s; }, joinStatus = s => 
 const nickName = () => (nickEl.value.trim() || '玩家').slice(0, 10);
 // 房间成员列表 + 准备：房主维护权威列表，变化时广播给所有已进房的玩家；加入者点「准备」告知房主，房主必须等全员准备才能开始（对局中途加入不需要准备）
 function lobbyData() {
-  const list = [{ id: 0, name: net.name, team: cfg.team, ready: true, host: true, inMatch: net.inMatch }];
+  const list = [{ id: 0, name: net.name, team: cfg.team, ready: true, host: true, inMatch: net.inMatch, skin: cfg.skin[cfg.team] }];
   for (const p of net.peers) {
     if (p.gone) continue;
-    if (p.hello && p.open) list.push({ id: p.pid, name: p.name, team: p.team, ready: !!p.ready, host: false, inMatch: net.inMatch });
+    if (p.hello && p.open) list.push({ id: p.pid, name: p.name, team: p.team, ready: !!p.ready, host: false, inMatch: net.inMatch, waiting: !!p.waitingChar, skin: skinIdx(p.sk && p.sk[p.team]) });
     else list.push({ id: p.pid, name: '连接中…', team: '', ready: false, host: false, conn: true, inMatch: false });
   }
   for (const a of net.away.values()) if (!list.some(e => e.id === a.pid)) list.push({ id: a.pid, name: a.name, team: a.team, ready: false, host: false, conn: true, away: true, inMatch: false });
   return list;
 }
 function lobbyCounts() { const m = net.peers.filter(p => p.hello && p.open); return { total: m.length, ready: m.filter(p => p.ready).length }; }
+function roomMembers() { return (net.role === 'client' ? net.lobby || [] : lobbyData()).filter(e => !e.conn); }
+function teamRoomSize(team, list = roomMembers()) { return Math.max(list.filter(e => e.team === team).length, clamp(cfg.slots[team] | 0, 0, 5)); }
+function normalizeRoomSlots() { for (const team of ['CT', 'T']) cfg.slots[team] = teamRoomSize(team); }
+function needsOpponent() { return !teamRoomSize('CT') || !teamRoomSize('T'); }
+function roomIsTraining() { return menuCtx === 'range' || (menuCtx === 'msg' && game.mode === 'range'); }
+function refreshTeamChoices() {
+  const mine = net.role === 'client' ? net.pid : 0, members = roomMembers();
+  $('roomList').querySelectorAll('[data-team]').forEach(e => {
+    const selected = e.dataset.team === cfg.team, full = members.filter(p => p.id !== mine && p.team === e.dataset.team).length >= 5;
+    const heading = e.classList.contains('teamTitle');
+    e.disabled = net.inMatch || full || (!heading && selected);
+    if (heading) {
+      e.classList.toggle('sel', selected); e.setAttribute('aria-pressed', String(selected));
+      e.querySelector('em').textContent = selected ? '已加入' : full ? '已满' : net.inMatch ? '已锁定' : '加入';
+    }
+  });
+  $('ownTeamTag').textContent = cfg.team === 'CT' ? 'CT · 防守' : 'T · 进攻';
+  $('ownLoadout').dataset.teamColor = cfg.team;
+}
+function editBots(team, delta) {
+  if (net.role === 'client' || net.inMatch) return;
+  const humans = roomMembers().filter(e => e.team === team).length;
+  cfg.slots[team] = clamp(teamRoomSize(team) + delta, humans, 5); roomSettingsChanged();
+}
 function renderRoom(list, youId) {
-  $('roomBox').classList.remove('hidden');
-  const box = $('roomList'); box.textContent = '';   // 名字是玩家输入，一律 textContent，不拼 HTML
-  const add = (row, cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; row.appendChild(s); };
-  let members = 0, rdy = 0, playing = false;
-  for (const e of list) {
-    const row = document.createElement('div'); row.className = 'rm' + (e.id === youId ? ' me' : '') + (e.conn ? ' conn' : '');
-    add(row, 'rmName', e.name + (e.id === youId ? '（你）' : ''));
-    if (e.host) add(row, 'rmTag', '房主');
-    add(row, 'rmTeam ' + e.team, e.team || '—');
-    add(row, 'rmSt ' + (e.conn ? '' : e.inMatch ? 'play' : e.ready ? 'on' : ''), e.away ? '掉线·等待重连' : e.conn ? '连接中' : e.inMatch ? '对局中' : e.host ? '就绪' : e.ready ? '已准备' : '未准备');
-    box.appendChild(row);
-    if (!e.conn) { members++; if (e.ready) rdy++; if (e.inMatch) playing = true; }
+  const box = $('roomList'), focusKey = box.contains(document.activeElement) ? document.activeElement.dataset.roomFocus : null;
+  box.textContent = '';
+  const humans = list.filter(e => !e.conn), playing = net.inMatch, editable = net.role !== 'client' && !playing;
+  const add = (parent, tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; if (tag === 'button') e.type = 'button'; parent.appendChild(e); return e; };
+  let bots = 0, empty = 0;
+  for (const team of ['CT', 'T']) {
+    const col = add(box, 'div', 'teamColumn ' + team, ''), members = humans.filter(e => e.team === team), size = teamRoomSize(team, humans);
+    const canJoin = !playing && cfg.team !== team && members.length < 5;
+    bots += size - members.length; empty += 5 - size;
+    const title = add(col, 'button', 'teamTitle', ''); title.dataset.team = team; title.dataset.roomFocus = 'team-' + team;
+    title.disabled = playing || (cfg.team !== team && members.length >= 5);
+    const titleText = add(title, 'span', '', '');
+    add(titleText, 'strong', '', team === 'CT' ? 'CT · 反恐部队' : 'T · 进攻方');
+    add(titleText, 'small', '', roomIsTraining() ? (team === 'CT' ? '防守阵营' : '进攻阵营') : `${team === 'CT' ? '防守' : '进攻'} · ${size} 人出战`);
+    add(title, 'em', '', cfg.team === team ? '已加入' : members.length >= 5 ? '已满' : playing ? '已锁定' : '加入');
+    for (let i = 0; i < 5; i++) {
+      const e = members[i], self = e && e.id === youId, enabled = i < size;
+      const row = add(col, 'div', 'seat' + (self ? ' self' : '') + (!e ? enabled ? ' bot' : ' empty' : ''), '');
+      const content = add(row, e ? 'div' : 'button', 'seatContent' + (e ? '' : ' seatJoin'), '');
+      if (e) {
+        const portrait = document.createElement('canvas'); portrait.className = 'seatPortrait'; portrait.width = 60; portrait.height = 76; portrait.setAttribute('aria-hidden', 'true');
+        paintCharacterPortrait(portrait, team, skinIdx(e.skin), 0); content.appendChild(portrait);
+        content.title = e.name + ' · ' + SKINS[team][skinIdx(e.skin)].name;
+      } else {
+        content.dataset.team = team; content.dataset.roomFocus = 'join-' + team + '-' + i; content.disabled = !canJoin;
+        content.setAttribute('aria-label', `加入${team === 'CT' ? '反恐部队' : '进攻方'}，${enabled ? '替换机器人' : '使用空席'}`);
+        add(content, 'span', 'seatAvatar', enabled ? 'AI' : '—');
+      }
+      const info = add(content, 'span', 'seatInfo', '');
+      add(info, 'span', 'seatName', e ? e.name + (self ? '（你）' : '') : enabled ? '机器人' : '空席');
+      add(info, 'span', 'seatStatus' + (e && (e.ready || e.host) ? ' ready' : ''), !e ? canJoin ? '点击加入' : enabled ? '自动补位' : '不补位' : e.waiting ? '观战 · 下回合上场' : playing ? '对局中' : e.host ? '房主 · 已就绪' : e.ready ? '已准备' : '等待准备');
+      if (!e && editable) {
+        const b = add(row, 'button', 'seatAction', enabled ? '×' : '+');
+        b.dataset.roomFocus = 'bot-' + team + '-' + i; b.title = enabled ? '移除这个机器人' : '添加机器人';
+        b.setAttribute('aria-label', `${team} ${enabled ? '移除' : '添加'}机器人`);
+        b.addEventListener('click', () => editBots(team, enabled ? -1 : 1));
+      }
+    }
   }
-  $('roomCount').textContent = `${members} 人在房间` + (playing ? ' · 对局进行中' : ` · 已准备 ${rdy}/${members}`);
+  const pending = list.filter(e => e.conn && !e.away).length;
+  $('roomCount').textContent = pending ? `${pending} 人连接中` : `${humans.length} 位玩家`;
+  $('roomSummary').textContent = (humans.some(e => e.waiting) ? '下一回合 · ' : '') + `${humans.length + bots} 人出战 · ${bots} 个机器人`;
+  $('rosterNote').textContent = pending ? `${pending} 位朋友正在连接…` : playing ? '对局进行中，赛后可调整机器人数量；外观可随时更换。' : net.role === 'client' ? '点击席位选择阵营，机器人数量由房主设置。' : '点 × 移除机器人，点 + 加回；空席不自动补位。';
+  $('rosterRule').textContent = `${teamRoomSize('CT', humans)} 对 ${teamRoomSize('T', humans)}` + (empty ? ` · ${empty} 个空席` : ' · 满编');
+  if (roomIsTraining()) $('roomSummary').textContent = '个人训练 · 免费使用全部武器';
+  else $('modeCaption').textContent = '经典爆破';
+  $('removeBots').disabled = !editable || !bots; $('fillBots').disabled = !editable || !empty;
+  $('botTools').classList.toggle('hidden', !editable); if (!editable) $('botTools').open = false;
+  if (focusKey) {
+    const next = box.querySelector('[data-room-focus="' + focusKey + '"]');
+    const target = next && !next.disabled ? next : box.querySelector('.teamTitle[data-team="' + cfg.team + '"]');
+    if (target && !target.disabled) target.focus({ preventScroll: true });
+  }
 }
 function broadcastLobby(list) {
-  const l = list.filter(e => !e.conn).map(e => [e.id, e.name, e.team, e.ready ? 1 : 0, e.host ? 1 : 0, e.inMatch ? 1 : 0]);
-  for (const p of net.peers) if (p.hello && p.open) sendR(p, { t: 'lobby', l, you: p.pid });
+  const l = list.filter(e => !e.conn).map(e => [e.id, e.name, e.team, e.ready ? 1 : 0, e.host ? 1 : 0, e.inMatch ? 1 : 0, e.waiting ? 1 : 0, e.skin]);
+  for (const p of net.peers) if (p.hello && p.open) sendR(p, { t: 'lobby', l, you: p.pid, map: cfg.map, diff: cfg.diff, slots: cfg.slots });
 }
-function startBlocked() { if (!(net.role === 'host' && uiMode === 'host' && (state === 'menu' || state === 'over'))) return false; const c = lobbyCounts(); return c.ready < c.total; }
-function updateStartBtn() { btnStart.textContent = startLabel(); btnStart.classList.toggle('disabled', startBlocked()); }
+function startBlocked() { if (!(net.role === 'host' && (state === 'menu' || state === 'over'))) return false; const c = lobbyCounts(); return c.ready < c.total; }
+function updateStartBtn() {
+  btnStart.textContent = startLabel();
+  const blocked = (net.role !== 'client' && !roomIsTraining() && !net.inMatch && needsOpponent()) || startBlocked() || (net.role === 'client' && !net.inMatch && !net.lobby && !net.lost && !net.reconn);
+  btnStart.disabled = blocked; btnStart.classList.toggle('disabled', blocked);
+  $('startHint').textContent = net.reconn ? '正在尝试重连房主，可返回自己的房间。' : net.lost ? '连接已断开，可以返回自己的房间。' : net.inMatch && state === 'paused' ? (net.role === 'solo' ? '对局已暂停，点击继续。' : '联机对局仍在进行，点击返回战场。') : roomIsTraining() ? '自由练枪，所有武器免费。' : net.role === 'client' ? (net.myReady ? '你已准备，等待房主开始。' : '地图与难度由房主设置，准备好后点击准备。') : needsOpponent() ? '双方至少各 1 名角色：添加一个机器人对手，或邀请朋友加入。' : startBlocked() ? '等待所有已连接的玩家准备，机器人自动就绪。' : '按当前阵容开局';
+}
 function refreshLobby() {
-  if (net.role !== 'host' && uiMode !== 'host') return;
-  const list = lobbyData(); renderRoom(list, 0);
-  if (net.role === 'host') { broadcastLobby(list); voiceRoute(); }
-  if (typeof btnStart !== 'undefined') updateStartBtn();
+  if (net.role === 'client') { if (net.lobby) renderRoom(net.lobby, net.pid); }
+  else { const list = lobbyData(); renderRoom(list, 0); if (net.role === 'host') { broadcastLobby(list); voiceRoute(); } }
+  refreshTeamChoices(); updateStartBtn();
 }
-function refreshReadyBtn() {
-  const b = $('btnReady'), show = net.role === 'client' && !!net.host && net.host.open && !!net.lobby && !net.inMatch && !net.lost;
-  b.classList.toggle('hidden', !show); b.textContent = net.myReady ? '取消准备' : '✓ 准备'; b.classList.toggle('on', net.myReady);
-  if (show) joinStatus(net.myReady ? '已准备，等待房主开始…' : '已进入房间：准备好后点「准备」（现在仍可切换阵营）');
-}
+function refreshReadyBtn() { updateStartBtn(); }
 function startLabel() {
-  if (net.role === 'client' || uiMode === 'join') return net.lost ? '返回主菜单' : net.reconn ? '放弃重连，返回主菜单' : net.inMatch && state === 'paused' ? '进入游戏' : '等待房主开始…';
+  if (net.role === 'client') return net.lost ? '返回我的房间' : net.reconn ? '放弃重连' : net.inMatch ? (net.waitingRound ? '进入观战' : '进入游戏') : net.myReady ? '取消准备' : '准备';
   if (state === 'paused') return game.mode === 'range' ? '继续训练' : '继续游戏';
-  if (startBlocked()) { const c = lobbyCounts(); return `等待玩家准备（${c.ready}/${c.total}）`; }
-  return state === 'over' ? '再来一局' : uiMode === 'host' ? '开始对局（空位由机器人补满）' : menuCtx === 'range' ? '开始训练' : '开始游戏';
+  if (!roomIsTraining() && needsOpponent()) return '等待对手加入';
+  if (startBlocked()) { const c = lobbyCounts(); return `等待准备 ${c.ready}/${c.total}`; }
+  return menuCtx === 'range' ? '开始训练' : state === 'over' ? '再来一局' : '开始对局';
 }
-// 分步式菜单：scr=当前屏（main 大按钮 / setup 开局设置与暂停结算 / settings 设置）；
-// menuCtx=setup 屏的用途：match 单机对战 / range 训练场 / online 联机 / msg 游戏中（暂停、结算、房主开局、断线）
-let scr = 'main', scrPrev = 'main', menuCtx = 'match';
+let scr = 'setup', scrPrev = 'setup', menuCtx = 'match';
+let activeModal = null, modalReturn = null, roomConfirmAction = null, localRoomCfg = null;
+function openModal(id) {
+  closeModal(); modalReturn = document.activeElement; activeModal = $(id);
+  activeModal.classList.remove('hidden');
+  document.querySelectorAll('[data-screen]').forEach(e => { e.inert = true; });
+  const first = activeModal.querySelector('input,button,textarea,summary'); if (first) first.focus();
+}
+function closeModal() {
+  if (!activeModal) return;
+  const wasJoin = activeModal.id === 'connectModal' && !$('joinPanel').classList.contains('hidden');
+  activeModal.classList.add('hidden'); activeModal = null;
+  document.querySelectorAll('[data-screen]').forEach(e => { e.inert = false; });
+  if (wasJoin) cancelJoin();
+  if (modalReturn && modalReturn.isConnected) modalReturn.focus();
+  else if (scr === 'setup') $('nick').focus();
+  modalReturn = null;
+}
+function confirmRoomAction(title, message, action) {
+  openModal('confirmModal'); roomConfirmAction = action; $('confirmTitle').textContent = title; $('confirmText').textContent = message; $('confirmRoomAction').textContent = title;
+}
+function sharedRoom() { return net.role === 'client' || net.peers.some(p => !p.gone) || !!net.pending; }
+function disconnectRoom() {
+  cancelJoin(); closeHostRoom(); renewRoomCode(); if (net.reconn && net.reconn.cancel) net.reconn.cancel(); net.reconn = null;
+  const peers = [...new Set([...net.peers, net.pending, net.host].filter(Boolean))];
+  for (const p of peers) {
+    sendR(p, { t: net.role === 'client' ? 'leave' : 'closed' }); p.gone = true; p.open = false; voiceDrop(p);
+    setTimeout(() => { try { p.pc.close(); } catch (e) {} }, 100);
+  }
+  net.peers = []; net.pending = net.host = null; net.away.clear(); net.role = 'solo'; uiMode = 'host';
+  net.lobby = null; net.pid = -1; net.myReady = net.inMatch = net.started = net.lost = net.waitingRound = net.rejoinMatch = false; net.code = ''; net.evq = [];
+  voice.talkers.clear(); voice.talking = false;
+  if (voice.mic) { voice.mic.stop(); voice.mic = null; }
+  if (localRoomCfg) { Object.assign(cfg, localRoomCfg); localRoomCfg = null; }
+  offerOut.value = answerOut.value = answerIn.value = offerIn.value = ''; joinStatus(''); hostStatus('');
+}
+function returnOwnRoom(message) {
+  closeModal(); disconnectRoom(); toMainMenu(); if (message) ovMsg.textContent = message;
+}
+function leaveRoomRequest(after) {
+  const guest = net.role === 'client', active = net.inMatch;
+  const title = guest ? '离开房间' : active && net.role === 'solo' ? '结束当前对局' : '结束房间';
+  const message = guest ? '离开后将回到自己的房间，你的席位由机器人接替。' : sharedRoom() ? '房间内所有朋友都会断开连接，当前联机对局将结束。你会回到一个新的房间。' : active ? '当前对局进度将结束，返回自己的房间。' : '结束后创建一个新的房间，保留你的地图、难度与个人设置。';
+  confirmRoomAction(title, message, () => { returnOwnRoom(); if (after) after(); });
+}
+function roomSettingsChanged() {
+  normalizeRoomSlots();
+  if (net.role === 'host') for (const p of net.peers) p.ready = false;
+  refreshMenu();
+}
+function teamAvailable(team, exceptPid) {
+  let n = exceptPid !== 0 && cfg.team === team ? 1 : 0;
+  n += net.peers.filter(p => p.hello && p.open && p.pid !== exceptPid && p.team === team).length;
+  return n < 5;
+}
 function showScreen(name) {
+  if (name === 'main') name = 'setup';
+  closeModal();
   if (name === 'settings' && scr !== 'settings') scrPrev = scr;
   scr = name;
   document.querySelectorAll('[data-screen]').forEach(e => e.classList.toggle('hidden', e.dataset.screen !== name));
-  ov.classList.toggle('main', name === 'main'); ov.classList.remove('hidden');
+  ov.classList.remove('main', 'hidden');
   if (name === 'setup') refreshMenu();
 }
 function refreshMenu() {
-  const inGame = menuCtx === 'msg', online = uiMode !== 'solo', rng = inGame ? game.mode === 'range' : menuCtx === 'range', hide = (id, h) => $(id).classList.toggle('hidden', h);
-  $('scrTitle').textContent = rng ? '训练场' : online ? '联机对战' : inGame ? '单机对战' : '开始对战';
-  document.querySelectorAll('[data-mode]').forEach(e => e.classList.toggle('sel', e.dataset.mode === uiMode));
-  $('modeRow').classList.toggle('locked', !canLeaveRoom());
-  hide('modeRow', !online); hide('nickRow', !online); hide('netCol', !online);
-  hide('hostPanel', uiMode !== 'host'); hide('joinPanel', uiMode !== 'join');
-  hide('diffRow', rng || uiMode === 'join'); hide('mapRow', rng || uiMode === 'join'); hide('rangeInfo', !rng);
-  document.querySelectorAll('[data-map]').forEach(e => e.classList.toggle('sel', e.dataset.map === cfg.map));
-  refreshSkins();
-  btnStart.textContent = startLabel(); btnStart.classList.toggle('disabled', startBlocked());
-  btnRestart.textContent = rng ? '重置训练场' : '重新开局';
-  hide('btnRestart', !(state === 'paused' && uiMode !== 'join'));
-  hide('btnSettings', !inGame);
-  $('btnBack').textContent = inGame ? '返回主菜单' : '返回'; hide('btnBack', !canLeaveRoom());
-  $('codeIn').disabled = $('btnJoin').classList.toggle('disabled', net.role === 'client');
-  if (uiMode === 'host') refreshLobby();
-  else if (uiMode === 'join' && net.lobby) renderRoom(net.lobby, net.pid);
-  else hide('roomBox', true);
-  refreshReadyBtn();
+  const rng = menuCtx === 'range' || (menuCtx === 'msg' && game.mode === 'range'), guest = net.role === 'client', locked = guest || net.inMatch;
+  const hide = (id, v) => $(id).classList.toggle('hidden', v);
+  document.querySelector('[data-screen=setup]').classList.toggle('trainingView', rng);
+  $('scrTitle').textContent = rng ? '训练场' : guest ? '好友的房间' : '我的房间';
+  hide('diffRow', rng); hide('mapArrows', rng); hide('rangeInfo', !rng); hide('configHint', rng || (!guest && !net.inMatch));
+  hide('inviteBtn', rng || guest || !!net.reconn); hide('joinRoomBtn', rng || guest || net.inMatch);
+  $('joinRoomBtn').disabled = sharedRoom(); $('joinRoomBtn').title = sharedRoom() ? '请先结束当前房间，再加入其他房间' : '输入朋友的邀请码';
+  $('mapPrev').disabled = $('mapNext').disabled = locked;
+  $('mapIndex').textContent = `${MATCH_MAPS.indexOf(cfg.map) + 1} / ${MATCH_MAPS.length}`;
+  $('mapStamp').textContent = rng ? '武器训练' : '战术地图 / ' + String(MATCH_MAPS.indexOf(cfg.map) + 1).padStart(2, '0');
+  const map = MAPS[rng ? 'range' : cfg.map] || MAPS[cfg.map];
+  $('mapName').textContent = rng ? '武器训练场' : map.name;
+  $('modeCaption').textContent = rng ? '自由训练' : '经典爆破';
+  $('mapRule').textContent = rng ? '固定靶 / 移动靶 · 自由购买' : '先赢 8 回合';
+  $('mapDescription').textContent = rng ? '熟悉枪械后坐力，练习不同距离的瞄准与射击。' : map.description || '';
+  const plan = $('mapHeroPlan'), key = rng ? 'range' : cfg.map;
+  if (plan.dataset.map !== key) { plan.textContent = ''; plan.appendChild(mapThumb(key)); plan.dataset.map = key; }
+  $('configHint').textContent = net.inMatch ? '本局进行中，赛后可更改地图与阵营' : guest ? '跟随房主设置 · 规则更改后需要重新准备' : '更改规则后，朋友需要重新准备';
+  $('diffSelect').value = String(cfg.diff); $('diffSelect').disabled = locked;
+  $('teamHint').textContent = net.inMatch ? '对局中，赛后可换阵营' : rng ? '点击下方阵营开始训练' : '点击机器人或空席加入阵营';
+  refreshSkins(); refreshLobby();
+  btnRestart.textContent = rng ? '重置训练场' : '重新开局'; hide('btnRestart', !(state === 'paused' && !guest && !sharedRoom()));
+  $('btnBack').textContent = rng ? '返回大厅' : guest ? '离开房间' : '结束房间';
+  if (rng) $('roomSummary').textContent = '个人训练 · 免费使用全部武器';
 }
-// 房主还没有任何人连进来、也没开局时，可以随时退回（切到「加入房间」或返回主菜单）
-const canLeaveRoom = () => net.role === 'solo' || (net.role === 'host' && !net.peers.length && state === 'menu');
-function leaveEmptyRoom() {
-  closeHostRoom();
-  if (net.role === 'host') {
-    if (net.pending) { net.pending.gone = true; try { net.pending.pc.close(); } catch (e) { /* 已关闭 */ } net.pending = null; }
-    net.role = 'solo'; offerOut.value = ''; answerIn.value = ''; net.away.clear();
+document.querySelectorAll('[data-close-modal]').forEach(e => e.addEventListener('click', closeModal));
+document.querySelectorAll('.lobbyModal').forEach(e => e.addEventListener('click', ev => { if (ev.target === e) closeModal(); }));
+document.addEventListener('keydown', e => {
+  if (!activeModal) {
+    if (e.key === 'Escape' && $('botTools').open) { e.preventDefault(); e.stopImmediatePropagation(); $('botTools').open = false; $('botTools').querySelector('summary').focus(); }
+    return;
   }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeModal(); }
+  else if (e.key === 'Tab') {
+    const all = [...activeModal.querySelectorAll('button,input,textarea,summary,a[href]')].filter(e => !e.disabled && e.getClientRects().length);
+    const first = all[0], last = all[all.length - 1];
+    if (first && e.shiftKey && (document.activeElement === first || !activeModal.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (last && !e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+}, true);
+document.addEventListener('click', e => { if ($('botTools').open && !$('botTools').contains(e.target)) $('botTools').open = false; });
+$('removeBots').addEventListener('click', () => {
+  if (net.role === 'client' || net.inMatch) return;
+  const list = roomMembers(); for (const team of ['CT', 'T']) cfg.slots[team] = list.filter(e => e.team === team).length;
+  $('botTools').open = false; roomSettingsChanged(); $('botTools').querySelector('summary').focus();
+});
+$('fillBots').addEventListener('click', () => { if (net.role === 'client' || net.inMatch) return; cfg.slots = { CT: 5, T: 5 }; $('botTools').open = false; roomSettingsChanged(); $('botTools').querySelector('summary').focus(); });
+$('inviteBtn').addEventListener('click', () => {
+  if (net.role === 'client') return;
+  openModal('connectModal'); $('connectTitle').textContent = '邀请朋友'; $('hostPanel').classList.remove('hidden'); $('joinPanel').classList.add('hidden'); $('cpCode').focus(); openHostRoom();
+});
+$('joinRoomBtn').addEventListener('click', () => {
+  if (sharedRoom() || net.inMatch) return;
+  openJoinModal();
+});
+function openJoinModal() {
+  openModal('connectModal'); $('connectTitle').textContent = '加入房间'; $('hostPanel').classList.add('hidden'); $('joinPanel').classList.remove('hidden'); $('codeIn').focus();
 }
-document.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click', () => {   // 仅联机：创建 / 加入
-  if (!canLeaveRoom() || el.dataset.mode === uiMode) return;
-  uiMode = el.dataset.mode;
-  if (uiMode === 'host') openHostRoom(); else leaveEmptyRoom();
-  refreshMenu();
-}));
+$('confirmRoomAction').addEventListener('click', () => { const action = roomConfirmAction; roomConfirmAction = null; closeModal(); if (action) action(); });
 nickEl.value = cleanNick(lsGet('sct.nick')) || '玩家'; net.name = nickEl.value;
 nickEl.addEventListener('input', () => { if (net.role === 'solo') { net.name = cleanNick(nickEl.value) || '玩家'; if (uiMode === 'host') refreshLobby(); } });
 nickEl.addEventListener('change', commitNick);
@@ -5503,68 +6255,72 @@ function becomeHost() {
 }
 async function hostMakeOffer() {
   if (!window.RTCPeerConnection) { hostStatus('此浏览器不支持 WebRTC'); return; }
+  const epoch = roomSigEpoch;
   await lanUnlock(hostStatus);
+  if (epoch !== roomSigEpoch || net.role === 'client' || !activeModal || activeModal.id !== 'connectModal' || $('hostPanel').classList.contains('hidden')) return;
   if (net.role === 'solo') becomeHost();
   const old = net.pending;
   if (old && !old.open) { old.gone = true; try { old.pc.close(); } catch (e) { /* 已关闭 */ } }
-  const p = makePeer(); net.pending = p;
+  let p; try { p = makePeer(); } catch (e) { hostStatus('无法生成连接：' + e.message); return; }
+  net.pending = p; refreshMenu();
   wirePeer(p, () => hostStatus('通道已打开，等待对方信息…'), m => hostOnMsg(p, m), () => hostPeerLeft(p));
   offerOut.value = ''; hostStatus('正在生成邀请码…');
   try {
     voiceOffer(p.pc); await p.pc.setLocalDescription(await p.pc.createOffer());
     await waitIce(p.pc);
     if (net.pending !== p) return;
-    offerOut.value = await encodeDesc(p.pc.localDescription);
-    hostStatus('① 邀请码已生成：复制发给对方');
-  } catch (e) { hostStatus('生成失败：' + e.message); }
+    const encoded = await encodeDesc(p.pc.localDescription); if (net.pending !== p || p.gone) return;
+    offerOut.value = encoded; hostStatus('连接码已生成：复制发给对方');
+    setTimeout(() => { if (net.pending === p && !p.open) { p.intentional = true; hostPeerLeft(p); offerOut.value = ''; hostStatus('连接码已超时，请重新生成。'); refreshMenu(); } }, 120000);
+  } catch (e) { if (!p.gone) { hostPeerLeft(p); hostStatus('生成失败：' + e.message); refreshMenu(); } }
 }
 async function hostAccept() {
   const p = net.pending, code = answerIn.value.trim();
   if (!p || !offerOut.value) { hostStatus('请先生成邀请码'); return; }
   if (!code) { hostStatus('请先粘贴对方的回复码'); return; }
   try {
-    const d = await decodeDesc(code); if (d.type !== 'answer') throw new Error('这是邀请码，不是回复码');
+    const d = await decodeDesc(code); if (d.type !== 'answer') throw new Error('这是连接码，不是回复码');
+    if (net.pending !== p || p.gone) return;
     await p.pc.setRemoteDescription(d);
-    net.pending = null; net.peers.push(p); answerIn.value = ''; offerOut.value = ''; refreshLobby();
+    if (net.pending !== p || p.gone) return;
+    net.pending = null; net.peers.push(p); answerIn.value = ''; offerOut.value = ''; refreshMenu();
     hostStatus('正在建立连接…（可以接着为下一位玩家生成邀请码）');
     setTimeout(() => { if (!p.hello && !p.gone) { hostStatus('连接超时：请确认双方在同一局域网，然后重新生成邀请码'); hostPeerLeft(p); } }, 15000);
   } catch (e) { hostStatus('连接失败：' + e.message); }
 }
 async function joinMakeAnswer() {
   const code = offerIn.value.trim();
-  if (!code) { joinStatus('请先粘贴房主的邀请码'); return; }
+  if (!code) { joinStatus('请先粘贴房主的连接码'); return; }
   if (!window.RTCPeerConnection) { joinStatus('此浏览器不支持 WebRTC'); return; }
-  if (net.host && net.host.open) { joinStatus('已经连上房主了'); return; }
-  await lanUnlock(joinStatus);
-  let d;
-  try { d = await decodeDesc(code); if (d.type !== 'offer') throw new Error('这是回复码，不是邀请码'); }
-  catch (e) { joinStatus('邀请码无效：' + e.message); return; }
-  if (net.host) { net.host.gone = true; try { net.host.pc.close(); } catch (e) { /* 已关闭 */ } }
-  net.role = 'client'; net.name = nickName(); net.inMatch = false; net.started = false; net.code = ''; refreshMenu();   // 手动连接码进房：没有信令可用，断了无法自动重连
-  const h = makePeer(); net.host = h;
-  wirePeer(h, () => { joinStatus('已连接，正在进入房间…'); attachHost(h); }, clientOnMsg, () => {
-    if (h.gone) return;
-    if (h.open) clientHostDropped(h); else { h.gone = true; net.host = null; joinStatus('连接失败：请让房主重新生成邀请码后再试'); }
-  });
-  answerOut.value = ''; joinStatus('正在生成回复码…');
+  const a = beginJoin(); if (!a) return;
+  const say = s => { if (joinAttempt === a) joinStatus(s); };
   try {
+    const d = await decodeDesc(code); if (d.type !== 'offer') throw new Error('请粘贴房主的连接码');
+    await lanUnlock(say); if (joinAttempt !== a) return;
+    const h = a.h = makePeer(); a.cancel = () => { h.gone = true; try { h.pc.close(); } catch (e) {} };
+    wirePeer(h, () => joinedChannel(h, '', a), m => { if (net.host === h && !h.gone) clientOnMsg(m); }, () => {
+      if (h.gone) return;
+      if (joinAttempt === a) { cancelJoin(); joinStatus('连接失败，请让房主重新生成连接码。'); }
+      else clientHostDropped(h);
+    });
+    answerOut.value = ''; say('正在生成回复码…');
     await h.pc.setRemoteDescription(d); voiceAnswer(h.pc);
-    await h.pc.setLocalDescription(await h.pc.createAnswer());
-    await waitIce(h.pc);
-    if (net.host !== h) return;
-    answerOut.value = await encodeDesc(h.pc.localDescription);
-    joinStatus('② 回复码已生成：复制发给房主，等待房主确认');
-  } catch (e) { joinStatus('生成失败：' + e.message); }
+    await h.pc.setLocalDescription(await h.pc.createAnswer()); await waitIce(h.pc);
+    if (joinAttempt !== a || net.host === h) return;
+    const encoded = await encodeDesc(h.pc.localDescription); if (joinAttempt !== a) return;
+    answerOut.value = encoded; say('回复码已生成：复制发给房主，等待房主确认。关闭窗口可取消。');
+    clearTimeout(a.timer); a.timer = setTimeout(() => { if (joinAttempt === a) { cancelJoin(); joinStatus('等待超时，请重新生成回复码。'); } }, 120000);
+  } catch (e) { if (joinAttempt === a) { cancelJoin(); joinStatus('生成失败：' + e.message); } }
 }
 async function copyText(ta, say) {
   if (!ta.value) return;
   try { await navigator.clipboard.writeText(ta.value); say('已复制到剪贴板'); }
   catch (e) { ta.focus(); ta.select(); say(document.execCommand('copy') ? '已复制到剪贴板' : '请手动全选（Ctrl+A）后复制'); }
 }
-$('btnReady').addEventListener('click', () => {
-  if (!(net.role === 'client' && net.host && net.host.open)) return;
+function toggleReady() {
+  if (!(net.role === 'client' && net.host && net.host.open && net.lobby && !net.inMatch)) return;
   net.myReady = !net.myReady; sendR(net.host, { t: 'ready', v: net.myReady ? 1 : 0 }); refreshReadyBtn();
-});
+}
 $('btnOffer').addEventListener('click', hostMakeOffer);
 $('btnAccept').addEventListener('click', hostAccept);
 $('btnAnswer').addEventListener('click', joinMakeAnswer);
@@ -5577,7 +6333,7 @@ async function copyStr(s, say) {
 $('cpCode').addEventListener('click', () => copyStr(myRoomCode(), hostStatus));
 $('cpLink').addEventListener('click', () => copyStr(shareLink(myRoomCode()), hostStatus));
 $('newCode').addEventListener('click', () => {
-  lsSet('sct.roomCode', randStr(6)); closeHostRoom(); openHostRoom();
+  renewRoomCode(); closeHostRoom(); openHostRoom();
   if (net.peers.length) hostStatus('已换新邀请码：已在房间里的人不受影响，新加入的人请用新码');
 });
 $('btnJoin').addEventListener('click', joinByCode);
@@ -5588,12 +6344,16 @@ addEventListener('beforeunload', () => { for (const p of [...net.peers, net.pend
 // ======================= 输入与界面 =======================
 let state = 'menu';
 const ov = document.getElementById('ov'), btnStart = document.getElementById('btnStart'), btnRestart = document.getElementById('btnRestart');
-document.querySelectorAll('[data-team]').forEach(el => el.addEventListener('click', () => {
-  cfg.team = el.dataset.team; document.querySelectorAll('[data-team]').forEach(e => e.classList.toggle('sel', e === el));
-  if (net.role === 'client') sendR(net.host, { t: 'team', team: cfg.team });
-  if (uiMode === 'host') refreshLobby();
-  refreshSkins();
-}));
+function chooseRoomTeam(team) {
+  if ((team !== 'CT' && team !== 'T') || net.inMatch || team === cfg.team) return;
+  if (net.role === 'client') { if (net.host && net.host.open) sendR(net.host, { t: 'team', team }); return; }
+  if (!teamAvailable(team, 0)) return;
+  cfg.team = team; skinTurn = 0; roomSettingsChanged();
+}
+$('roomList').addEventListener('click', e => {
+  const seat = e.target.closest('[data-team]');
+  if (seat && $('roomList').contains(seat) && !seat.disabled) chooseRoomTeam(seat.dataset.team);
+});
 // 地图卡片：缩略图由地图网格直接画出（只列对战地图，训练场不在其中）
 function mapThumb(id) {
   const M = MAPS[id], R = M.radar, k = 3, cv = document.createElement('canvas'), x = cv.getContext('2d');
@@ -5604,70 +6364,107 @@ function mapThumb(id) {
   for (const sk in M.sites) { const st = M.sites[sk]; x.fillStyle = 'rgba(200,60,40,.45)'; x.fillRect(st.c0 * k, st.r0 * k, (st.c1 - st.c0 + 1) * k, (st.r1 - st.r0 + 1) * k); x.fillStyle = '#ffe2c0'; x.fillText(sk, (st.c0 + st.c1 + 1) / 2 * k, (st.r0 + st.r1 + 1) / 2 * k); }
   return cv;
 }
-for (const id of MATCH_MAPS) {
-  const d = document.createElement('div'); d.className = 'opt mapc'; d.dataset.map = id;
-  d.appendChild(mapThumb(id)); d.appendChild(document.createTextNode(MAPS[id].name)); $('mapOpts').appendChild(d);
+function cycleRoomMap(step) {
+  if (net.role === 'client' || net.inMatch || menuCtx === 'range') return;
+  const index = MATCH_MAPS.indexOf(cfg.map); cfg.map = MATCH_MAPS[(index + step + MATCH_MAPS.length) % MATCH_MAPS.length];
+  if (state === 'menu') newMatch(true);
+  roomSettingsChanged();
 }
-document.querySelectorAll('[data-map]').forEach(el => el.addEventListener('click', () => {
-  cfg.map = el.dataset.map; refreshMenu();
-  if (state === 'menu') newMatch(true);   // 菜单背景立刻换成新地图；对局中则下一局生效
-}));
-// 外观：按当前所选阵营列出 4 套，旁边画一个正面小预览
+$('mapPrev').addEventListener('click', () => cycleRoomMap(-1));
+$('mapNext').addEventListener('click', () => cycleRoomMap(1));
+// 大厅外观直接复用对局中的人物、服装纹理和枪械；只在换外观/旋转时绘制并缓存。
+let portraitTarget = null, portraitFailed = false, skinTurn = 0;
+const portraitCache = new Map();
+function characterPortrait(team, index, turn) {
+  const key = team + ':' + index + ':' + turn;
+  if (portraitCache.has(key)) return portraitCache.get(key);
+  if (portraitFailed || gl.isContextLost()) return null;
+  const width = 320, height = 400;
+  const saved = { framebuffer: gl.getParameter(gl.FRAMEBUFFER_BINDING), renderbuffer: gl.getParameter(gl.RENDERBUFFER_BINDING),
+    viewport: gl.getParameter(gl.VIEWPORT), program: gl.getParameter(gl.CURRENT_PROGRAM), active: gl.getParameter(gl.ACTIVE_TEXTURE),
+    clear: gl.getParameter(gl.COLOR_CLEAR_VALUE), depthMask: gl.getParameter(gl.DEPTH_WRITEMASK),
+    depth: gl.isEnabled(gl.DEPTH_TEST), blend: gl.isEnabled(gl.BLEND), cull: gl.isEnabled(gl.CULL_FACE), scissor: gl.isEnabled(gl.SCISSOR_TEST), cam: lastCam, spec: SPK };
+  gl.activeTexture(gl.TEXTURE0); const texture = gl.getParameter(gl.TEXTURE_BINDING_2D);
+  try {
+    if (!portraitTarget) {
+      const target = { fb: gl.createFramebuffer(), tex: gl.createTexture(), depth: gl.createRenderbuffer() }; portraitTarget = target;
+      gl.bindTexture(gl.TEXTURE_2D, target.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, target.depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, width, height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.tex, 0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, target.depth);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('人物预览缓冲区不可用');
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, portraitTarget.fb); gl.viewport(0, 0, width, height);
+    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(mainP); for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
+    const cam = { eye: [0, 1, 3.7], yaw: 0, pitch: 0, fp: false }, proj = M4.persp(34 * PI / 180, width / height, 0.05, 20);
+    lastCam = cam; curUnlit = curSpec = curNF = -1;
+    setCommon(M4.mul(proj, M4.trans(0, -1, -3.7)), cam);
+    gl.uniform3fv(U.uSun, norm3([-0.4, 0.8, 1])); gl.uniform1f(U.uFogD, 0); gl.uniform1i(U.uSmokeCount, 0);
+    gl.bindTexture(gl.TEXTURE_2D, TEXS.white); bindMesh(cubeBuf);
+    const c = newChar(team, '', false, 0); c.skin = index; c.yaw = PI + 0.35 + turn * PI / 4;
+    c.cur = c.visualCur = primaryRifle(team); c.inv[1] = c.cur; c.pitch = -0.12;
+    drawChar(c);
+    const pixels = new Uint8Array(width * height * 4); gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+    const context = canvas.getContext('2d'), data = context.createImageData(width, height), stride = width * 4;
+    for (let y = 0; y < height; y++) data.data.set(pixels.subarray((height - y - 1) * stride, (height - y) * stride), y * stride);
+    context.putImageData(data, 0, 0);
+    if (portraitCache.size >= 16) portraitCache.delete(portraitCache.keys().next().value);
+    portraitCache.set(key, canvas); return canvas;
+  } catch (error) {
+    portraitFailed = true; console.warn('人物预览暂不可用', error);
+    if (portraitTarget) { gl.deleteFramebuffer(portraitTarget.fb); gl.deleteTexture(portraitTarget.tex); gl.deleteRenderbuffer(portraitTarget.depth); portraitTarget = null; }
+    return null;
+  } finally {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, saved.framebuffer); gl.bindRenderbuffer(gl.RENDERBUFFER, saved.renderbuffer);
+    gl.viewport(...saved.viewport); gl.clearColor(...saved.clear); gl.depthMask(saved.depthMask);
+    for (const [flag, enabled] of [[gl.DEPTH_TEST, saved.depth], [gl.BLEND, saved.blend], [gl.CULL_FACE, saved.cull], [gl.SCISSOR_TEST, saved.scissor]]) { if (enabled) gl.enable(flag); else gl.disable(flag); }
+    gl.bindTexture(gl.TEXTURE_2D, texture); gl.activeTexture(saved.active); gl.useProgram(saved.program);
+    lastCam = saved.cam; SPK = saved.spec; curUnlit = curSpec = curNF = -1;
+  }
+}
+function paintCharacterPortrait(canvas, team, index, turn) {
+  const context = canvas.getContext('2d'), picture = characterPortrait(team, index, turn);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  if (picture) context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  else { context.fillStyle = '#b8c9d3'; context.font = '14px sans-serif'; context.textAlign = 'center'; context.fillText('预览暂不可用', canvas.width / 2, canvas.height / 2); }
+}
+function drawSkinPreview() {
+  const team = cfg.team, index = skinIdx(cfg.skin[team]), skin = SKINS[team][index], canvas = $('skinPrev');
+  const key = team + ':' + index + ':' + skinTurn;
+  if (canvas.dataset.portrait !== key) { paintCharacterPortrait(canvas, team, index, skinTurn); canvas.dataset.portrait = key; }
+  canvas.setAttribute('aria-label', skin.name + '，实际对局模型，可用下方按钮旋转');
+  $('ownSkinName').textContent = skin.name;
+}
 function refreshSkins() {
-  const box = $('skinOpts'), list = SKINS[cfg.team];
-  box.innerHTML = '';
-  list.forEach((sk, i) => {
-    const d = document.createElement('div'); d.className = 'opt' + (cfg.skin[cfg.team] === i ? ' sel' : ''); d.textContent = sk.name;
-    d.addEventListener('click', () => pickSkin(i)); box.appendChild(d);
-  });
-  drawSkinPreview(list[cfg.skin[cfg.team]] || list[0], cfg.team);
+  const select = $('skinSelect');
+  if (select.dataset.team !== cfg.team) {
+    select.textContent = '';
+    SKINS[cfg.team].forEach((skin, i) => { const option = document.createElement('option'); option.value = String(i); option.textContent = skin.name; select.appendChild(option); });
+    select.dataset.team = cfg.team;
+  }
+  select.value = String(skinIdx(cfg.skin[cfg.team]));
+  drawSkinPreview();
 }
 function pickSkin(i) {
-  cfg.skin[cfg.team] = i; refreshSkins();
-  if (net.role === 'client') { if (net.host) sendR(net.host, { t: 'skin', sk: cfg.skin }); return; }
-  if (player && player.isPlayer) { player.skin = cfg.skin[player.team]; if (net.role === 'host') broadcastRoster(); }
-}
-function drawSkinPreview(S, team) {
-  const cv = $('skinPrev'), x = cv.getContext('2d'), css = c => `rgb(${c.map(v => Math.round(v * 255)).join(',')})`;
-  const r = (col, a, b, w, h) => { x.fillStyle = css(col); x.fillRect(a, b, w, h); };
-  x.clearRect(0, 0, cv.width, cv.height);
-  // 写实比例（约 7.5 头身）：头 8×11、肩宽 26、腿长约占身高一半
-  r(S.pants, 18, 40, 7, 29); r(S.pants, 27, 40, 7, 29); r(S.pants, 18, 38, 16, 5); r([0.09, 0.09, 0.08], 18, 37, 16, 2);
-  r(BOOT, 17, 67, 8, 6); r(BOOT, 27, 67, 8, 6); r([0.09, 0.09, 0.08], 16, 72, 10, 2); r([0.09, 0.09, 0.08], 26, 72, 10, 2);
-  r(S.shirt, 17, 16, 18, 22); r(S.vest, 18, 18, 16, 16); r(mulc(S.vest, 0.8), 19, 26, 14, 4);
-  r(S.shirt, 13, 16, 5, 22); r(S.shirt, 34, 16, 5, 22); r(BAND[team], 13, 20, 5, 3); r(BAND[team], 34, 20, 5, 3);
-  r(S.glove, 13, 37, 5, 5); r(S.glove, 34, 37, 5, 5);
-  r(S.skin, 24, 13, 4, 3); r(S.skin, 22, 3, 8, 11);
-  // 帽饰坐标沿用原 14×15 头部的设计，映射到 8×11 的头上
-  const h = (col, a, b, w, hh) => r(col, 22 + (a - 19) * 8 / 14, 3 + (b - 7) * 11 / 15, w * 8 / 14, hh * 11 / 15);
-  // 面部遮挡（头部区域 x 22~30、y 3~14）→ 头饰 → 眼部装备，与 3D 模型 drawFace / drawHeadgear 对应
-  const F = S.face || 'open', fcol = S.faceC || [0.1, 0.1, 0.11], dk = [0.045, 0.04, 0.04], hc = S.hatC;
-  if (F === 'balaclava') { r(fcol, 22, 3, 8, 11); r(fcol, 24, 13, 4, 3); }
-  else if (F === 'wrap') { r(fcol, 22, 9, 8, 5); r(fcol, 24, 13, 4, 3); }
-  else if (F === 'mask') r(fcol, 22, 10, 8, 4);
-  else if (F === 'visor') r([0.035, 0.05, 0.065], 22, 6, 8, 8);
-  if (S.hat === 'beanie') h(hc, 18, 4, 16, 7);
-  else if (S.hat === 'bandana') h(hc, 18, 5, 16, 5);
-  else if (S.hat === 'furhood') { h(hc, 16, 4, 20, 4); h(hc, 16, 4, 3, 19); h(hc, 33, 4, 3, 19); }
-  else if (S.hat === 'helmet') { h(hc, 17, 3, 18, 7); r(dk, 21, 7, 1, 4); r(dk, 30, 7, 1, 4); }
-  else if (S.hat === 'cap') { h(hc, 18, 4, 16, 5); h(hc, 18, 8, 19, 2); }
-  else if (S.hat === 'boonie') { h(hc, 19, 3, 14, 5); h(hc, 13, 7, 26, 2); }
-  if (F !== 'visor') {
-    if (S.eyes === 'goggles') { r(dk, 22, 7, 8, 3); r(S.lens || [0.25, 0.35, 0.42], 23, 8, 6, 1); }
-    else if (S.eyes === 'shades') { r([0.02, 0.022, 0.026], 23, 8, 2, 1); r([0.02, 0.022, 0.026], 27, 8, 2, 1); r(dk, 25, 8, 2, 1); }
-    else {
-      if (F === 'balaclava') r(mulc(S.skin, 0.7), 23, 8, 6, 1); else { r([0.1, 0.075, 0.06], 23, 7, 2, 1); r([0.1, 0.075, 0.06], 27, 7, 2, 1); }
-      r(dk, 23, 8, 2, 1); r(dk, 27, 8, 2, 1);
-    }
+  cfg.skin[cfg.team] = skinIdx(i); refreshSkins();
+  if (net.role === 'client') {
+    if (net.lobby) { const mine = net.lobby.find(e => e.id === net.pid); if (mine) mine.skin = cfg.skin[cfg.team]; }
+    if (net.host) sendR(net.host, { t: 'skin', sk: cfg.skin }); refreshLobby(); return;
   }
-  if (F === 'open') r(mulc(S.skin, 0.6), 25, 11, 2, 1);
-  // 阵营标识：CT 肩甲 / T 围巾 + 斜挎带，胸前与头上的发光色带
-  const G = GLOW[team];
-  if (team === 'CT') { r(S.vest, 13, 15, 7, 4); r(S.vest, 32, 15, 7, 4); r(G, 14, 15, 5, 1); r(G, 33, 15, 5, 1); }
-  else { r(S.scarf || [0.7, 0.3, 0.12], 20, 14, 12, 3); for (let i = 0; i < 6; i++) r([0.09, 0.09, 0.08], 31 - i * 2, 18 + i * 3, 2, 3); r(G, 17, 15, 1, 1); r(G, 34, 15, 1, 1); }
-  r(G, 20, 23, 12, 1); r(G, 22, 5, 8, 1);
+  if (player && player.isPlayer) { player.skin = cfg.skin[player.team]; if (net.role === 'host') broadcastRoster(); }
+  refreshLobby();
 }
-document.querySelectorAll('[data-diff]').forEach(el => el.addEventListener('click', () => { cfg.diff = +el.dataset.diff; document.querySelectorAll('[data-diff]').forEach(e => e.classList.toggle('sel', e === el)); }));
+$('skinSelect').addEventListener('change', e => pickSkin(+e.target.value));
+$('skinTurnLeft').addEventListener('click', () => { skinTurn = (skinTurn + 7) % 8; drawSkinPreview(); });
+$('skinTurnRight').addEventListener('click', () => { skinTurn = (skinTurn + 1) % 8; drawSkinPreview(); });
+$('diffSelect').addEventListener('change', e => { if (net.role === 'client' || net.inMatch) return; cfg.diff = +e.target.value; roomSettingsChanged(); });
 const sensEl = document.getElementById('sens'), sensV = document.getElementById('sensV');
 $('gameMode').addEventListener('change', e => { cfg.gameMode = e.target.checked; if (!cfg.gameMode) leaveGameMode(); });
 sensEl.addEventListener('input', () => { cfg.sens = +sensEl.value; sensV.textContent = cfg.sens.toFixed(1); });
@@ -5723,38 +6520,47 @@ const GAME_KEYS = ['Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'Ke
 addEventListener('beforeunload', e => { if (state === 'play' || state === 'paused') { e.preventDefault(); e.returnValue = ''; } });
 function play() { cancelGrenadeHold(player); initAudio(); { const k = cfg.map + '|' + game.mode; if (k !== warmKey) { warmKey = k; warmupScene(); } } state = 'play'; ov.classList.add('hidden'); mouseDown = false; enterGameMode(); touchFullscreen(); lockPointer(); }
 btnStart.addEventListener('click', () => {
-  if (net.role === 'client') { if (net.lost || net.reconn) location.reload(); else if (net.inMatch && state === 'paused') play(); return; }
-  if (uiMode === 'join') return;
-  if (startBlocked()) { const c = lobbyCounts(); hostStatus(`还有 ${c.total - c.ready} 位玩家未准备，等大家都点「准备」后才能开始`); return; }
+  if (net.role === 'client') {
+    if (net.lost || net.reconn) returnOwnRoom();
+    else if (net.inMatch && state === 'paused') play();
+    else toggleReady();
+    return;
+  }
+  if (startBlocked() || (!roomIsTraining() && !net.inMatch && needsOpponent())) return;
+  cancelJoin(); closeModal();
   if (state === 'menu' && menuCtx === 'range') enterRange();
   else if (state === 'menu' || state === 'over') newMatch();
   play();
 });
-btnRestart.addEventListener('click', () => { if (net.role === 'client') return; if (game.mode === 'range') enterRange(); else newMatch(); play(); });
-// 主菜单大按钮
+btnRestart.addEventListener('click', () => { if (net.role === 'client' || sharedRoom()) return; if (game.mode === 'range') enterRange(); else newMatch(); play(); });
 document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => {
-  const g = el.dataset.go;
-  if (g === 'settings') { showScreen('settings'); return; }
-  menuCtx = g; uiMode = g === 'online' ? 'host' : 'solo'; ovMsg.textContent = '';
-  if (g === 'online') openHostRoom();
-  if (g === 'match') newMatch(true);   // 背景演示换成当前所选地图
-  showScreen('setup');
+  if (el.dataset.go === 'settings') { showScreen('settings'); return; }
+  if (game.mode === 'range' && state === 'paused') { play(); return; }
+  const team = cfg.team, skin = cfg.skin[team];
+  const enter = () => {
+    cancelJoin(); closeModal(); closeHostRoom(); net.role = 'solo'; uiMode = 'host';
+    cfg.team = team; cfg.skin[team] = skin;
+    state = 'menu'; menuCtx = 'range'; mouseDown = false; buyOpen = false; ovMsg.textContent = '';
+    enterRange(); play();
+  };
+  if (sharedRoom() || net.inMatch) leaveRoomRequest(enter); else enter();
 }));
-// 返回：开局设置 → 主菜单；游戏中（仅单机）→ 结束当前对局 / 训练回到主菜单
-$('btnBack').addEventListener('click', () => { if (!canLeaveRoom()) return; leaveEmptyRoom(); if (state === 'menu') { uiMode = 'solo'; showScreen('main'); } else toMainMenu(); });
-$('btnSettings').addEventListener('click', () => showScreen('settings'));
+$('btnBack').addEventListener('click', () => {
+  if ((menuCtx === 'range' || game.mode === 'range') && !net.inMatch) { toMainMenu(); return; }
+  leaveRoomRequest();
+});
 $('btnSetBack').addEventListener('click', () => showScreen(scrPrev));
 function toMainMenu() {
-  leaveGameMode();
-  state = 'menu'; uiMode = 'solo'; mouseDown = false; buyOpen = false; ovMsg.textContent = '';
+  state = 'menu'; menuCtx = 'match'; uiMode = 'host'; mouseDown = false; buyOpen = false;
+  if (document.exitPointerLock) document.exitPointerLock(); leaveGameMode(); ovMsg.textContent = '';
   newMatch(true);
   decals = []; particles = []; tracers = []; deathInfo = null; boomFlash = 0; dmgFlash = 0; dmgDirT = 0; shake = 0; game.bannerT = 0;
-  showScreen('main');
+  showScreen('setup');
 }
 function showOverlay(msg, startText, showRestart) {
   cancelGrenadeHold(player);
   menuCtx = 'msg'; showScreen('setup');
-  ovMsg.textContent = msg; btnStart.textContent = startText; btnRestart.classList.toggle('hidden', !showRestart);
+  ovMsg.textContent = msg; updateStartBtn(); btnRestart.classList.toggle('hidden', !showRestart || sharedRoom());
 }
 let buyEscUntil = 0;
 document.addEventListener('pointerlockchange', () => {
@@ -5771,23 +6577,24 @@ document.addEventListener('pointerlockchange', () => {
 function pauseGame() {
   if (state === 'play') {
     state = 'paused'; mouseDown = false; buyOpen = false; for (const k in keys) keys[k] = false;
-    if (game.mode === 'range') showOverlay('训练场已暂停（阵营修改在"重置训练场"后生效）', '继续训练', true);
-    else if (net.role === 'solo') showOverlay('已暂停（阵营 / 难度 / 地图修改在"重新开局"后生效）', '继续游戏', true);
+    if (game.mode === 'range') showOverlay('训练场已暂停。继续训练，或返回大厅。', '继续训练', true);
+    else if (net.role === 'solo') showOverlay('对局已暂停。继续游戏，或结束本局返回大厅。', '继续游戏', true);
     else if (net.reconn) showOverlay('与房主的连接中断，正在自动重连…\n重连成功后会自动回到对局', startLabel(), false);
-    else showOverlay('联机对局仍在进行中，你的角色正原地站着！\n（阵营 / 难度修改在下一局生效）', '继续游戏', net.role === 'host');
+    else showOverlay(net.waitingRound ? '正在等待下一回合上场，可先进入观战。' : '联机对局仍在进行中，你的角色留在原地。', '继续游戏', false);
   }
 }
 glc.addEventListener('click', () => { if (state === 'play' && document.pointerLockElement !== glc) lockPointer(); });
 // 权威端（单机 / 房主）判定整场结束
 function matchOver() { emitFx({ e: 'over' }); net.inMatch = false; }
 function matchOverUI() {
-  state = 'over'; net.inMatch = false; mouseDown = false; const won = game.score[player.team] >= WIN;
+  state = 'over'; net.inMatch = false; net.waitingRound = false; mouseDown = false; const won = game.score[player.team] >= WIN;
   if (document.exitPointerLock) document.exitPointerLock();
   showOverlay(`${won ? '🏆 胜利！' : '💀 失败'}  ${TEAMNAME.CT} ${game.score.CT} : ${game.score.T} ${TEAMNAME.T}\n你的战绩：击杀 ${player.kills} / 死亡 ${player.deaths}`,
     net.role === 'client' ? '等待房主开始下一局…' : '再来一局', false);
   // 下一局需要大家重新准备
-  if (net.role === 'host') { for (const p of net.peers) p.ready = false; refreshLobby(); }
+  if (net.role === 'host') { for (const p of net.peers) { p.ready = false; p.waitingChar = null; } refreshLobby(); }
   else if (net.role === 'client') { net.myReady = false; refreshReadyBtn(); }
+  menuCtx = 'match'; refreshMenu();
 }
 document.getElementById('buyClose').addEventListener('click', () => setBuyOpen(false));
 document.getElementById('buyBtn').addEventListener('click', () => requestBuy(buySel));
@@ -6078,7 +6885,7 @@ refreshSkins(); showScreen('main');
 // 从局域网街机厅（…/games/<游戏>/）打开时，主菜单显示返回入口
 if (/\/games\//.test(location.pathname)) $('hubLink').hidden = false;
 // 邀请链接（…#room=ABCDEF）：直接打开「加入房间」并填好邀请码
-{ const mm = /room=([A-Za-z0-9]{6})/.exec(location.hash); if (mm) { menuCtx = 'online'; uiMode = 'join'; showScreen('setup'); $('codeIn').value = normCode(mm[1]); joinStatus('已填好邀请码：确认昵称后点「加入房间」'); } }
+{ const mm = /room=([A-Za-z0-9]{6})/.exec(location.hash); if (mm) { openJoinModal(); $('codeIn').value = normCode(mm[1]); joinStatus('已填好邀请码，点击「加入房间」连接朋友。'); } }
 let lastT = performance.now();
 // 单机：仅在游玩时推进；联机：暂停时对局也继续（其他人还在打）
 function simStep(dt, now) {
@@ -6117,8 +6924,10 @@ function adaptRenderScale(raw) {
   perfWin.n = perfWin.slow = perfWin.max = 0;
 }
 function frame(now) {
-  adaptRenderScale(now - lastT);
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  // RAF 时间戳可能早于同一帧内的 performance.now()，恢复窗口时也不可倒退计时。
+  const elapsed = Math.max(0, now - lastT);
+  if (elapsed > 0) adaptRenderScale(elapsed);
+  const dt = Math.min(0.05, elapsed / 1000); lastT = Math.max(lastT, now);
   simStep(dt, now);
   swayX *= Math.exp(-dt * 8); swayY *= Math.exp(-dt * 8); swayP *= Math.exp(-dt * 7);
   touchSync();
@@ -6131,7 +6940,7 @@ requestAnimationFrame(frame);
 // 用 Worker 定时器（bgTicker）而不是主线程 setInterval：后者在后台会被节流到每秒 1 次，房主切出去时对局会变成慢动作、快照也几乎停发
 bgTicker(40, () => {
   if (!document.hidden || net.role === 'solo') return;
-  const now = performance.now(), dt = Math.min(0.25, (now - lastT) / 1000); lastT = now;
+  const now = performance.now(), dt = Math.max(0, Math.min(0.25, (now - lastT) / 1000)); lastT = Math.max(lastT, now);
   simStep(dt, now);
 });
 </script>
