@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>局域网街机厅 LAN Arcade · 打开网页就能和朋友联机</title>
-<meta name="description" content="局域网街机厅：一组无需下载、无需注册的网页联机游戏。连上同一个 WiFi，发一个邀请码，就能和朋友开一局。">
+<meta name="description" content="局域网街机厅：无需下载、无需注册的网页游戏。单人指挥装甲部队，也能邀请朋友展开战术对战。">
 <meta name="theme-color" content="#171a21">
 <script>
   // 旧的邀请链接（johntitor001.github.io/#room=XXXXXX）指向的是原来放在根目录的射击游戏：转发过去
@@ -116,7 +116,7 @@
 </div>
 
 <main class="wrap">
-  <h2>精选 <small>无需下载 · 无需注册 · 电脑和手机都能玩</small></h2>
+  <h2>精选 <small>无需下载 · 单人遭遇战 / 邀请码联机 · 支持触屏</small></h2>
   <div id="feature"></div>
 
   <h2 id="library">游戏库 <small id="count"></small></h2>
@@ -124,7 +124,7 @@
 
   <h2 id="howto">怎么联机</h2>
   <div class="steps">
-    <div class="step"><b><em>1</em>开房间</b><p>进入游戏，选择“联机对战”并开放房间，得到 6 位邀请码和邀请链接。</p></div>
+    <div class="step"><b><em>1</em>开房间</b><p>进入支持联机的游戏，在房间内开放联机，得到 6 位邀请码和邀请链接。</p></div>
     <div class="step"><b><em>2</em>发邀请码</b><p>朋友在右上角输入邀请码，或直接打开邀请链接，进入同一个房间。</p></div>
     <div class="step"><b><em>3</em>开打</b><p>所有人准备后房主开局。空位由机器人补上，中途也能加入。</p></div>
   </div>
@@ -139,17 +139,23 @@
   // 新增游戏：在这里加一项，并把游戏放进 games/<id>/index.html（封面 games/<id>/cover.jpg，16:9）
   const GAMES = [
     {
-      id: 'fuseline', name: '导火索', en: 'FUSELINE', genre: '战术射击', players: '1 – 10 人', featured: true, rooms: true,
+      id: 'iron-front', name: '钢铁前线', en: 'IRON FRONT', genre: '即时战略', players: '单人对抗 AI', featured: true, rooms: false, cover: 'cover.png',
+      desc: '在灰岩河谷建立基地，指挥矿车开采资源，生产装甲部队并夺取桥梁。建造、编队、战争迷雾与 AI 遭遇战，展开你的地面攻势。',
+      tags: ['即时战略', '基地建设', '装甲作战', '战争迷雾', '触屏'],
+    },
+    {
+      id: 'fuseline', name: '导火索', en: 'FUSELINE', genre: '战术射击', players: '1 – 10 人', featured: false, rooms: true,
       desc: '5v5 回合制爆破射击：购买装备，安放或拆除炸弹，先赢 8 回合的一方获胜。人不够时机器人补位，也能一个人练习。',
       tags: ['第一人称射击', '回合制', '机器人补位', '训练场', '触屏'],
     },
   ];
 
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-  const cover = (g, href) => { const a = el('a', { className: 'cover', href }); a.style.backgroundImage = `url("${href}cover.jpg")`; a.setAttribute('aria-label', g.name); return a; };
+  const cover = (g, href) => { const a = el('span', { className: 'cover', role: 'img' }); a.style.backgroundImage = `url("${href}${g.cover || 'cover.jpg'}")`; a.setAttribute('aria-label', g.name); return a; };
 
   const hero = GAMES.find(g => g.featured) || GAMES[0], heroHref = 'games/' + hero.id + '/';
-  document.getElementById('feature').append(el('section', { className: 'feature' }, cover(hero, heroHref),
+  const heroCover = el('a', { href: heroHref, 'ariaLabel': '开始 ' + hero.name }, cover(hero, heroHref));
+  document.getElementById('feature').append(el('section', { className: 'feature' }, heroCover,
     el('div', { className: 'info' },
       el('div', { className: 'name', textContent: hero.name }, el('span', { textContent: hero.en })),
       el('p', { className: 'desc', textContent: hero.desc }),
