@@ -240,7 +240,7 @@
         <textarea id="answerOut" readonly placeholder="回复码会显示在这里"></textarea>
       </details>
     </div>
-    <div class="hint" style="margin-top:6px">游戏数据走局域网直连；邀请码握手需要能上网（经公共信令服务器转发，只传连接信息）。</div>
+    <div class="hint" style="margin-top:6px">游戏数据走局域网直连；邀请码握手需要能上网（经公共信令服务器转发，只传连接信息）。<span id="sigInfo"></span></div>
   </div>
     </div>
     <div class="btns"><div class="btn" id="btnStart">开始游戏</div><div class="btn hidden" id="btnRestart">重新开局</div>
@@ -5028,7 +5028,10 @@ async function decodeDesc(code) {
 // GitHub Pages 这类静态托管没有自己的服务器，只能借公共信令转发 offer / answer；握手完成后游戏数据走 WebRTC 直连，不再经过信令。
 // 同时连接多个服务器（任意一个通就行），消息在每个已连上的服务器上都发一遍，接收端去重。主题用邀请码的哈希，不直接暴露邀请码。
 // 0.peerjs.com 走 443 端口（和普通 HTTPS 网站一样），公司 / 校园网封了 8084 等非常用端口时靠它
-const SIG_BROKERS = ['wss://0.peerjs.com/peerjs', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+// ntfy.sh 也走 443。实测公司网关：PeerJS 走代理时被拦（403 URLBlocked）、不走代理能通；MQTT 的非常用端口两条出口都不通；
+// ntfy 两条都通。浏览器是否走代理因人而异，房主和加入者连上的服务器可能没有交集，所以 ntfy 放第一个，保证大家至少有它
+const SIG_BROKERS = ['ntfy:https://ntfy.sh', 'wss://0.peerjs.com/peerjs', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const sigName = url => url.startsWith('ntfy:') ? 'ntfy' : url.includes('peerjs') ? 'PeerJS' : url.includes('emqx') ? 'EMQX' : url.includes('hivemq') ? 'HiveMQ' : url.includes('mosquitto') ? 'Mosquitto' : url;
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 去掉容易看错的 0 O 1 I L
 const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 const validCode = c => c.length === 6 && [...c].every(ch => CODE_CHARS.includes(ch));
@@ -5084,21 +5087,24 @@ function mqttOpen(url, topics, onMsg) {
   });
 }
 // PeerJS 公共信令服务器（只用它的消息转发，不加载 PeerJS 库）：每个"主题"对应一个 peer id，发消息 = 发给该 id
-const pjId = topic => 'sct' + hashHex('pj:' + topic) + hashHex('pj2:' + topic).slice(0, 8);
-function peerjsOpen(url, topics, onMsg) {
+// 房主主题有 3 个备用 id：0 号和旧版本相同；被占用（另开了一个标签页 / 刷新后旧连接还没释放）时依次换 1、2 号，发给房主的消息三个 id 都发
+const pjId = (topic, slot) => 'sct' + hashHex('pj:' + topic) + hashHex('pj2:' + topic).slice(0, 8) + (slot ? 'x' + slot : '');
+const pjSlots = topic => (topic.endsWith('/h') ? [0, 1, 2] : [0]);
+function peerjsOpen(url, topics, onMsg, slot = 0) {
   return new Promise(res => {
     let ws, done = false, hb = 0;
     const conn = { url, alive: false, onDrop: null,
-      pub(topic, str) { if (conn.alive && ws.readyState === 1) try { ws.send(JSON.stringify({ type: 'OFFER', dst: pjId(topic), payload: str })); } catch (e) { /* 忽略 */ } },
+      pub(topic, str) { if (conn.alive && ws.readyState === 1) try { for (const k of pjSlots(topic)) ws.send(JSON.stringify({ type: 'OFFER', dst: pjId(topic, k), payload: str })); } catch (e) { /* 忽略 */ } },
       close() { conn.alive = false; clearInterval(hb); try { ws.close(); } catch (e) { /* 忽略 */ } } };
     const fin = v => { if (!done) { done = true; clearTimeout(to); res(v); } };
     const to = setTimeout(() => { fin(null); conn.close(); }, 7000);
     const tok = randStr(10, 'abcdefghijklmnopqrstuvwxyz0123456789');
-    try { ws = new WebSocket(`${url}?key=peerjs&id=${pjId(topics[0])}&token=${tok}&version=1.5.4`); } catch (e) { fin(null); return; }
+    try { ws = new WebSocket(`${url}?key=peerjs&id=${pjId(topics[0], slot)}&token=${tok}&version=1.5.4`); } catch (e) { fin(null); return; }
     ws.onmessage = e => {
       let m; try { m = JSON.parse(e.data); } catch (err) { return; }
       if (!m) return;
       if (m.type === 'OPEN') { conn.alive = true; hb = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 15000); fin(conn); }
+      else if (m.type === 'ID-TAKEN' && slot < pjSlots(topics[0]).length - 1) { done = true; clearTimeout(to); conn.close(); peerjsOpen(url, topics, onMsg, slot + 1).then(res); }
       else if (m.type === 'ID-TAKEN' || m.type === 'ERROR') { console.info('信令服务器拒绝：', url, m.type, m.payload && m.payload.msg); fin(null); conn.close(); }
       else if (m.type === 'OFFER' && typeof m.payload === 'string') {
         let o; try { o = JSON.parse(m.payload); } catch (err) { return; }
@@ -5109,22 +5115,94 @@ function peerjsOpen(url, topics, onMsg) {
     ws.onclose = () => { const was = conn.alive; conn.alive = false; clearInterval(hb); fin(null); if (was && conn.onDrop) conn.onDrop(); };
   });
 }
+// ntfy.sh（公共 HTTP 推送服务）：WebSocket 订阅 wss://ntfy.sh/<主题>/ws，HTTP POST 发布（纯文本，不触发跨域预检）。
+// 单条消息上限 4 KB：先 deflate 压缩 + base64，还长就分片（"sct1|包 id|序号|总数|数据"）；cache=no 不在服务器上留存。
+// ntfy.sh 按出口 IP 限流，整个公司可能共用一个出口，所以相同内容 5 秒内不重复发（加入者每 2 秒重发一次 join）
+const ntTopic = topic => 'sct' + hashHex('nt:' + topic) + hashHex('nt2:' + topic).slice(0, 8);
+const NT_PART = 3000, NT_MAX_PARTS = 8, NT_MAX_TEXT = 100000;
+async function ntPack(str) {
+  if (window.CompressionStream) try {
+    const b = new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+    let bin = ''; for (let i = 0; i < b.length; i += 8192) bin += String.fromCharCode(...b.subarray(i, i + 8192));
+    return 'z' + btoa(bin);
+  } catch (e) { /* 退回不压缩 */ }
+  return 'j' + str;
+}
+async function ntUnpack(s) {
+  if (s[0] === 'j') return s.slice(1);
+  if (s[0] !== 'z' || !window.DecompressionStream) return null;
+  const b = Uint8Array.from(atob(s.slice(1)), c => c.charCodeAt(0));
+  const rd = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = [];
+  for (let n = 0; ;) {   // 边解压边数长度，防止恶意的超高压缩比数据撑爆内存
+    const { done, value } = await rd.read(); if (done) break;
+    n += value.length; if (n > NT_MAX_TEXT) { rd.cancel(); return null; }
+    out.push(value);
+  }
+  return new Blob(out).text();
+}
+function ntfyOpen(url, topics, onMsg) {
+  const base = url.slice(5);   // 去掉 "ntfy:" 前缀
+  return new Promise(res => {
+    let ws, done = false;
+    const parts = new Map(), recent = new Map();
+    const conn = { url, alive: false, onDrop: null,
+      async pub(topic, str) {
+        if (!conn.alive) return;
+        const key = topic + '\n' + str, now = Date.now();
+        for (const [k, t] of recent) if (now - t > 5000) recent.delete(k);
+        if (recent.has(key)) return;
+        recent.set(key, now);
+        const p = await ntPack(str), id = randStr(8, 'abcdefghijklmnopqrstuvwxyz0123456789'), n = Math.ceil(p.length / NT_PART);
+        if (n > NT_MAX_PARTS || !conn.alive) return;
+        for (let i = 0; i < n; i++)
+          fetch(`${base}/${ntTopic(topic)}?cache=no&firebase=no`, { method: 'POST', body: `sct1|${id}|${i}|${n}|${p.slice(i * NT_PART, (i + 1) * NT_PART)}` })
+            .then(r => { if (!r.ok) { recent.delete(key); console.info('ntfy 发送失败：', r.status); } }, () => recent.delete(key));
+      },
+      close() { conn.alive = false; try { ws.close(); } catch (e) { /* 忽略 */ } } };
+    const fin = v => { if (!done) { done = true; clearTimeout(to); res(v); } };
+    const to = setTimeout(() => { fin(null); conn.close(); }, 7000);
+    try { ws = new WebSocket(`${base.replace(/^http/, 'ws')}/${ntTopic(topics[0])}/ws`); } catch (e) { fin(null); return; }
+    ws.onmessage = async e => {
+      let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (!m) return;
+      if (m.event === 'open') { conn.alive = true; fin(conn); return; }
+      if (m.event !== 'message' || typeof m.message !== 'string') return;
+      const f = /^sct1\|([a-z0-9]{8})\|(\d)\|(\d)\|([\s\S]*)$/.exec(m.message);
+      if (!f) return;
+      const i = +f[2], n = +f[3], now = Date.now();
+      if (!n || n > NT_MAX_PARTS || i >= n) return;
+      for (const [k, v] of parts) if (now - v.t > 30000) parts.delete(k);
+      let g = parts.get(f[1]);
+      if (!g) { if (parts.size > 40) return; g = { t: now, n, a: new Array(n), got: 0 }; parts.set(f[1], g); }
+      if (g.n !== n || g.a[i] !== undefined) return;
+      g.a[i] = f[4]; if (++g.got < n) return;
+      parts.delete(f[1]);
+      let o; try { const t = await ntUnpack(g.a.join('')); o = t && JSON.parse(t); } catch (err) { return; }
+      if (o && typeof o === 'object') try { onMsg(topics[0], o); } catch (err) { console.warn('sig', err); }
+    };
+    ws.onerror = () => { if (!done) console.info('信令服务器连不上：', url); fin(null); };
+    ws.onclose = () => { const was = conn.alive; conn.alive = false; fin(null); if (was && conn.onDrop) conn.onDrop(); };
+  });
+}
 // 打开信令：并行连接所有服务器，第一个连上就返回（其余的稍后自动加入）；全部失败返回 null。掉线的服务器会自动重连
 function openSignal(topics, onMsg) {
-  const sig = { conns: [], closed: false,
+  const sig = { conns: [], closed: false, onChange: null,
+    names() { return [...new Set(sig.conns.map(c => sigName(c.url)))].join('、') || '无'; },
     pub(topic, o) { const s = JSON.stringify(o); for (const c of sig.conns) c.pub(topic, s); },
     close() { sig.closed = true; for (const c of sig.conns) c.close(); sig.conns = []; } };
   return new Promise(res => {
     let left = SIG_BROKERS.length;
     const retry = (url, ms) => setTimeout(() => { if (!sig.closed) connect(url, false); }, ms);
-    const connect = (url, first) => (url.endsWith('/peerjs') ? peerjsOpen : mqttOpen)(url, topics, onMsg).then(c => {
+    const changed = () => { if (sig.onChange) try { sig.onChange(); } catch (e) { /* 忽略 */ } };
+    const open = url => (url.startsWith('ntfy:') ? ntfyOpen : url.endsWith('/peerjs') ? peerjsOpen : mqttOpen)(url, topics, onMsg);
+    const connect = (url, first) => open(url).then(c => {
       if (first) left--;
       if (c) {
         if (sig.closed) { c.close(); return; }
-        sig.conns.push(c); res(sig);
-        c.onDrop = () => { sig.conns = sig.conns.filter(x => x !== c); retry(url, 4000); };
+        sig.conns.push(c); res(sig); changed();
+        c.onDrop = () => { sig.conns = sig.conns.filter(x => x !== c); changed(); retry(url, 3000); };
       } else if (first && !left && !sig.conns.length) { sig.closed = true; res(null); }
-      else retry(url, 15000);
+      else retry(url, 5000);   // 连不上的隔几秒再试：对方可能正好只连得上这一个，等太久加入者那边就超时了
     });
     for (const u of SIG_BROKERS) connect(u, true);
   });
@@ -5149,9 +5227,13 @@ async function openHostRoom() {
   if (!(uiMode === 'host' || net.role === 'host') || myRoomCode() !== code) { if (sig) sig.close(); if (myRoomCode() !== code && uiMode === 'host') openHostRoom(); return; }
   if (!sig) { hostStatus('无法连接信令服务器：当前网络可能屏蔽了它们（公司 / 校园网常见），可换手机热点再试，或展开下方「手动连接码」'); return; }
   roomSig = sig; roomSigCode = code;
-  hostStatus('✔ 房间已开放：把邀请码发给朋友即可加入');
+  // 显示连上了哪些信令服务器：加入者找不到房间时，双方对照一下就知道是不是没有共同的服务器
+  const show = first => { if (roomSig === sig && (first || $('hostStatus').textContent.startsWith('✔ 房间已开放'))) hostStatus(`✔ 房间已开放：把邀请码发给朋友即可加入（信令：${sig.names()}）`); };
+  sig.onChange = () => { show(false); sigInfo(sig); }; show(true); sigInfo(sig);
 }
-function closeHostRoom() { if (roomSig) roomSig.close(); roomSig = null; roomSigCode = ''; }
+function closeHostRoom() { if (roomSig) roomSig.close(); roomSig = null; roomSigCode = ''; sigInfo(null); }
+// 说明文字后面常驻显示本机连上的信令服务器（状态行会被其他提示覆盖）
+function sigInfo(sig) { const e = $('sigInfo'); if (e) e.textContent = sig ? ` 本机连上的信令：${sig.names()}。` : ''; }
 async function hostOnSignal(base, m) {
   if (m.k !== 'join' || typeof m.cid !== 'string' || !/^[a-z0-9]{8,16}$/.test(m.cid) || typeof m.sdp !== 'string' || m.sdp.length > 40000) return;
   const reply = o => { if (roomSig) roomSig.pub(base + '/c/' + m.cid, o); };
@@ -5200,13 +5282,14 @@ function dialRoom(code, say) {
     });
     if (ended) { if (s) s.close(); return; }
     if (!s) { end('无法连接信令服务器：当前网络可能屏蔽了它们（公司 / 校园网常见），可换手机热点再试，或展开下方「手动连接码」'); return; }
-    sig = s;
-    say('正在寻找房间…');
+    sig = s; s.onChange = () => sigInfo(s); sigInfo(s);
+    say(`正在寻找房间…（信令：${s.names()}）`);
     try { voiceOffer(h.pc); await h.pc.setLocalDescription(await h.pc.createOffer()); await waitIce(h.pc); }
     catch (e) { end('生成连接信息失败：' + e.message); return; }
     const msg = { k: 'join', cid, sdp: h.pc.localDescription.sdp };
-    for (let i = 0; i < 6 && !answered && !ended; i++) { s.pub(base + '/h', msg); await new Promise(r => setTimeout(r, 2000)); }
-    if (!answered) end('找不到房间：请核对邀请码，并确认房主停留在联机房间页面');
+    // 找 30 秒：信令服务器陆续连上，房主那边也可能晚几秒才连上和自己相同的服务器
+    for (let i = 0; i < 15 && !answered && !ended; i++) { s.pub(base + '/h', msg); await new Promise(r => setTimeout(r, 2000)); }
+    if (!answered) end(`找不到房间：请核对邀请码，并确认房主停留在联机房间页面。你连上的信令：${s.names()}，请对照房主房间页上显示的信令，两边没有相同的就是网络拦截，可换手机热点或用下方「手动连接码」`);
   });
 }
 // 握手成功：接管这条连接，向房主报到（带上令牌，房主据此认出断线重连的人）
