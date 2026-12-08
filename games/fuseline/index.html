@@ -240,7 +240,7 @@
         <textarea id="answerOut" readonly placeholder="回复码会显示在这里"></textarea>
       </details>
     </div>
-    <div class="hint" style="margin-top:6px">游戏数据走局域网直连；邀请码握手需要能上网（经公共信令服务器转发，只传连接信息）。<span id="sigInfo"></span></div>
+    <div class="hint" style="margin-top:6px">游戏数据走局域网直连；邀请码握手需要能上网（经公共信令服务器转发，只传连接信息）。联机时会请求一次麦克风权限：公司 Wi-Fi 下浏览器要有这个权限才给出本机局域网地址，不会录音。<span id="sigInfo"></span></div>
   </div>
     </div>
     <div class="btns"><div class="btn" id="btnStart">开始游戏</div><div class="btn hidden" id="btnRestart">重新开局</div>
@@ -5210,6 +5210,29 @@ function openSignal(topics, onMsg) {
 
 // 房主：房间一直开放，同一个邀请码可以被任意多人使用
 let roomSig = null, roomSigCode = '', roomSigBusy = false;
+// 本机局域网地址：Chrome / Edge / Safari 默认把连接信息里的本机 IP 换成随机的 xxx.local 名字，对方要靠局域网组播（mDNS）解析。
+// 公司 / 校园 Wi-Fi 常屏蔽组播，名字解析不了；出口又多是对称 NAT，STUN 拿到的公网地址也用不上 → 同一 Wi-Fi 下也直连超时。
+// 浏览器规则：网页有麦克风权限时直接给出真实局域网 IP（实测只要权限、不需要一直开着麦克风）。
+// 所以联机前请求一次麦克风权限，拿到立即关掉（不录音），浏览器会记住；拒绝了就照旧用 .local 名字（家里网络一般没问题）
+let lanIp = null, lanAsk = null;   // lanIp：null 还没问 / true 已授权 / false 拒绝或不支持
+function lanUnlock(say) {
+  if (lanIp !== null) return Promise.resolve(lanIp);
+  if (lanAsk) return lanAsk;
+  return lanAsk = (async () => {
+    const md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) return lanIp = false;
+    if (voice.mic) return lanIp = true;
+    try { const q = await navigator.permissions.query({ name: 'microphone' }); if (q.state === 'granted') return lanIp = true; if (q.state === 'denied') return lanIp = false; } catch (e) { /* Firefox 不支持查询麦克风权限：直接请求 */ }
+    if (say) say('请在浏览器弹窗里点「允许」使用麦克风：只为让浏览器给出本机局域网地址（公司 Wi-Fi 下直连需要），不会录音，语音默认关闭');
+    const ask = md.getUserMedia({ audio: true }).then(st => { st.getTracks().forEach(t => t.stop()); return true; }, e => (e && e.name === 'NotAllowedError' ? false : null));
+    // 弹窗一直没人点：25 秒后先按未授权继续（之后点了允许，下一次连接就会用上）
+    const r = await Promise.race([ask, new Promise(res => setTimeout(() => res('wait'), 25000))]);
+    if (r === 'wait') { ask.then(v => { if (v !== null) lanIp = v; }); return false; }
+    return lanIp = r === null ? false : r;
+  })().finally(() => { lanAsk = null; });
+}
+// 直连失败时附在提示后面：没有麦克风权限时说明原因
+const lanHint = () => lanIp === false ? '。本页没有麦克风权限，浏览器隐藏了本机局域网地址，公司 Wi-Fi 下常因此连不上：点地址栏左侧的图标允许麦克风，刷新后重试（不会录音）' : '';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 隐私模式 / file:// 下可能不可用 */ } };
 function myRoomCode() { let c = normCode(lsGet('sct.roomCode')); if (!validCode(c)) { c = randStr(6); lsSet('sct.roomCode', c); } return c; }
@@ -5220,6 +5243,7 @@ async function openHostRoom() {
   if (roomSig && roomSigCode === code) return;
   if (roomSigBusy) return; roomSigBusy = true;
   if (roomSig) { roomSig.close(); roomSig = null; }
+  await lanUnlock(hostStatus);
   hostStatus('正在开放房间…');
   const base = sigBase(code);
   const sig = await openSignal([base + '/h'], (t, m) => hostOnSignal(base, m));
@@ -5268,9 +5292,10 @@ function dialRoom(code, say) {
       if (err) { h.gone = true; try { h.pc.close(); } catch (e) { /* 已关闭 */ } resolve({ err }); } else resolve({ h });
     };
     wirePeer(h, () => end(''), clientOnMsg, () => {
-      if (!ended) end('直连失败：请确认和房主在同一局域网（同一 Wi-Fi / 路由器）后重试');
+      if (!ended) end('直连失败：请确认和房主在同一局域网（同一 Wi-Fi / 路由器）后重试' + lanHint());
       else if (!h.gone && h.onDrop) h.onDrop();
     });
+    await lanUnlock(say);
     say('正在连接信令服务器…');
     const s = await openSignal([base + '/c/' + cid], async (t, m) => {
       if (ended || answered) return;
@@ -5278,7 +5303,7 @@ function dialRoom(code, say) {
       if (m.k !== 'ans' || typeof m.sdp !== 'string') return;
       answered = true; say('已找到房间，正在建立局域网直连…');
       try { await h.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); } catch (e) { end('连接失败：' + e.message); return; }
-      setTimeout(() => { if (!h.open) end('直连超时：请确认和房主在同一局域网（同一 Wi-Fi / 路由器）后重试'); }, 15000);
+      setTimeout(() => { if (!h.open) end('直连超时：请确认和房主在同一局域网（同一 Wi-Fi / 路由器）后重试' + lanHint()); }, 15000);
     });
     if (ended) { if (s) s.close(); return; }
     if (!s) { end('无法连接信令服务器：当前网络可能屏蔽了它们（公司 / 校园网常见），可换手机热点再试，或展开下方「手动连接码」'); return; }
@@ -5478,6 +5503,7 @@ function becomeHost() {
 }
 async function hostMakeOffer() {
   if (!window.RTCPeerConnection) { hostStatus('此浏览器不支持 WebRTC'); return; }
+  await lanUnlock(hostStatus);
   if (net.role === 'solo') becomeHost();
   const old = net.pending;
   if (old && !old.open) { old.gone = true; try { old.pc.close(); } catch (e) { /* 已关闭 */ } }
@@ -5509,6 +5535,7 @@ async function joinMakeAnswer() {
   if (!code) { joinStatus('请先粘贴房主的邀请码'); return; }
   if (!window.RTCPeerConnection) { joinStatus('此浏览器不支持 WebRTC'); return; }
   if (net.host && net.host.open) { joinStatus('已经连上房主了'); return; }
+  await lanUnlock(joinStatus);
   let d;
   try { d = await decodeDesc(code); if (d.type !== 'offer') throw new Error('这是回复码，不是邀请码'); }
   catch (e) { joinStatus('邀请码无效：' + e.message); return; }
