@@ -1703,7 +1703,7 @@ function resetChar(c, cell, yaw, keep) {
   if (keep) { for (const s of [1, 2]) if (c.inv[s]) c.ammo[c.inv[s]] = fullAmmo(c.inv[s]); }
   else { c.inv = { 1: null, 2: 'glock', 3: 'knife', 4: null, 5: null, 6: null }; c.ammo = { glock: fullAmmo('glock') }; }
   c.kit = true;
-  c.walkPhase = 0; c.stepAcc = 0; c.stepFoot = 0; c.animSp = c.animFv = c.animSv = c.legYaw = c.airK = c.landK = 0; c.legSgn = 1;
+  c.walkPhase = 0; c.gaitPhase = 0; c.stepDY = 0; c.prevY = null; c.stepAcc = 0; c.stepFoot = 0; c.animSp = c.animFv = c.animSv = c.legYaw = c.airK = c.landK = 0; c.legSgn = 1;
   c.cur = c.inv[1] || c.inv[2] || 'knife'; c.last = c.inv[1] ? (c.inv[2] || 'knife') : 'knife'; c.scope = 0; c.rescope = 0; c.fireCd = 0; c.reload = 0; c.drawT = 0; c.shots = 0; c.punchP = c.punchY = 0; c.eyeOff = 0; c.stabAt = 0; c.slashT = 0;
   c.gaitFeet = null; c.gaitMoving = false; c.visualCur = c.cur; c.equipT = 0; c.equipFrom = null; c.drawSoundMask = -1; c.throwT = 0; c.throwW = null; c.blindT = c.blindDur = 0; c.deathPoseSeq = -1; c.deathImpactKnown = false; c.deathDrift = [0, 0];
   clearWeaponRecoil(c);
@@ -1837,7 +1837,7 @@ function buyStats(info, c) {
     rows.push(['射击方式', w.auto ? '全自动' : w.scope ? '栓动' : '半自动'], ['击杀奖励', '$ ' + w.kill]);
     if (!w.pellets) rows.push(['近距胸部致命', Math.ceil(100 / Math.round(shotDamage(w, 'body', 0))) + ' 发'], ['25m胸部致命', Math.ceil(100 / Math.round(shotDamage(w, 'body', 25))) + ' 发']);
     const am = c.ammo[k]; if (hasWeapon(c, k) && am) rows.push(['当前弹药', am[0] + ' / ' + am[1]]);
-    return { rows, note: (w.pellets ? '伤害按单弹丸计算，' + w.pellets + '颗全中才达到理论总伤害；远距散布与伤害衰减明显。' : '100点生命，无护甲减伤；基础伤害为0米胸部，爆头倍率因枪而异，腿部×0.75。') + (w.scope ? '未开镜散布 ' + deg(w.spread) + '；开镜移速×0.6。' : '散布与后坐角越小越易控制；移动/跳跃会降低精度。') };
+    return { rows, note: (w.pellets ? '伤害按单弹丸计算，' + w.pellets + '颗全中才达到理论总伤害；远距散布与伤害衰减明显。' : '100点生命，无护甲减伤；基础伤害为0米胸部，爆头倍率因枪而异，腿部×0.75。') + (w.scope ? '未开镜散布 ' + deg(w.spread) + '；开镜移速×0.6（下蹲时不再叠加）。' : '散布与后坐角越小越易控制；移动/跳跃会降低精度。') };
   }
   return { rows: [], note: '' };
 }
@@ -2248,7 +2248,8 @@ function curSpread(c) {
   return s;
 }
 // 移动速度：武器重量 × 开镜减速
-const moveSpeed = c => WPN[c.cur].speed * (c.scope ? 0.6 : 1);
+// 开镜减速 ×0.6；下蹲时不再叠加开镜减速（下蹲 ×0.34 已经够慢，连乘后狙击枪蹲走只剩 0.9 米/秒）
+const moveSpeed = c => WPN[c.cur].speed * (c.scope && !c.crouch ? 0.6 : 1);
 // 枪口位置（只用于弹道 / 声音等表现）：优先用最近一帧渲染出的真实枪口，没渲染过（视野外）时按身体估算
 function muzzleOf(c) {
   if (c.muzW && c.muzK === c.cur && gtime - c.muzT < 0.2 && (!c.isPlayer || (c.alive && !c.scope))) return c.muzW.slice();
@@ -3075,6 +3076,13 @@ function animTick(dt) {
     const travel = c.onGround && !(c.act > 0) ? hs * Math.min(dt, 0.1) : 0;
     const stride = c.crouch ? 1.05 : hs <= 3.3 ? 1.25 : 1.65;
     c.walkPhase += travel * PI / stride;
+    // 第三人称腿部用独立相位：跑步与脚步声同频（步幅 1.65 米），走路 / 蹲走步子更小，免得大跨步像弓步
+    c.gaitPhase = (c.gaitPhase || 0) + travel * PI / gaitStride(c, hs);
+    // 上台阶：物理上一步抬高（最多 STEP），身体画面在约 0.25 秒内跟上去（stepDY 只影响绘制和观战镜头）
+    const dy = c.prevY == null ? 0 : c.y - c.prevY, moved = c.prevX == null ? 0 : Math.hypot(c.x - c.prevX, c.z - c.prevZ);
+    if (c.onGround && c.prevGround && dy > 0.06 && dy <= STEP + 0.02 && moved < 1.5) c.stepDY = Math.max(-0.8, (c.stepDY || 0) - dy);
+    c.stepDY = (c.stepDY || 0) * Math.exp(-dt * 11); if (Math.abs(c.stepDY) < 0.001) c.stepDY = 0;
+    c.prevX = c.x; c.prevY = c.y; c.prevZ = c.z; c.prevGround = c.onGround;
     // 第三人称动作平滑：走 / 停、起跳 / 落地、前倾 / 侧倾都渐变；双脚沿实际移动方向迈步，上身保持瞄准朝向。
     const fv = -c.vx * Math.sin(c.yaw) - c.vz * Math.cos(c.yaw), sv = c.vx * Math.cos(c.yaw) - c.vz * Math.sin(c.yaw);
     const ke = 1 - Math.exp(-dt * 8), kf = 1 - Math.exp(-dt * 11);
@@ -3093,8 +3101,20 @@ function animTick(dt) {
     } else c.stepAcc = c.walkPhase % PI;
   }
 }
+// 第三人称步态参数：stride=半个周期（一步）的距离，stance=每只脚触地占整个周期的比例，lift=摆动腿最高抬多少，
+// kick=跑步时脚跟先向后上方踢，bob=髋部起伏（跑步触地最低、腾空最高；走路单脚支撑中间最高），drop=移动时髋部平均下沉。
+// 髋部高度按腿长（0.86 米）算过：走路单脚支撑时髋 ≈ 0.915（腿几乎伸直），双脚着地时 ≈ 0.86（前脚够得着落脚点）
+// 落脚点 lead 让触地那一段（stance × 2 × stride）以髋部为中心、略偏前：脚在髋部正下方前后对称地划过，而不是一直在身体前面
+function gaitStride(c, hs) { return c.crouch ? 0.7 : hs <= 3.3 ? 0.68 : 1.45; }
+function gaitStyle(c, hs) {
+  // 走路：每只脚着地接近一半时间（0.47；再长摆动腿在 30 帧下单帧会窜太远），不会出现双脚同时离地的“小跳步”
+  const G = c.crouch ? { stride: 0.7, stance: 0.5, lift: 0.07, kick: 0, bob: -0.006, drop: 0 }
+    : hs <= 3.3 ? { stride: 0.68, stance: 0.47, lift: 0.07 + 0.02 * clamp(hs / 3.3, 0, 1), kick: 0, bob: 0.028, drop: 0.062 }
+    : { stride: 1.45, stance: 0.22, lift: 0.15 + 0.05 * clamp((hs - 3.3) / 2, 0, 1), kick: 1, bob: -0.02, drop: 0.055 };
+  G.lead = G.stance * G.stride + 0.03; return G;
+}
 function gaitHome(character, side) {
-  const width = 0.16 + character.crouchK * 0.02, localX = -side * width, localZ = -side * 0.035;
+  const width = 0.16 + character.crouchK * 0.02, localX = -side * width, localZ = -side * 0.035 + (character.hipBackZ || 0);
   const worldX = character.x + Math.cos(character.yaw) * localX + Math.sin(character.yaw) * localZ;
   const worldZ = character.z - Math.sin(character.yaw) * localX + Math.cos(character.yaw) * localZ;
   const support = groundY({ r: 0.07 }, worldX, character.y + STEP, worldZ);
@@ -3111,14 +3131,14 @@ function updateGaitFeet(character, dt) {
   const directionBlend = 1 - Math.exp(-dt * 12);
   character.gaitVx += (character.vx - character.gaitVx) * directionBlend; character.gaitVz += (character.vz - character.gaitVz) * directionBlend;
   const lateral = character.vx * Math.cos(character.yaw) - character.vz * Math.sin(character.yaw);
-  const strafe = speed > 0.01 ? Math.abs(lateral) / speed : 0, lead = (0.25 + Math.min(speed / 5, 1) * 0.12) * (1 - character.crouchK * 0.35);
+  const strafe = speed > 0.01 ? Math.abs(lateral) / speed : 0, G = gaitStyle(character, speed), lead = G.lead * (1 - strafe * 0.3);
   for (const foot of character.gaitFeet) {
-    const home = gaitHome(character, foot.side), phase = ((character.walkPhase + (foot.side > 0 ? 0 : PI)) % (2 * PI)) / (2 * PI);
+    const home = gaitHome(character, foot.side), phase = (((character.gaitPhase || 0) + (foot.side > 0 ? 0 : PI)) % (2 * PI)) / (2 * PI);
     if (!moving) {
       const blend = 1 - Math.exp(-dt * 10); foot.ankle = lerp3(foot.ankle, home, blend); foot.planted = foot.ankle.slice(); foot.from = foot.ankle.slice(); foot.stance = false; foot.lift = 0; foot.phase = phase;
       continue;
     }
-    const leading = lateral * -foot.side > 0, stanceLength = speed > 3.3 ? 0.18 - strafe * (leading ? 0.08 : 0.13) : 0.26 - strafe * (leading ? 0.12 : 0.19);
+    const leading = lateral * -foot.side > 0, stanceLength = G.stance * (1 - strafe * (leading ? 0.45 : 0.72));
     const target = [home[0] + character.gaitVx / speed * lead, home[1], home[2] + character.gaitVz / speed * lead];
     const localX = (target[0] - character.x) * Math.cos(character.yaw) - (target[2] - character.z) * Math.sin(character.yaw), limitX = foot.side > 0 ? Math.min(-0.065, localX) : Math.max(0.065, localX);
     target[0] += Math.cos(character.yaw) * (limitX - localX); target[2] -= Math.sin(character.yaw) * (limitX - localX);
@@ -3130,9 +3150,11 @@ function updateGaitFeet(character, dt) {
     } else {
       if (foot.stance || !character.gaitMoving || phase < foot.phase) { foot.from = foot.ankle.slice(); foot.takeoff = [character.x, character.z]; foot.swingStart = Math.max(stanceLength, phase); }
       const swing = clamp((phase - foot.swingStart) / Math.max(0.01, 1 - foot.swingStart), 0, 1);
-      foot.lift = Math.sin(swing * PI) ** 2 * (0.07 + Math.min(speed / 5, 1) * 0.055) * (1 - character.crouchK * 0.45);
+      // 跑步：离地后脚跟先向后上方踢（最高点在摆动前 40%），脚留在身后，再向前提膝、前伸落地；侧移 / 后退时踢得低一些
+      const kick = G.kick * (1 - strafe * 0.6), arc = kick ? Math.sin(PI * swing ** 0.8) ** 2 : Math.sin(swing * PI) ** 2;
+      foot.lift = arc * G.lift * (1 - strafe * 0.35 * kick) * (1 - character.crouchK * 0.3);
       const origin = [foot.from[0] + character.x - foot.takeoff[0], foot.from[1], foot.from[2] + character.z - foot.takeoff[1]];
-      foot.ankle = lerp3(origin, target, sstep(0, 1, swing)); foot.ankle[1] += foot.lift;
+      foot.ankle = lerp3(origin, target, kick ? sstep(0.28 * kick, 1 - 0.03 * kick, swing) * 0.7 + swing * 0.3 : swing * 0.75 + sstep(0, 1, swing) * 0.25); foot.ankle[1] += foot.lift;
     }
     const ankleX = (foot.ankle[0] - character.x) * Math.cos(character.yaw) - (foot.ankle[2] - character.z) * Math.sin(character.yaw), safeX = foot.side > 0 ? Math.min(-0.055, ankleX) : Math.max(0.055, ankleX);
     foot.ankle[0] += Math.cos(character.yaw) * (safeX - ankleX); foot.ankle[2] -= Math.sin(character.yaw) * (safeX - ankleX);
@@ -3204,8 +3226,10 @@ function visibleSphere(x, y, z, radius) {
   return true;
 }
 // 观战第三人称：相机在目标身后偏右上方，靠近墙面时收近避免穿墙
+// 观战镜头的眼睛位置：带上台阶的画面平滑（stepDY），判定仍用 eyePos
+const viewEye = c => { const e = eyePos(c); e[1] += c.stepDY || 0; return e; };
 function specThirdCam(s) {
-  const e = eyePos(s), d = aimDir(s.yaw, s.pitch), r = [Math.cos(s.yaw), 0, -Math.sin(s.yaw)];
+  const e = viewEye(s), d = aimDir(s.yaw, s.pitch), r = [Math.cos(s.yaw), 0, -Math.sin(s.yaw)];
   const dir = norm3([-d[0] + r[0] * 0.18, -d[1] * 0.6 + 0.16, -d[2] + r[2] * 0.18]), want = 3.3, h = rayWorld(e, dir, want + 0.35), dist = h ? Math.max(0.45, h.t - 0.35) : want;
   return { eye: [e[0] + dir[0] * dist, e[1] + dir[1] * dist, e[2] + dir[2] * dist], yaw: s.yaw, pitch: clamp(s.pitch * 0.8 - 0.05, -1.2, 1.2), who: s, fp: false };
 }
@@ -3235,7 +3259,7 @@ function getCamera(now) {
   else {
     const s = specTarget();
     cam = !s ? { eye: [p.x, p.y + 2.4, p.z], yaw: p.yaw, pitch: p.pitch, who: null, fp: false }
-      : specView === 'third' ? specThirdCam(s) : { eye: eyePos(s), yaw: s.yaw, pitch: s.pitch, who: s, fp: true };
+      : specView === 'third' ? specThirdCam(s) : { eye: viewEye(s), yaw: s.yaw, pitch: s.pitch, who: s, fp: true };
   }
   if (shake > 0) { cam.yaw += rand(-1, 1) * shake * 0.02; cam.pitch += rand(-1, 1) * shake * 0.02; }
   return cam;
@@ -3757,7 +3781,7 @@ function knifeHand(K, glove, cuff, fine) { return gripHand(K.clone().rx(-PI / 2)
 // headS=头部缩放（帽饰坐标按 0.24×0.26×0.25 的头设计）sh=肩关节（距中线、距髋关节高度）
 const CB = { hip: 0.95, thigh: 0.44, shin: 0.42, arm: 0.31, armW: 1.12, neck: 0.6, headY: 0.715, headS: [0.8, 0.92, 0.86], sh: [0.2, 0.49] };
 function combatLegPose(character, root, pelvis, side, speed, crouch, air) {
-  const phase = ((character.walkPhase + (side > 0 ? 0 : PI)) % (2 * PI)) / (2 * PI), stance = phase < 0.4;
+  const phase = (((character.gaitPhase || 0) + (side > 0 ? 0 : PI)) % (2 * PI)) / (2 * PI), stance = phase < 0.4;
   const swing = clamp((phase - 0.4) / 0.6, 0, 1), sweep = stance ? 1 - 2 * sstep(0, 0.4, phase) : -1 + 2 * sstep(0, 1, swing);
   const lift = Math.sin(swing * PI) ** 2;
   const fv = -character.vx * Math.sin(character.yaw) - character.vz * Math.cos(character.yaw), sv = character.vx * Math.cos(character.yaw) - character.vz * Math.sin(character.yaw), length = Math.hypot(fv, sv);
@@ -3767,6 +3791,11 @@ function combatLegPose(character, root, pelvis, side, speed, crouch, air) {
   const ankle = foot ? foot.ankle.slice() : mbPoint(root, [safeLateral,
     0.095 + lift * 0.1 * speed + air * (0.14 + side * 0.035), direction[2] * stride - side * 0.035 * (1 - speed)]);
   const hip = mbPoint(pelvis, [-side * 0.1, 0, 0]);
+  let heel = 0;
+  if (foot && speed > 0.05 && crouch < 0.5) {   // 离地后踮脚高度平滑交给摆动抬脚（foot.lift），不会突然掉下来
+    const behind = (ankle[0] - hip[0]) * Math.sin(character.yaw) + (ankle[2] - hip[2]) * Math.cos(character.yaw);   // 正 = 在髋部后方
+    heel = clamp((behind - 0.12) / 0.22, 0, 1) * Math.min(1, speed * 1.5) * (1 - crouch * 2); ankle[1] += Math.max(0, heel * 0.07 - foot.lift);
+  }
   if (character.onGround && !foot) {
     const support = groundY({ r: 0.07 }, ankle[0], character.y + STEP, ankle[2]);
     if (Math.abs(support - character.y) <= STEP) ankle[1] += clamp(support - character.y, -0.12, STEP) * (1 - air);
@@ -3780,13 +3809,13 @@ function combatLegPose(character, root, pelvis, side, speed, crouch, air) {
   const normal = norm3(bend.map((value, index) => value - axis[index] * projection));
   const along = (CB.thigh ** 2 - CB.shin ** 2 + distance ** 2) / (2 * Math.max(0.001, distance));
   const knee = add3(add3(hip, axis, along), normal, Math.sqrt(Math.max(0, CB.thigh ** 2 - along ** 2)));
-  return { hip, knee, ankle, yaw: -side * 0.07, pitch: (foot ? foot.lift : lift * 0.1 * speed) * (phase < 0.75 ? -0.8 : 0.5), stance: foot ? foot.stance : stance };
+  return { hip, knee, ankle, yaw: -side * 0.07, pitch: (foot ? foot.lift : lift * 0.1 * speed) * (phase < 0.75 ? -0.8 : 0.5) - heel * 0.5, stance: foot ? foot.stance : stance };
 }
 function drawChar(c) {
   const S = skinOf(c), k = ambAt(Math.floor(c.x / CELL), Math.floor(c.z / CELL)) < 1 ? 0.55 : 1;
   const C = col => mulc(col, k), alive = c.alive; SPK = k;
   const lod = lastCam ? Math.hypot(c.x - lastCam.eye[0], c.y - lastCam.eye[1], c.z - lastCam.eye[2]) > 22 : false;
-  const root = new MB().t(c.x, c.y, c.z).ry(c.yaw);
+  const root = new MB().t(c.x, c.y + (alive ? c.stepDY || 0 : 0), c.z).ry(c.yaw);
   let ck = alive ? c.crouchK : 0, fall = 0;
   if (!alive) {
     const buckle = sstep(0, 0.2, c.deathT); fall = sstep(0.1, 0.82, c.deathT);
@@ -3799,13 +3828,14 @@ function drawChar(c) {
   const hs = Math.hypot(c.vx, c.vz), air = alive && !c.onGround;
   const fv = -c.vx * Math.sin(c.yaw) - c.vz * Math.cos(c.yaw), sv = c.vx * Math.cos(c.yaw) - c.vz * Math.sin(c.yaw);
   // sp=平滑后的走路幅度（animTick），airK=腾空程度；idle=站立权重（呼吸、重心左右换脚、膝盖微屈、头部小幅张望）
-  const live = alive && !acting, sp = live ? (c.animSp || 0) * (1 - ck * 0.5) : 0, ph = c.walkPhase, airK = live ? (c.airK || 0) : 0;
+  const live = alive && !acting, sp = live ? (c.animSp || 0) * (1 - ck * 0.5) : 0, ph = c.gaitPhase || 0, airK = live ? (c.airK || 0) : 0;
   const idle = live ? (1 - sp) * (1 - airK) : 0, tI = gtime + c.id * 2.3, shift = Math.sin(tI * 0.55);
   const sw0 = c.legSgn || 1, ly = 0;
   const breath = alive ? Math.sin(gtime * 1.9 + c.id * 1.7) : 0;
   // 下蹲：髋部降 0.52 米、大腿前抬 1.2 弧度、小腿后收，脚踝仍落在地面；头部中心正好落在下蹲判定框里
   // 步行：触地（双腿分开）时髋部最低、过渡时最高；重心随支撑腿左右移
-  const hipY = acting ? 0.56 : CB.hip - 0.035 * (alive ? 1 : 0) - 0.52 * ck - 0.038 * sp - Math.abs(Math.sin(ph)) * 0.012 * sp - (alive ? c.landK * 0.08 : 0) + breath * 0.003 * idle;
+  const GS = live ? gaitStyle(c, hs) : null, bob = GS ? GS.bob * Math.cos(2 * (ph % PI) - 2 * PI * GS.stance) * sp * (1 - airK) : 0;
+  const hipY = acting ? 0.56 : CB.hip - 0.035 * (alive ? 1 - sp : 0) - (GS ? GS.drop * sp : 0) - 0.52 * ck + bob - (alive ? c.landK * 0.08 : 0) + breath * 0.003 * idle;
   const hipX = Math.sin(ph) * 0.012 * sp + shift * 0.006 * idle;
   const pants = C(S.pants), boot = C(BOOT), dark = C([0.09, 0.09, 0.08]), vest = C(S.vest), vestD = C(mulc(S.vest, 0.8)), shirt = C(S.shirt);
   const equip = equipmentPose(c), visibleWeapon = alive && c.throwT > 0 ? c.throwW : alive ? equip.weapon : c.cur;
@@ -3814,10 +3844,11 @@ function drawChar(c) {
   // 被闪：左手抬起挡在眼前、头低下并偏向一侧，枪口垂下（cover 0..1，闪到后 0.18 秒抬到位，致盲快结束时放下）
   const cover = alive ? blindCover(c) : 0, lowerK = Math.max(equip.lower, cover * 0.8);
   const afv = live ? (c.animFv || 0) : 0, asv = live ? (c.animSv || 0) : 0;
-  const lean = alive ? (acting ? 0.6 : 0.11 + 0.18 * ck + clamp(afv / 5, -1, 1) * 0.065 + breath * 0.005) : 0, tilt = -lean + pa * 0.1;
+  const lean = alive ? (acting ? 0.6 : 0.11 - 0.05 * sp * (1 - ck) + 0.18 * ck + clamp(afv / 5, -1, 1) * 0.05 + breath * 0.005) : 0, tilt = -lean + pa * 0.1;
   const roll = live ? -clamp(asv / 5, -1, 1) * 0.035 - Math.sin(ph) * 0.014 * sp - shift * 0.008 * idle : 0;   // 侧移时身体轻微侧倾，肩膀与支撑脚协调。
   // 躯干前倾 / 后仰时臀部反向移动，头部保持在角色中心（判定框）正上方
   const hz = clamp(-Math.sin(tilt) * CB.headY * 0.9, -0.15, 0.15);
+  if (live) c.hipBackZ = hz;   // 步态落脚点跟着骨盆走（gaitHome）
   // 骨盆与腿
   const pelvis = root.clone().t(hipX, hipY, hz).ry(Math.sin(ph) * 0.025 * sp).rz(Math.sin(ph) * 0.015 * sp + shift * 0.01 * idle);
   rbox(pelvis.clone().s(0.34, 0.22, 0.22), pants);
@@ -4208,7 +4239,7 @@ function render(now) {
   // 保守半径含枪管、四肢和倒地姿态；剔除只影响绘制，不影响 AI、命中与联网同步。
   for (const c of chars) {
     if ((c === cam.who && cam.fp) || (c.isPlayer && c.alive) || c.vacated) continue;
-    if (visibleSphere(c.x, c.y + 0.9, c.z, 2.5)) drawChar(c);
+    if (visibleSphere(c.x, c.y + 0.9 + (c.stepDY || 0), c.z, 2.5)) drawChar(c);
     else c.muzT = -9;   // 不沿用视野外的旧枪口，声音/曳光改用当前身体姿态估算
   }
   drawItems(); drawTargets(); drawGrenades();
