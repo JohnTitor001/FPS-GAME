@@ -15,7 +15,7 @@ https://johntitor001.github.io/
 ```
 index.html               街机厅首页：游戏列表、邀请码加入、联机说明
 games/<id>/index.html    每个游戏一个目录，单文件 HTML
-games/<id>/cover.jpg     首页卡片封面（16:9，960×540）
+games/<id>/cover.jpg     首页卡片封面（16:9，1280×720；导火索的封面由 Game/tests/make-cover.py 生成）
 ```
 
 新增游戏：放进 `games/<id>/`，再在 `index.html` 的 `GAMES` 列表里加一项。

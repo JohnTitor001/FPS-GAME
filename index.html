@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>局域网街机厅 LAN Arcade · 打开网页就能和朋友联机</title>
 <meta name="description" content="局域网街机厅：一组无需下载、无需注册的网页联机游戏。连上同一个 WiFi，发一个邀请码，就能和朋友开一局。">
-<meta name="theme-color" content="#0b0d17">
+<meta name="theme-color" content="#171a21">
 <script>
   // 旧的邀请链接（johntitor001.github.io/#room=XXXXXX）指向的是原来放在根目录的射击游戏：转发过去
   // 在首页标签里直接粘贴邀请链接只会改 hash、不重新加载，所以也监听 hashchange
@@ -14,143 +14,158 @@
 </script>
 <style>
   :root {
-    --bg: #0b0d17; --panel: #141829; --line: #262c47; --text: #e8eaf6; --dim: #9aa3c7;
-    --cyan: #3ee6ff; --pink: #ff4fa3; --amber: #ffc24a; --green: #4dff9a;
+    --top: #171a21; --bg: #1b2838; --panel: #16202d; --raise: #213245; --line: rgba(255,255,255,.07);
+    --text: #c7d5e0; --dim: #8f98a0; --white: #fff; --blue: #66c0f4; --green: #a4d007;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
-  body { min-height: 100vh;
-    background:
-      radial-gradient(900px 500px at 15% -10%, rgba(62,230,255,.16), transparent 60%),
-      radial-gradient(900px 500px at 90% 0%, rgba(255,79,163,.14), transparent 60%),
-      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 100% 4px,
-      var(--bg); }
-  a { color: inherit; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    font: 14px/1.6 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { min-height: 100vh; background: linear-gradient(180deg, #2a3f5a 0, var(--bg) 420px); }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
 
-  /* 顶部 */
-  header { padding: 56px 0 28px; text-align: center; }
-  .logo { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
-  .logo .en { font: 800 clamp(40px, 8vw, 76px)/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .08em;
-    background: linear-gradient(90deg, var(--cyan), #9b8cff 50%, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 18px rgba(62,230,255,.35)); }
-  .logo .zh { font-size: clamp(18px, 3vw, 24px); letter-spacing: .6em; padding-left: .6em; color: var(--amber); }
-  .tagline { margin: 18px auto 0; max-width: 620px; color: var(--dim); font-size: 17px; }
+  /* 顶栏 */
+  .top { background: var(--top); position: sticky; top: 0; z-index: 5; }
+  .top .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .brand b { font: 700 19px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .14em; color: var(--white); }
+  .brand span { color: var(--dim); font-size: 13px; letter-spacing: .2em; }
+  .nav { display: flex; gap: 22px; font-size: 13px; letter-spacing: .1em; }
+  .nav a { color: var(--dim); text-transform: uppercase; }
+  .nav a:hover, .nav a.on { color: var(--white); }
+  .join { margin-left: auto; display: flex; align-items: center; }
+  .join input { width: 150px; height: 32px; border: 0; border-radius: 3px 0 0 3px; background: #316282; color: var(--white); outline: none;
+    padding: 0 10px; font: 600 14px/1 ui-monospace, Consolas, monospace; letter-spacing: .25em; text-transform: uppercase; }
+  .join input::placeholder { color: #a9c6dc; letter-spacing: .05em; font: 13px "Microsoft YaHei UI", system-ui, sans-serif; }
+  .join input:focus { background: #3a7397; }
+  .join button { height: 32px; border: 0; border-radius: 0 3px 3px 0; padding: 0 12px; cursor: pointer; font: 13px inherit;
+    background: linear-gradient(90deg, #06bfff, #2d73ff); color: var(--white); }
+  .join button:hover { filter: brightness(1.1); }
+  .joinMsg { position: absolute; right: 16px; top: 62px; font-size: 12px; color: #ff8f8f; }
+  .joinMsg:empty { display: none; }
 
-  /* 邀请码加入 */
-  .join { margin: 30px auto 0; max-width: 520px; display: flex; gap: 10px; padding: 10px;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
-  .join input { flex: 1; min-width: 0; background: #0d1020; border: 1px solid var(--line); border-radius: 10px; color: var(--text);
-    font: 700 22px/1 ui-monospace, Consolas, monospace; letter-spacing: .35em; text-transform: uppercase; padding: 12px 14px; outline: none; }
-  .join input::placeholder { letter-spacing: .05em; font: 15px system-ui, "Microsoft YaHei", sans-serif; color: #6c7499; }
-  .join input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(62,230,255,.15); }
-  .btn { border: 0; border-radius: 10px; padding: 12px 20px; font-weight: 700; font-size: 16px; line-height: 1; font-family: inherit; cursor: pointer; text-decoration: none;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .12s, filter .12s; }
-  .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-  .btn.primary { background: linear-gradient(90deg, var(--cyan), #7fd0ff); color: #06121a; }
-  .joinMsg { min-height: 1.6em; margin-top: 8px; text-align: center; font-size: 14px; color: var(--pink); }
+  /* 区块标题 */
+  h2 { margin: 34px 0 10px; font-size: 13px; font-weight: 400; letter-spacing: .12em; color: var(--white); text-transform: uppercase;
+    display: flex; justify-content: space-between; align-items: baseline; }
+  h2 small { font-size: 12px; color: var(--dim); letter-spacing: 0; text-transform: none; }
 
-  /* 游戏列表 */
-  h2 { font-size: 20px; letter-spacing: .1em; margin: 40px 0 16px; display: flex; align-items: center; gap: 10px; }
-  h2::before { content: ""; width: 6px; height: 20px; border-radius: 3px; background: var(--pink); box-shadow: 0 0 12px var(--pink); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
-    transition: transform .18s, border-color .18s, box-shadow .18s; }
-  .card:hover { transform: translateY(-3px); border-color: rgba(62,230,255,.5); box-shadow: 0 10px 40px rgba(62,230,255,.12); }
-  .cover { position: relative; aspect-ratio: 16 / 9; background: #0d1020 center / cover no-repeat; display: block; }
-  .cover .badge { position: absolute; left: 12px; top: 12px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    background: rgba(11,13,23,.78); border: 1px solid rgba(77,255,154,.5); color: var(--green); }
-  .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .title b { font-size: 22px; }
-  .title span { color: var(--dim); font-size: 13px; letter-spacing: .2em; }
-  .desc { color: var(--dim); font-size: 14.5px; margin: 0; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tags i { font-style: normal; font-size: 12.5px; padding: 2px 9px; border-radius: 6px; background: #1c2138; color: #c5cbea; }
-  .actions { margin-top: auto; padding-top: 6px; display: flex; gap: 10px; }
-  .actions .btn { flex: 1; }
-  .card.soon { border-style: dashed; justify-content: center; align-items: center; text-align: center; min-height: 260px; padding: 24px; color: var(--dim); }
-  .card.soon:hover { transform: none; box-shadow: none; border-color: var(--line); }
-  .card.soon .big { font-size: 40px; margin-bottom: 6px; }
+  /* 主推 */
+  .feature { display: grid; grid-template-columns: 1.75fr 1fr; background: var(--panel); box-shadow: 0 0 12px rgba(0,0,0,.5); }
+  .feature .cover { display: block; aspect-ratio: 16 / 9; background: #0e141b center / cover no-repeat; }
+  .feature .info { padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 10px;
+    background: linear-gradient(135deg, rgba(102,192,244,.06), transparent 60%), #0f1923; }
+  .feature .name { font-size: 24px; color: var(--white); line-height: 1.2; }
+  .feature .name span { display: block; margin-top: 4px; font-size: 12px; letter-spacing: .3em; color: var(--dim); }
+  .feature .desc { margin: 0; color: var(--text); font-size: 13.5px; }
+  .meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 12px; }
+  .meta dt { color: #556772; text-transform: uppercase; }
+  .meta dd { margin: 0; color: var(--blue); }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tags i { font-style: normal; font-size: 12px; padding: 1px 7px; border-radius: 2px; background: rgba(103,193,245,.15); color: var(--blue); }
+  .actions { margin-top: auto; display: flex; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 22px; border-radius: 2px; font-size: 15px; cursor: pointer; }
+  .btn.play { flex: 1; background: linear-gradient(90deg, #75b022 5%, #588a1b 95%); color: #d2efa9; text-shadow: 0 1px 0 rgba(0,0,0,.3); }
+  .btn.play:hover { background: linear-gradient(90deg, #8ed629 5%, #6aa621 95%); color: var(--white); }
+
+  /* 游戏库 */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .card { display: block; background: var(--raise); transition: transform .15s, box-shadow .15s; }
+  .card:hover { transform: scale(1.02); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  .card .cover { display: block; aspect-ratio: 16 / 9; background: #0e141b center / cover no-repeat; }
+  .card .cap { padding: 8px 10px 10px; }
+  .card .cap b { display: block; color: var(--white); font-weight: 400; font-size: 14px; }
+  .card .cap span { color: var(--dim); font-size: 12px; }
+  .card.soon { display: flex; align-items: center; justify-content: center; text-align: center; aspect-ratio: auto; min-height: 140px;
+    background: transparent; border: 1px dashed rgba(255,255,255,.12); color: #556772; font-size: 13px; }
+  .card.soon:hover { transform: none; box-shadow: none; }
 
   /* 联机说明 */
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
-  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-  .step .n { font: 800 28px/1 "Segoe UI", sans-serif; color: var(--cyan); }
-  .step b { display: block; margin: 8px 0 4px; }
-  .step p { margin: 0; color: var(--dim); font-size: 14.5px; }
-  .notes { margin: 16px 0 0; padding-left: 20px; color: var(--dim); font-size: 14px; }
-  .notes li { margin: 4px 0; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); }
+  .step { background: var(--panel); padding: 16px 18px; }
+  .step b { display: block; color: var(--white); font-weight: 400; margin-bottom: 4px; }
+  .step b em { font-style: normal; color: var(--blue); margin-right: 8px; font-family: "Segoe UI", sans-serif; }
+  .step p { margin: 0; color: var(--dim); font-size: 13px; }
+  .notes { margin: 10px 0 0; padding: 0; list-style: none; color: #6b7a86; font-size: 12px; }
 
-  footer { margin: 56px 0 0; padding: 22px 0 36px; border-top: 1px solid var(--line); color: #6c7499; font-size: 13px; text-align: center; }
+  footer { margin-top: 48px; background: var(--top); color: #6b7a86; font-size: 12px; }
+  footer .wrap { padding-top: 18px; padding-bottom: 26px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
-  @media (max-width: 560px) {
-    header { padding-top: 36px; }
-    .grid { grid-template-columns: 1fr; }
-    .join { flex-direction: column; }
-    .card.soon { min-height: 150px; }
+  @media (max-width: 760px) {
+    .feature { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .nav { display: none; }
+  }
+  @media (max-width: 420px) {
+    .top .wrap { gap: 12px; }
+    .brand span { display: none; }
+    .join input { width: 118px; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="logo"><span class="en">LAN ARCADE</span><span class="zh">局域网街机厅</span></div>
-    <p class="tagline">打开网页，连上同一个 WiFi，发一个邀请码，就能和朋友开一局。<br>无需下载，无需注册，电脑和手机都能玩。</p>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><b>LAN ARCADE</b><span>局域网街机厅</span></a>
+    <nav class="nav"><a class="on" href="#library">游戏库</a><a href="#howto">怎么联机</a></nav>
     <form class="join" id="join" autocomplete="off">
-      <input id="code" maxlength="6" placeholder="输入朋友发来的 6 位邀请码" aria-label="邀请码" spellcheck="false">
-      <button class="btn primary" type="submit">加入房间</button>
+      <input id="code" maxlength="6" placeholder="6 位邀请码" aria-label="邀请码" spellcheck="false">
+      <button type="submit">加入</button>
     </form>
     <div class="joinMsg" id="joinMsg" role="status"></div>
-  </header>
-
-  <h2>游戏</h2>
-  <div class="grid" id="games"></div>
-
-  <h2>怎么联机</h2>
-  <div class="steps">
-    <div class="step"><div class="n">01</div><b>一个人开房间</b><p>进入游戏，选择“联机对战”并开放房间，会得到一个 6 位邀请码和一条邀请链接。</p></div>
-    <div class="step"><div class="n">02</div><b>把邀请码发给朋友</b><p>朋友在本页顶部输入邀请码，或者直接打开邀请链接，就会进入同一个房间。</p></div>
-    <div class="step"><div class="n">03</div><b>准备，开打</b><p>所有人点“准备”后，房主开始对局。空位由机器人补上，中途也能加入。</p></div>
   </div>
-  <ul class="notes">
-    <li>连接建立后，游戏数据在玩家之间直接传输。同一个 WiFi / 局域网下延迟最低。</li>
-    <li>打开网页和交换邀请码需要能上网；公司网络等严格的网络环境下可能连不上。</li>
-    <li>建议使用最新版的 Chrome、Edge 或 Safari。</li>
-  </ul>
-
-  <footer>局域网街机厅 LAN Arcade · 所有游戏均在浏览器中运行</footer>
 </div>
 
+<main class="wrap">
+  <h2>精选 <small>无需下载 · 无需注册 · 电脑和手机都能玩</small></h2>
+  <div id="feature"></div>
+
+  <h2 id="library">游戏库 <small id="count"></small></h2>
+  <div class="grid" id="games"></div>
+
+  <h2 id="howto">怎么联机</h2>
+  <div class="steps">
+    <div class="step"><b><em>1</em>开房间</b><p>进入游戏，选择“联机对战”并开放房间，得到 6 位邀请码和邀请链接。</p></div>
+    <div class="step"><b><em>2</em>发邀请码</b><p>朋友在右上角输入邀请码，或直接打开邀请链接，进入同一个房间。</p></div>
+    <div class="step"><b><em>3</em>开打</b><p>所有人准备后房主开局。空位由机器人补上，中途也能加入。</p></div>
+  </div>
+  <ul class="notes">
+    <li>连接建立后数据在玩家之间直接传输，同一 WiFi / 局域网下延迟最低。交换邀请码需要能上网，公司网络等严格环境下可能连不上。建议使用最新版 Chrome、Edge 或 Safari。</li>
+  </ul>
+</main>
+
+<footer><div class="wrap"><span>局域网街机厅 LAN Arcade</span><span>所有游戏均在浏览器中运行</span></div></footer>
+
 <script>
-  // 新增游戏：在这里加一项，并把游戏放进 games/<id>/index.html（封面 games/<id>/cover.jpg）
+  // 新增游戏：在这里加一项，并把游戏放进 games/<id>/index.html（封面 games/<id>/cover.jpg，16:9）
   const GAMES = [
     {
-      id: 'fuseline', name: '导火索', en: 'FUSELINE', badge: '联机 · 最多 10 人',
-      desc: '5v5 战术射击：购买装备、安放或拆除炸弹，先赢 8 个回合的一方获胜。人不够时由机器人补位，也可以一个人练习。',
-      tags: ['第一人称射击', '回合制爆破', '机器人补位', '训练场', '键鼠 / 手机触屏'],
-      rooms: true,
+      id: 'fuseline', name: '导火索', en: 'FUSELINE', genre: '战术射击', players: '1 – 10 人', featured: true, rooms: true,
+      desc: '5v5 回合制爆破射击：购买装备，安放或拆除炸弹，先赢 8 回合的一方获胜。人不够时机器人补位，也能一个人练习。',
+      tags: ['第一人称射击', '回合制', '机器人补位', '训练场', '触屏'],
     },
   ];
 
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const cover = (g, href) => { const a = el('a', { className: 'cover', href }); a.style.backgroundImage = `url("${href}cover.jpg")`; a.setAttribute('aria-label', g.name); return a; };
+
+  const hero = GAMES.find(g => g.featured) || GAMES[0], heroHref = 'games/' + hero.id + '/';
+  document.getElementById('feature').append(el('section', { className: 'feature' }, cover(hero, heroHref),
+    el('div', { className: 'info' },
+      el('div', { className: 'name', textContent: hero.name }, el('span', { textContent: hero.en })),
+      el('p', { className: 'desc', textContent: hero.desc }),
+      el('dl', { className: 'meta' }, el('dt', { textContent: '类型' }), el('dd', { textContent: hero.genre }),
+        el('dt', { textContent: '人数' }), el('dd', { textContent: hero.players + (hero.rooms ? ' · 邀请码联机' : '') })),
+      el('div', { className: 'tags' }, ...hero.tags.map(t => el('i', { textContent: t }))),
+      el('div', { className: 'actions' }, el('a', { className: 'btn play', href: heroHref, textContent: '开始游戏' })))));
+
   const grid = document.getElementById('games');
   for (const g of GAMES) {
     const href = 'games/' + g.id + '/';
-    const cover = el('a', { className: 'cover', href }, el('span', { className: 'badge', textContent: g.badge }));
-    cover.style.backgroundImage = `url("${href}cover.jpg")`;
-    cover.setAttribute('aria-label', g.name);
-    grid.append(el('article', { className: 'card' }, cover,
-      el('div', { className: 'body' },
-        el('div', { className: 'title' }, el('b', { textContent: g.name }), el('span', { textContent: g.en })),
-        el('p', { className: 'desc', textContent: g.desc }),
-        el('div', { className: 'tags' }, ...g.tags.map(t => el('i', { textContent: t }))),
-        el('div', { className: 'actions' }, el('a', { className: 'btn primary', href, textContent: '开始游戏' })))));
+    grid.append(el('a', { className: 'card', href }, cover(g, href),
+      el('div', { className: 'cap' }, el('b', { textContent: g.name + ' ' + g.en }), el('span', { textContent: g.genre + ' · ' + g.players }))));
   }
-  grid.append(el('div', { className: 'card soon' }, el('div', {},
-    el('div', { className: 'big', textContent: '＋' }), el('b', { textContent: '更多游戏制作中' }),
-    el('p', { className: 'desc', textContent: '都是能和朋友在局域网里一起玩的小游戏。' }))));
+  grid.append(el('div', { className: 'card soon', textContent: '更多游戏制作中' }));
+  document.getElementById('count').textContent = GAMES.length + ' 款';
 
   // 邀请码加入：目前只有一个游戏支持房间，直接进它；以后有多个游戏时在这里按邀请码分流
   const roomGame = GAMES.find(g => g.rooms);
