@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000">
 <title>导火索 FUSELINE · 自定义房间战术射击</title>
 <style>
@@ -170,17 +171,46 @@
   @media(max-width:940px){.lobbyGrid{grid-template-columns:minmax(200px,.75fr) minmax(390px,1.6fr);grid-template-areas:"operator roster" "map map"}.mapPanel{display:grid;grid-template-columns:1fr 1fr}.mapHero{min-height:205px}.mapHeroText{bottom:68px}.mapDetails{padding:18px 22px}.mapRule{padding-top:0;border:0}#mapDescription{margin:9px 0 12px}.lobby #diffRow{flex-direction:row;align-items:center;gap:16px}.lobby #diffRow label{white-space:nowrap}.lobby #diffRow select{flex:1}.lobbyGrid .operatorPanel{padding-left:20px;padding-right:20px}.trainingView .mapPanel{display:flex}}
   @media(max-width:680px){#ov{padding:18px 14px}.lobby{gap:19px}.lobbyBrand small{display:none}.lobbyNav{padding-bottom:13px}.lobbyHeading{gap:12px}#ov .lobby h2{font-size:25px}.lobbyActions{gap:8px}.lobbyActions .opt{padding:9px 10px;font-size:11px}.lobbyGrid{grid-template-columns:1fr;grid-template-areas:"roster" "operator" "map";gap:18px}.rosterPanel{padding:19px 16px}.rosterPanel .roomHead{flex-wrap:nowrap;margin-bottom:20px}#roomList{gap:12px}.teamTitle{gap:4px}.teamTitle strong{font-size:12px;letter-spacing:0}.seat{min-height:59px}.seatName{font-size:12px}.seatStatus{font-size:10px}.seatAvatar,.seatPortrait{width:27px}.seatAction{width:26px;opacity:1}.operatorPanel{display:grid;grid-template-columns:minmax(100px,135px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:20px;padding:18px!important}.operatorHead{grid-column:2;align-self:start;justify-content:flex-start}.operatorPanel #nickRow{grid-column:2;align-self:start}.characterStage{grid-column:1;grid-row:1/4;min-height:190px;padding:0 0 23px}.characterStage #skinPrev{height:190px}.operatorPanel #skinRow{grid-column:2;align-self:end}.previewTurn{gap:10px;bottom:0}.previewTurn span{display:none}.mapPanel{grid-template-columns:1fr}.mapHero{min-height:185px}.mapHeroText{bottom:65px}.mapDetails{padding:13px 18px 18px}#mapDescription{display:none}.lobby #diffRow{margin-top:15px}.mapRule{font-size:11px}.lobbyFooter{align-items:flex-start;flex-direction:column;gap:18px}.lobby .btns{width:100%;justify-content:flex-end}.lobby #btnStart{flex:1}.trainingView .lobbyGrid{grid-template-columns:1fr;grid-template-areas:"operator" "map"}.trainingView .characterStage{min-height:190px}.trainingView .characterStage #skinPrev{height:190px}.lobbyModal{padding:12px}.modalCard{padding:20px;max-height:calc(100dvh - 24px)}}
   @media(min-width:941px) and (max-height:800px){#ov{padding-top:18px;padding-bottom:18px}.lobby{gap:19px}.lobbyNav{padding-bottom:14px}.characterStage{min-height:250px}.characterStage #skinPrev{height:265px}.mapHero{min-height:240px}.seat{min-height:50px;margin:6px 0}.rosterPanel .roomHead{margin-bottom:18px}.lobbyFooter{padding-top:16px}.rosterToolbar{padding-top:15px}}
+
+  /* 手机实际可见视口与刘海安全区；按键只在安全区内布局。 */
+  #touchSafe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+  html.touch #gl,html.touch #hud,html.touch #touch,html.touch #ov,html.touch #buyLayer,html.touch #tRotate,html.touch .lobbyModal{inset:auto;left:var(--view-x,0px);top:var(--view-y,0px);width:var(--view-w,100vw);height:var(--view-h,100dvh);box-sizing:border-box}
+  html.touch #ov{padding:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px));touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  html.touch .lobbyModal,html.touch #buyPanel{touch-action:pan-y}
+  html.touch #buyPanel{width:calc(var(--view-w,100vw) - 20px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(var(--view-h,100dvh) - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:660px}
+  html.touch .modalCard{max-height:calc(var(--view-h,100dvh) - 32px)}
+  #mobileBrowserNote{display:flex;gap:14px;align-items:center;border:1px solid #576572;border-radius:5px;padding:10px 14px;color:#b9c8d2;font-size:12px;line-height:1.7;background:#1b2833}
+  #mobileBrowserNote button{flex:none;border:0;background:none;color:#ced6da;font-size:22px;padding:5px}
+  html.touch .row>.touchSettingHelp{width:auto;text-align:left;color:#97adbc;font-size:12px}
+  #touch .tb{position:absolute;flex-direction:column;gap:2px;background:rgba(18,27,34,.36);border:1px solid rgba(255,255,255,.58);font-weight:600;text-shadow:0 1px 2px #000;color:#fff;padding:0;line-height:1.1;transition:none;overflow:hidden}
+  #touch .tb svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  #touch .tb .touchLabel{font-size:10px;max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+  #touch .tb.sq{border-radius:5px}#touch .tb.sq svg{height:43%;width:45%}
+  #touch .tb.on,#touch .tb.down{background:rgba(225,200,140,.38);border-color:#ffe3a1;color:#fff;opacity:1}
+  #tFire{background:rgba(24,32,40,.42)!important;border-width:2px!important}#tFire svg{width:52%;height:52%}#tFireLeft{border-style:dashed!important}
+  #touch .tb.none{opacity:calc(var(--op) * .5)}#touch .tb:focus-visible{outline:2px solid #ffdb8b}
+  #tJoyBase{position:absolute;margin:0;opacity:.4;background:rgba(16,24,30,.16);border:1px solid #ffffff65;box-sizing:border-box}
+  #tJoyBase:before{content:"";position:absolute;inset:15%;border:1px dashed #ffffff40;border-radius:50%}
+  #tJoyBase span{position:absolute;top:100%;left:0;right:0;text-align:center;font-size:10px;color:#ddd;margin-top:5px}
+  #tJoyBase.act{opacity:.85}#tJoyKnob{width:38%;height:38%;margin:0;left:31%;top:31%;background:#ffffff35;border:1px solid #ffffff65;box-sizing:border-box}
+  #tCombatInfo{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 68px);left:25%;right:25%;display:flex;justify-content:center;gap:18px;color:#fff;font:600 12px system-ui;text-shadow:0 1px 2px #000;pointer-events:none}
+  #tHealth.low{color:#ff8275}#touch.edit #tCombatInfo{display:none}
+  html.touch #tEditBar{left:calc(var(--view-x,0px) + var(--view-w,100vw)/2);top:calc(var(--view-y,0px) + env(safe-area-inset-top,0px) + 6px);width:max-content;max-width:calc(var(--view-w,100vw) - 30px);box-sizing:border-box;font-size:11px}#tEditSel{flex-basis:100%;text-align:center}
+  html.touch #tEditBar .opt{padding:7px 11px;min-height:30px}
+  #touch .hide{display:none}#touch.edit .hide{display:flex}#touch.noLeftFire:not(.edit) #tFireLeft{display:none}#touch.edit #tJoyBase{pointer-events:auto;opacity:.8}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="hud"></canvas>
+<div id="touchSafe" aria-hidden="true"></div>
 <div id="touch" class="hidden">
-  <div id="tJoyBase"><div id="tJoyKnob"></div></div>
-  <div class="tb" id="tFire" data-k="fire">开火</div><div class="tb" id="tJump" data-k="jump">跳</div><div class="tb" id="tCrouch" data-k="crouch">蹲</div>
-  <div class="tb" id="tReload" data-k="reload">换弹</div><div class="tb" id="tScope" data-k="scope">开镜</div><div class="tb hide" id="tNear" data-k="near">近投</div><div class="tb hide" id="tUse" data-k="use">E</div>
-  <div class="tb sq" id="tPause" data-k="pause">☰</div><div class="tb sq" id="tBuy" data-k="buy">购买</div>
-  <div class="tb sq hide" id="tInf" data-k="inf">∡ 弹匣</div><div class="tb sq hide" id="tReset" data-k="reset">重置</div>
-  <div class="tb sq" id="tW1" data-k="w1">主</div><div class="tb sq" id="tW2" data-k="w2">副</div><div class="tb sq" id="tW3" data-k="w3">刀</div><div class="tb sq" id="tW4" data-k="w4">雷</div><div class="tb sq" id="tW5" data-k="w5">烟</div>
+  <div id="tJoyBase" aria-hidden="true"><div id="tJoyKnob"></div><span>移动</span></div>
+  <div id="tCombatInfo"><span id="tHealth"></span><span id="tAmmo"></span></div>
+  <button type="button" class="tb" id="tFireLeft" data-k="fireLeft">开火</button><button type="button" class="tb" id="tFire" data-k="fire">开火</button><button type="button" class="tb" id="tJump" data-k="jump">跳</button><button type="button" class="tb" id="tCrouch" data-k="crouch">蹲</button>
+  <button type="button" class="tb" id="tReload" data-k="reload">换弹</button><button type="button" class="tb" id="tScope" data-k="scope">开镜</button><button type="button" class="tb hide" id="tNear" data-k="near">近投</button><button type="button" class="tb hide" id="tUse" data-k="use">E</button>
+  <button type="button" class="tb sq" id="tPause" data-k="pause">☰</button><button type="button" class="tb sq" id="tBuy" data-k="buy">购买</button>
+  <button type="button" class="tb sq hide" id="tInf" data-k="inf">无限弹匣</button><button type="button" class="tb sq hide" id="tReset" data-k="reset">重置</button>
+  <button type="button" class="tb sq" id="tW1" data-k="w1">主</button><button type="button" class="tb sq" id="tW2" data-k="w2">副</button><button type="button" class="tb sq" id="tW3" data-k="w3">刀</button><button type="button" class="tb sq" id="tW4" data-k="w4">雷</button>
 </div>
 <div id="tEditBar" class="hidden"><span id="tEditSel">点选按钮后拖动到想要的位置</span><div class="opt" data-ed="dec">按钮 −</div><div class="opt" data-ed="inc">按钮 +</div><div class="opt" data-ed="opm">透明 −</div><div class="opt" data-ed="opp">透明 +</div><div class="opt" data-ed="reset">恢复默认</div><div class="opt sel" data-ed="done">完成</div></div>
 <div id="tRotate" class="hidden">请将手机横屏游玩<br>（关闭方向锁定后把手机转到横向）</div>
@@ -209,6 +239,7 @@
       <nav aria-label="大厅导航"><a id="hubLink" href="../../" hidden>街机厅</a><button data-go="range">训练场</button><button data-go="settings">设置</button></nav>
     </header>
     <div class="lobbyHeading"><div><span class="eyebrow">对战大厅</span><h2 id="scrTitle">我的房间</h2></div><div class="lobbyActions"><button class="opt" id="joinRoomBtn">加入房间</button><button class="opt invite" id="inviteBtn">＋ 邀请朋友</button></div></div>
+    <aside id="mobileBrowserNote" class="hidden"><span>iPhone 横屏即可游玩。想隐藏浏览器工具栏：Safari「分享 → 添加到主屏幕」，开启「作为网页 App 打开」，再从主屏幕进入。</span><button id="dismissMobileNote" aria-label="关闭手机提示">×</button></aside>
     <div id="ovMsg" role="status" aria-live="polite"></div>
     <div class="lobbyGrid">
       <section class="operatorPanel" id="ownLoadout" aria-label="你的角色">
@@ -261,13 +292,15 @@
     <div class="row"><span>灵敏度</span><input type="range" id="sens" min="0.3" max="4" step="0.1" value="1.5"><b id="sensV">1.5</b></div>
     <div class="row touchOnly"><span>按钮透明度</span><input type="range" id="touchOp" min="0.2" max="1" step="0.05" value="0.6"><b id="touchOpV">0.6</b></div>
     <div class="row touchOnly"><span>按钮大小</span><input type="range" id="touchSz" min="0.6" max="1.6" step="0.05" value="1"><b id="touchSzV">1.0</b></div>
-    <div class="row touchOnly"><span>全屏</span><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="touchFs" checked> 进入游戏时自动全屏并锁定横屏</label></div>
+    <div class="row touchOnly"><span>全屏</span><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="touchFs" checked> <span id="touchFsLabel">进入游戏时尝试全屏</span></label></div>
+    <div class="row touchOnly"><label for="touchLeftFire">左开火键</label><input type="checkbox" id="touchLeftFire" checked><span class="touchSettingHelp">支持三指操作</span></div>
+    <div class="row touchOnly"><label for="touchLook">转向灵敏度</label><input type="range" id="touchLook" min="0.4" max="2.5" step="0.1" value="1"><b id="touchLookV">1.0</b></div>
     <div class="row touchOnly"><span>布局</span><div class="opt" id="btnTouchEdit">自定义按钮位置</div><div class="opt" id="btnTouchReset">恢复默认</div></div>
     <div id="touchHint" class="touchOnly" style="justify-content:center"></div>
     <div class="row" id="gmRow"><span>游戏模式</span><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="gameMode" checked> 开局时全屏并锁定键盘（防止 Ctrl+W 等快捷键误关页面）</label></div>
     <table id="keyTable">
       <tr><td>WASD</td><td>移动</td><td>鼠标</td><td>上下左右瞄准</td></tr>
-      <tr class="touchRow"><td>手机 / 平板</td><td colspan="3">横屏游玩：左半屏按住拖动 = 移动，其余空白区域拖动 = 转视角；右侧按钮开火 / 跳 / 蹲 / 换弹 / 开镜，右上角是暂停 / 购买 / 武器切换。按钮位置、大小、透明度都可以自定义</td></tr>
+      <tr class="touchRow"><td>手机 / 平板</td><td colspan="3">横屏游玩：左下模拟摇杆轻推慢走、推满跑动；右侧滑动瞄准，按住右开火键也能拖动瞄准，左开火键可用于三指操作。点击蹲下切换蹲姿；底部切换武器，连续点投掷物切换手雷种类。按钮位置、大小、透明度和转向灵敏度可在此调整。</td></tr>
       <tr><td>房间</td><td colspan="3">点击对战席位中的队伍标题、机器人或空席选择阵营，在角色预览下方选择外观；地图用大卡片左右箭头切换。点击训练场会沿用当前阵营与外观直接进入。机器人默认补位，房主可移除或加回，双方各至少 1 人即可开局；朋友中途加入先观战，下回合上场。</td></tr>
       <tr><td>阵亡后</td><td colspan="3">左键换队友 · 右键切换第一 / 第三人称 · E 接管观战中的机器人（仅单机）</td></tr>
       <tr><td>左键</td><td>射击 / 观战切换</td><td>空格</td><td>跳跃</td></tr>
@@ -345,12 +378,25 @@ const ovMsg = document.getElementById('ovMsg');
 let SW = 0, SH = 0, DPR = 1, renderScale = 1;   // renderScale：动态分辨率倍率（持续卡顿时自动下调，见 frame()）
 // 3D 场景限制到约 1080p 的像素预算；HUD 独立保留高 DPI，避免高分屏把片元/抗锯齿开销放大四倍。
 const WORLD_PIXEL_BUDGET = IS_TOUCH ? 1280 * 720 : 1920 * 1080;   // 手机端像素预算更低
+const mobileView = { x: 0, y: 0, width: innerWidth, height: innerHeight, left: 0, right: 0, top: 0, bottom: 0 };
+function readMobileViewport() {
+  const v = IS_TOUCH && window.visualViewport;
+  mobileView.x = v ? v.offsetLeft : 0; mobileView.y = v ? v.offsetTop : 0;
+  mobileView.width = Math.max(1, Math.round(v ? v.width : innerWidth)); mobileView.height = Math.max(1, Math.round(v ? v.height : innerHeight));
+  if (!IS_TOUCH) return;
+  const safe = getComputedStyle(document.getElementById('touchSafe'));
+  for (const edge of ['left', 'right', 'top', 'bottom']) mobileView[edge] = parseFloat(safe['padding' + edge[0].toUpperCase() + edge.slice(1)]) || 0;
+  const style = document.documentElement.style;
+  for (const [k, n] of [['x','x'],['y','y'],['w','width'],['h','height']]) style.setProperty('--view-' + k, mobileView[n] + 'px');
+}
 function resize() {
   // HUD 与 3D 的像素上限：高分屏上 2D HUD 每帧全屏清除 / 合成的开销也不小
-  DPR = Math.min(window.devicePixelRatio || 1, 1.5); SW = Math.max(1, innerWidth); SH = Math.max(1, innerHeight);
+  readMobileViewport();
+  DPR = Math.min(window.devicePixelRatio || 1, 1.5); SW = mobileView.width; SH = mobileView.height;
   const worldDPR = Math.min(DPR, Math.sqrt(WORLD_PIXEL_BUDGET / (SW * SH))) * renderScale;
-  glc.width = Math.max(1, (SW * worldDPR) | 0); glc.height = Math.max(1, (SH * worldDPR) | 0);
-  hud.width = (SW * DPR) | 0; hud.height = (SH * DPR) | 0;
+  const ww = Math.max(1, (SW * worldDPR) | 0), wh = Math.max(1, (SH * worldDPR) | 0), hw = (SW * DPR) | 0, hh = (SH * DPR) | 0;
+  if (glc.width !== ww) glc.width = ww; if (glc.height !== wh) glc.height = wh;
+  if (hud.width !== hw) hud.width = hw; if (hud.height !== hh) hud.height = hh;
 }
 addEventListener('resize', resize); resize();
 if (!gl) { ovMsg.textContent = '你的浏览器不支持 WebGL，无法运行本游戏。'; document.querySelector('[data-screen=setup]').appendChild(ovMsg); throw new Error('no webgl'); }
@@ -3525,12 +3571,13 @@ function playerUpdate(dt) {
   if (net.role !== 'client') actionTick(p, kind, dt);
   if (acting) cancelGrenadeHold(p);
   // 移动
-  const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+  const analog = IS_TOUCH && touchSt.joy, amount = analog ? touchSt.move.amount : 1;
+  const f = analog ? -touchSt.move.y : (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), s = analog ? touchSt.move.x : (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
   let wx = -Math.sin(p.yaw) * f + Math.cos(p.yaw) * s, wz = -Math.cos(p.yaw) * f - Math.sin(p.yaw) * s;
   const l = Math.hypot(wx, wz); if (l > 0) { wx /= l; wz /= l; }
   if (frozen || acting) wx = wz = 0;
   const walk = keys.ShiftLeft || keys.ShiftRight;
-  const ms = moveSpeed(p) * (walk ? 0.52 : 1) * (p.crouch ? 0.34 : 1);
+  const ms = moveSpeed(p) * (walk ? 0.52 : 1) * (p.crouch ? 0.34 : 1) * amount;
   if (jumpQueued && p.onGround && !frozen && !acting) { p.vy = JUMPV; p.onGround = false; }
   jumpQueued = false;
   physics(p, wx, wz, ms, dt);
@@ -4833,11 +4880,14 @@ function drawHUD() {
     for (const pass of [0, 1]) { hc.lineWidth = pass ? 2 : 4; hc.strokeStyle = pass ? '#5f5' : 'rgba(0,0,0,.55)'; hc.beginPath(); for (const l of lines) { hc.moveTo(l[0], l[1]); hc.lineTo(l[2], l[3]); } hc.stroke(); }
     if (hitMarker > 0) { hc.strokeStyle = '#fff'; hc.lineWidth = 2; hc.beginPath(); for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { hc.moveTo(cx + sx * 6, cy + sy * 6); hc.lineTo(cx + sx * 12, cy + sy * 12); } hc.stroke(); }
   }
+  if (IS_TOUCH) { hc.save(); hc.translate(mobileView.left + 4, mobileView.top + 4); hc.scale(.55 * touchScale(), .55 * touchScale()); }
   drawRadar(cam); txt(zoneAt((cam.who || p).x, (cam.who || p).z), 108, 216, 13, '#c8d9e6', 'center');
+  if (IS_TOUCH) hc.restore();
   const live = game.phase !== 'end', rangeMode = game.mode === 'range';
   if (rangeMode) drawRangeHUD(cx);
   // 顶部比分
   else {
+  if (IS_TOUCH) { hc.save(); hc.translate(cx, mobileView.top + 4); hc.scale(.72, .72); hc.translate(-cx,0); }
   hc.fillStyle = 'rgba(0,0,0,.55)'; hc.fillRect(cx - 150, 8, 300, 46);
   txt(String(game.score.CT), cx - 120, 42, 28, TCOL.CT, 'center'); txt(String(game.score.T), cx + 120, 42, 28, TCOL.T, 'center');
   if (bomb.state === 'planted' && live) txt('💣 ' + fmtTime(bomb.timer), cx, 41, 24, Math.sin(gtime * 10) > 0 ? '#ff4040' : '#ff9a9a', 'center');
@@ -4845,9 +4895,10 @@ function drawHUD() {
   for (const [team, sx] of [['CT', -1], ['T', 1]]) {
     const n = aliveCount(team), count = chars.filter(c => c.team === team).length; for (let i = 0; i < count; i++) { hc.fillStyle = i < n ? TCOL[team] : 'rgba(255,255,255,.15)'; hc.fillRect(cx + sx * (66 + i * 12) - 4, 58, 8, 12); }
   }
+  if (IS_TOUCH) hc.restore();
   }
   // 击杀信息
-  let ky = 30;
+  let ky = IS_TOUCH ? mobileView.top + 75 : 30;
   for (const k of killfeed) {
     hc.font = 'bold 14px system-ui,"Microsoft YaHei",sans-serif';
     const mid = ` [${k.w}${k.head ? ' · 爆头' : ''}] `, w1 = hc.measureText(k.k).width, w2 = hc.measureText(mid).width, w3 = hc.measureText(k.v).width;
@@ -4856,13 +4907,15 @@ function drawHUD() {
     txt(k.k, x0, ky, 14, TCOL[k.kt] || '#fff'); txt(mid, x0 + w1, ky, 14, k.head ? '#ff6' : '#ddd'); txt(k.v, x0 + w1 + w2, ky, 14, TCOL[k.vt]);
     ky += 26;
   }
-  drawMoney(p);
+  if (!IS_TOUCH) drawMoney(p);
   // 底部状态
   if (p.alive) {
+    const w = WPN[p.cur];
+    if (!IS_TOUCH) {
     hc.fillStyle = 'rgba(0,0,0,.45)'; hc.fillRect(14, SH - 62, 126, 48);
     txt('✚', 26, SH - 26, 26, p.hp > 25 ? '#eee' : '#f44'); txt(String(p.hp), 62, SH - 24, 32, p.hp > 25 ? '#eee' : '#f44');
-    if (!IS_TOUCH) drawInventory(p);   // 触屏用右上角的武器按钮高亮当前武器
-    const w = WPN[p.cur], AX = IS_TOUCH ? 290 : 0;   // 触屏：弹药面板左移，避开右下角的操作按钮
+    drawInventory(p);   // 手机使用底部武器按钮
+    const AX = 0;   // 手机血量与弹药使用底部紧凑控件显示
     hc.fillStyle = 'rgba(0,0,0,.45)'; hc.fillRect(SW - AX - 214, SH - 62, 200, 48);
     if (w.melee) txt('匕首', SW - AX - 30, SH - 26, 26, '#eee', 'right');
     else {
@@ -4870,16 +4923,17 @@ function drawHUD() {
       txt(String(am[0]), SW - AX - 100, SH - 24, 32, am[0] <= w.mag * 0.2 ? '#f55' : '#eee', 'right');
       txt('/ ' + am[1], SW - AX - 30, SH - 26, 18, '#bbb', 'right'); txt(w.name, SW - AX - 205, SH - 28, 14, '#aaa');
     }
+    }
     if (state === 'play' && !buyOpen && !isLocked()) txt('鼠标未锁定 · 点击画面继续操作', cx, SH - 215, 18, '#ffcc55', 'center');
-    if (p.grenadeHold) txt('准备投掷 · 松开' + (p.grenadeHold.button === 0 ? '左键远投' : '右键近投') + ' · 切枪取消', cx, SH - 120, 17, '#ffcc55', 'center');
-    else if (w.throwable && !buyOpen) txt(IS_TOUCH ? '按住「开火」远投 / 「近投」近投 · 松开投出' : '按住左键 / 右键准备 · 松开投出 · Ctrl 下蹲', cx, SH - 120, 15, '#bbd0de', 'center');
+    if (p.grenadeHold) txt(IS_TOUCH ? '松手投出 · 切枪取消' : '准备投掷 · 松开' + (p.grenadeHold.button === 0 ? '左键远投' : '右键近投') + ' · 切枪取消', cx, SH - 120, IS_TOUCH ? 12 : 17, '#ffcc55', 'center');
+    else if (w.throwable && !buyOpen) txt(IS_TOUCH ? '按住远投 / 近投，松手投出' : '按住左键 / 右键准备 · 松开投出 · Ctrl 下蹲', cx, SH - 120, 15, '#bbd0de', 'center');
     if (p.reload > 0) txt('换弹中…', cx, SH - 120, 18, '#ffcc55', 'center');
-    if (rangeMode) { if (!buyOpen) txt(IS_TOUCH ? `「购买」免费领武器 · 无限弹匣（${training.infMag ? '开' : '关'}） · ☰ 菜单` : `B 免费购买 · N 无限弹匣（${training.infMag ? '开' : '关'}） · K 重置统计 · Esc 菜单`, cx, SH - 150, 15, '#9f9', 'center'); }
-    else if (canBuyNow(p) && !buyOpen) txt(`按 B 购买装备（剩余 ${Math.ceil(game.buyT)} 秒）`, cx, SH - 150, 16, '#9f9', 'center');
+    if (rangeMode) { if (!buyOpen && !IS_TOUCH) txt(`B 免费购买 · N 无限弹匣（${training.infMag ? '开' : '关'}） · K 重置统计 · Esc 菜单`, cx, SH - 150, 15, '#9f9', 'center'); }
+    else if (canBuyNow(p) && !buyOpen) txt(IS_TOUCH ? `点购买 · 剩余 ${Math.ceil(game.buyT)} 秒` : `按 B 购买装备（剩余 ${Math.ceil(game.buyT)} 秒）`, cx, IS_TOUCH ? 82 + mobileView.top : SH - 150, IS_TOUCH ? 12 : 16, '#9f9', 'center');
     if (buyMsg.t > gtime) txt(buyMsg.s, cx, SH * 0.27 + 100, 18, '#f88', 'center');
     if (possessMsg.t > gtime) txt(possessMsg.s, cx, SH * 0.2, 26, '#ffd75a', 'center');
-    if (p.hasBomb) txt(siteAt(p.x, p.z) ? (IS_TOUCH ? '在炸弹点内 —— 按住「E」安放炸弹' : '在炸弹点内 —— 按住 E 安放炸弹') : '💣 你携带着炸弹', cx, SH - 90, 18, '#ffb347', 'center');
-    if (p.team === 'CT' && bomb.state === 'planted' && Math.hypot(p.x - bomb.x, p.z - bomb.z) < 1.8 && p.act <= 0 && live) txt(IS_TOUCH ? '按住「E」拆除炸弹' : '按住 E 拆除炸弹', cx, SH - 90, 18, '#8fd0ff', 'center');
+    if (p.hasBomb) txt(siteAt(p.x, p.z) ? (IS_TOUCH ? '按住「安放」安装炸弹' : '在炸弹点内 —— 按住 E 安放炸弹') : '💣 你携带着炸弹', cx, SH - 90, 18, '#ffb347', 'center');
+    if (p.team === 'CT' && bomb.state === 'planted' && Math.hypot(p.x - bomb.x, p.z - bomb.z) < 1.8 && p.act <= 0 && live) txt(IS_TOUCH ? '按住「拆弹」拆除炸弹' : '按住 E 拆除炸弹', cx, SH - 90, 18, '#8fd0ff', 'center');
     if (p.act > 0) {
       const tot = p.team === 'T' ? 3.2 : defuseTime(p), k = clamp(p.act / tot, 0, 1);
       hc.fillStyle = 'rgba(0,0,0,.6)'; hc.fillRect(cx - 150, cy + 60, 300, 18); hc.fillStyle = p.team === 'T' ? '#ffb347' : '#6fa8ff'; hc.fillRect(cx - 148, cy + 62, 296 * k, 14);
@@ -4894,14 +4948,14 @@ function drawHUD() {
       hc.fillStyle = 'rgba(0,0,0,.5)'; hc.fillRect(cx - 250, SH - 78, 500, 58);
       txt(`观战：${s.name}  ❤ ${s.hp}  ${sw ? sw.name : ''}${am}  ·  ${specView === 'first' ? '第一人称' : '第三人称'}`, cx, SH - 50, 19, TCOL[s.team], 'center');
       txt(IS_TOUCH ? '「换人」切换对象  ·  「视角」切换第一 / 第三人称' : '左键切换对象  ·  右键切换第一 / 第三人称', cx, SH - 30, 12, '#bbb', 'center', false);
-      if (s.bot && canPossess()) txt(IS_TOUCH ? '点「E」接管该机器人' : '按 E 接管该机器人', cx, SH - 100, 22, '#ffd75a', 'center');
+      if (s.bot && canPossess()) txt(IS_TOUCH ? '点「接管」接管该机器人' : '按 E 接管该机器人', cx, SH - 100, 22, '#ffd75a', 'center');
     }
   }
   // 横幅
   if (game.bannerT > 0) {
     hc.globalAlpha = clamp(game.bannerT, 0, 1);
-    txt(game.banner, cx, SH * 0.27, 40, game.phase === 'end' ? (game.banner.startsWith(TEAMNAME[p.team]) ? '#7f7' : '#f77') : '#ffd75a', 'center');
-    if (game.bannerSub) txt(game.bannerSub, cx, SH * 0.27 + 32, 18, '#eee', 'center');
+    txt(game.banner, cx, SH * 0.27, IS_TOUCH ? 24 : 40, game.phase === 'end' ? (game.banner.startsWith(TEAMNAME[p.team]) ? '#7f7' : '#f77') : '#ffd75a', 'center');
+    if (game.bannerSub && !IS_TOUCH) txt(game.bannerSub, cx, SH * 0.27 + 32, 18, '#eee', 'center');
     hc.globalAlpha = 1;
   }
   if (game.phase === 'freeze' && !rangeMode) txt(`准备阶段 ${Math.ceil(game.timer)}`, cx, SH * 0.27 + 64, 20, '#ccc', 'center');
@@ -4912,10 +4966,12 @@ function drawHUD() {
 // 训练场 HUD：顶部统计面板、靶距标签、命中飘字
 function drawRangeHUD(cx) {
   const st = training.stats || newRangeStats(), acc = st.shots ? Math.round(st.hits / st.shots * 100) : 0, hp = st.hits ? Math.round(st.heads / st.hits * 100) : 0;
+  if (IS_TOUCH) { hc.save(); hc.translate(cx, mobileView.top + 4); hc.scale(.62, .62); hc.translate(-cx,0); }
   hc.fillStyle = 'rgba(0,0,0,.55)'; hc.fillRect(cx - 230, 8, 460, 58);
   txt(`射击 ${st.shots}   命中 ${st.hits}   命中率 ${acc}%   爆头 ${st.heads}（${hp}%）   击倒 ${st.downs}`, cx, 32, 16, '#fff', 'center');
   txt(st.last ? '上一枪：' + st.last : '射击靶子查看伤害、部位与距离', cx, 54, 14, st.last ? '#ffd75a' : '#aaa', 'center', false);
   if (training.infMag) txt('无限弹匣', cx + 222, 54, 12, '#8fd0ff', 'right');
+  if (IS_TOUCH) hc.restore();
   // 靶距标签：近处（≤30 米）总显示；远处的靶子挤在画面中间，只给准星附近的那个显示，避免文字重叠
   let farT = null, farD = 28;
   for (const t of training.targets) { const sp = project([t.x, 2.05, t.z]); if (sp && Math.hypot(t.x - player.x, t.z - player.z) > 30 && Math.abs(sp[0] - cx) < farD) { farD = Math.abs(sp[0] - cx); farT = t; } }
@@ -6655,229 +6711,319 @@ addEventListener('mousemove', e => {
 });
 
 // ======================= 触屏控制（手机 / 平板） =======================
-// 左半屏按下出现浮动摇杆（移动），其余区域拖动 = 转视角，右侧是操作按钮。用 Touch Events 并 preventDefault，避免浏览器合成鼠标事件导致重复触发；
-// 每个手指按 identifier 单独跟踪（可以一边摇杆一边拖视角一边按开火）。手机上不使用指针锁定，见 isLocked()
-const TOUCH_LOOK_K = 2.4;   // 触屏拖动 1 像素相当于鼠标的倍数
-const touchSt = { joy: null, look: new Map(), btn: new Map(), crouch: false };
+// 默认双拇指布局，左开火键兼容三指；右开火可拖动瞄准。坐标统一相对实际可见视口。
+const TOUCH_LOOK_K = 2.4;
+const touchSt = { joy: null, look: new Map(), btn: new Map(), crouch: false, move: { x: 0, y: 0, amount: 0 } };
 const touchEls = {};
-// ---- 触控布局：位置 / 大小 / 透明度可自定义，存 localStorage ----
-// 键: [元素 id, 宽, 高, 默认中心 x（负数 = 距右边）, 默认中心 y（负数 = 距下边）, 字号系数]。默认布局以右拇指为中心成弧形：开火最大、跳在其正上方、开镜 / 换弹在左侧，其余不常用的越往外
-// 默认高度基准 375（手机横屏）。保存的自定义位置用屏幕比例，换屏幕 / 旋转后仍大致在原处
+// [元素、宽、高、中心 x、中心 y、字号比例、横向锚点]；负数从右 / 下计算。
 const TOUCH_BTNS = {
-  fire: ['tFire', 86, 86, -74, -90, 0.24], jump: ['tJump', 56, 56, -62, -196, 0.26], scope: ['tScope', 50, 50, -168, -70, 0.26],
-  reload: ['tReload', 46, 46, -160, -148, 0.26], crouch: ['tCrouch', 44, 44, -236, -118, 0.28], near: ['tNear', 50, 50, -170, -212, 0.26],
-  use: ['tUse', 54, 54, -244, -182, 0.36], pause: ['tPause', 40, 32, -28, 26, 0.4], buy: ['tBuy', 52, 32, -80, 26, 0.38],
-  w5: ['tW5', 38, 30, -26, 66, 0.4], w4: ['tW4', 38, 30, -68, 66, 0.4], w3: ['tW3', 38, 30, -110, 66, 0.4], w2: ['tW2', 38, 30, -152, 66, 0.4], w1: ['tW1', 38, 30, -194, 66, 0.4],
-  inf: ['tInf', 58, 28, -40, 106, 0.4], reset: ['tReset', 46, 28, -104, 106, 0.4],
+  joy: ['tJoyBase', 120, 120, 94, -94, .2],
+  fireLeft: ['tFireLeft', 58, 58, 64, 157, .2], fire: ['tFire', 82, 82, -69, -157, .22],
+  scope: ['tScope', 56, 56, -169, -197, .22], jump: ['tJump', 56, 56, -37, -76, .22],
+  crouch: ['tCrouch', 54, 54, -101, -38, .22], reload: ['tReload', 52, 52, -169, -121, .22],
+  near: ['tNear', 50, 50, -242, -198, .22], use: ['tUse', 60, 60, -246, -118, .22],
+  pause: ['tPause', 42, 38, -27, 26, .25], buy: ['tBuy', 54, 38, -84, 26, .25],
+  inf: ['tInf', 68, 38, -54, 82, .2], reset: ['tReset', 56, 38, -132, 82, .22],
+  w1: ['tW1', 84, 44, -96, -29, .23, 'center'], w2: ['tW2', 76, 44, -10, -29, .23, 'center'],
+  w3: ['tW3', 46, 44, 56, -29, .23, 'center'], w4: ['tW4', 64, 44, 118, -29, .23, 'center'],
 };
-const TOUCH_OP_DEF = 0.6;
-const touchCfg = { op: TOUCH_OP_DEF, gs: 1, fs: true, pos: {} };
+const TOUCH_OP_DEF = .65;
+const touchCfg = { version: 2, op: TOUCH_OP_DEF, gs: 1, fs: true, look: 1, leftFire: true, pos: {} };
 if (IS_TOUCH) try {
-  const s = JSON.parse(localStorage.getItem('fpsCsTouch') || '{}');
-  if (Number.isFinite(s.op)) touchCfg.op = clamp(s.op, 0.2, 1);
-  if (Number.isFinite(s.gs)) touchCfg.gs = clamp(s.gs, 0.6, 1.6);
+  // 新布局单独保存；旧自定义布局保留在原来的存储键中。
+  const s = JSON.parse(localStorage.getItem('fpsCsTouchV2') || '{}');
+  if (Number.isFinite(s.op)) touchCfg.op = clamp(s.op, .2, 1);
+  if (Number.isFinite(s.gs)) touchCfg.gs = clamp(s.gs, .6, 1.6);
+  if (Number.isFinite(s.look)) touchCfg.look = clamp(s.look, .4, 2.5);
   if (typeof s.fs === 'boolean') touchCfg.fs = s.fs;
-  if (s.pos && typeof s.pos === 'object') for (const k in TOUCH_BTNS) { const o = s.pos[k]; if (o && typeof o === 'object') { const v = {}; if (Number.isFinite(o.x) && Number.isFinite(o.y)) { v.x = clamp(o.x, 0.02, 0.98); v.y = clamp(o.y, 0.02, 0.98); } if (Number.isFinite(o.s)) v.s = clamp(o.s, 0.5, 2.5); touchCfg.pos[k] = v; } }
-} catch (e) { /* 没有存档或无法访问 localStorage，用默认 */ }
-function touchSave() { try { localStorage.setItem('fpsCsTouch', JSON.stringify(touchCfg)); } catch (e) { /* 隐私模式等：只在本次有效 */ } }
+  if (typeof s.leftFire === 'boolean') touchCfg.leftFire = s.leftFire;
+  if (s.pos && typeof s.pos === 'object') for (const k in TOUCH_BTNS) {
+    const p = s.pos[k]; if (!p || typeof p !== 'object') continue;
+    const o = {};
+    if (Number.isFinite(p.x) && Number.isFinite(p.y)) { o.x = clamp(p.x, 0, 1); o.y = clamp(p.y, 0, 1); }
+    if (Number.isFinite(p.s)) o.s = clamp(p.s, .5, 2.5);
+    touchCfg.pos[k] = o;
+  }
+} catch (e) { /* 无存档或隐私模式：使用默认布局 */ }
+function touchSave() { try { localStorage.setItem('fpsCsTouchV2', JSON.stringify(touchCfg)); } catch (e) {} }
+function touchBounds() {
+  const v = mobileView;
+  return { x: v.left + 8, y: v.top + 8, w: Math.max(1, v.width - v.left - v.right - 16), h: Math.max(1, v.height - v.top - v.bottom - 16) };
+}
+function touchScale() { const b = touchBounds(); return clamp(Math.min(b.w / 812, b.h / 375), .65, 1.25); }
+function touchSize(k) {
+  const b = TOUCH_BTNS[k], o = touchCfg.pos[k], rect = touchBounds(), s = ((o && o.s) || 1) * touchCfg.gs * touchScale();
+  const minimum = k === 'joy' ? 100 : k === 'fire' ? 64 : k === 'fireLeft' ? 48 : ['jump','scope','reload','crouch','near','use'].includes(k) ? 44 : 36;
+  return [Math.min(rect.w, Math.max(minimum, b[1] * s)), Math.min(rect.h, Math.max(minimum, b[2] * s))];
+}
 function touchCenter(k) {
-  const b = TOUCH_BTNS[k], o = touchCfg.pos[k], W = innerWidth, H = innerHeight;
-  if (o && Number.isFinite(o.x)) return [o.x * W, o.y * H];
-  return [b[3] < 0 ? W + b[3] : b[3], b[4] < 0 ? H + b[4] : b[4]];
+  const b = TOUCH_BTNS[k], o = touchCfg.pos[k], rect = touchBounds(), scale = touchScale(), [w,h] = touchSize(k);
+  const x = o && Number.isFinite(o.x) ? o.x * rect.w : b[6] === 'center' ? rect.w / 2 + b[3] * scale : b[3] < 0 ? rect.w + b[3] * scale : b[3] * scale;
+  const y = o && Number.isFinite(o.y) ? o.y * rect.h : b[4] < 0 ? rect.h + b[4] * scale : b[4] * scale;
+  return [rect.x + clamp(x, w / 2, rect.w - w / 2), rect.y + clamp(y, h / 2, rect.h - h / 2)];
+}
+function touchPlaceJoystick(x, y) {
+  const [w,h] = touchSize('joy'); touchEls.base.style.left = (x - w / 2) + 'px'; touchEls.base.style.top = (y - h / 2) + 'px';
 }
 function touchApplyLayout() {
   touchEls.root.style.setProperty('--op', touchCfg.op);
   for (const k in TOUCH_BTNS) {
-    const b = TOUCH_BTNS[k], el = document.getElementById(b[0]), o = touchCfg.pos[k], s = ((o && o.s) || 1) * touchCfg.gs, w = b[1] * s, h = b[2] * s, c = touchCenter(k);
-    el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = (c[0] - w / 2) + 'px'; el.style.top = (c[1] - h / 2) + 'px'; el.style.right = el.style.bottom = 'auto'; el.style.fontSize = (Math.min(w, h) * b[5]) + 'px';
+    const b = TOUCH_BTNS[k], el = document.getElementById(b[0]), [w,h] = touchSize(k), c = touchCenter(k);
+    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (c[0] - w/2) + 'px', top: (c[1] - h/2) + 'px', right: 'auto', bottom: 'auto', fontSize: Math.max(10, Math.min(w,h)*b[5]) + 'px' });
   }
+  touchEls.root.classList.toggle('noLeftFire', !touchCfg.leftFire);
+  document.getElementById('tCombatInfo').style.bottom = (mobileView.bottom + 8 + 62 * touchScale()) + 'px';
 }
 function touchSettingsUI() {
-  document.getElementById('touchOp').value = touchCfg.op; document.getElementById('touchOpV').textContent = touchCfg.op.toFixed(2);
-  document.getElementById('touchSz').value = touchCfg.gs; document.getElementById('touchSzV').textContent = touchCfg.gs.toFixed(2);
-  document.getElementById('touchFs').checked = touchCfg.fs;
+  for (const [key,id] of [['op','touchOp'],['gs','touchSz'],['look','touchLook']]) { document.getElementById(id).value = touchCfg[key]; document.getElementById(id+'V').textContent = touchCfg[key].toFixed(key === 'op' ? 2 : 1); }
+  document.getElementById('touchFs').checked = touchCfg.fs; document.getElementById('touchLeftFire').checked = touchCfg.leftFire;
 }
-// 编辑模式：隐藏菜单、显示全部按钮，点选后拖动改位置，顶部工具条改大小 / 透明度
+const TOUCH_ICONS = {
+  fire: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>',
+  jump: '<path d="m5 10 7-7 7 7M12 3v14M5 21h14"/>',
+  crouch: '<circle cx="14" cy="4" r="2"/><path d="m13 8-5 5 5 3-5 5M12 9l5 4h4M8 13H4m9 3 5 5"/>',
+  scope: '<circle cx="12" cy="12" r="8"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/>',
+  reload: '<path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/>',
+  use: '<path d="M8 12V5a2 2 0 0 1 4 0v7-4a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v5l-4 5H9l-6-7a2 2 0 0 1 3-2l2 2"/>',
+  near: '<path d="M3 18c4-10 11-10 18 0m-4-1 4 1-1-4M3 21h18"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>', buy: '<path d="M3 8h18v13H3zM8 8V5a4 4 0 0 1 8 0v3"/>',
+  w1: '<path d="M2 9h15V7h3v3h3M2 9v6l4-3h4l2 7h4l-2-7h6M6 7v2"/>',
+  w2: '<path d="M3 7h18v5H11l-2 8H4l2-9H3z"/>',
+  w3: '<path d="M5 20 20 4c0 7-4 10-10 12M5 12l7 7M3 21l4-4"/>',
+  w4: '<path d="M10 3h5v4h-5zM15 4h4l2 4"/><rect x="6" y="7" width="12" height="15" rx="5"/><path d="M6 12h12M6 17h12M12 7v15"/>',
+  inf: '<path d="M12 12C7 2 0 7 3 13s7 3 9-1c5-10 12-5 9 1s-7 3-9-1"/>', reset: '<path d="M4 10a8 8 0 1 1 0 6M4 4v6h6"/>',
+};
+function touchLabel(k, text) {
+  const el = document.getElementById(TOUCH_BTNS[k][0]);
+  if (el.dataset.label === text) return;
+  el.dataset.label = text; el.querySelector('.touchLabel').textContent = text; el.setAttribute('aria-label', text);
+}
 let touchEdit = false, touchSel = null, touchDrag = null;
 function touchSelect(k) {
   touchSel = k;
   for (const kk in TOUCH_BTNS) document.getElementById(TOUCH_BTNS[kk][0]).classList.toggle('esel', kk === k);
-  document.getElementById('tEditSel').textContent = k ? '已选：' + document.getElementById(TOUCH_BTNS[k][0]).textContent + '（拖动改位置，下方「按钮 ±」改大小）' : '点选按钮后拖动到想要的位置；不选中时「按钮 ±」调整全部按钮';
+  document.getElementById('tEditSel').textContent = k ? '拖动调整位置 · ' + (k === 'joy' ? '移动摇杆' : document.getElementById(TOUCH_BTNS[k][0]).dataset.label) : '点选并拖动按钮或摇杆，调整后点完成';
 }
 function touchEditEnter() {
-  touchEdit = true; touchShown = true; ov.classList.add('hidden');
+  touchReleaseAll(); touchEdit = true; touchShown = true; ov.classList.add('hidden');
   touchEls.root.classList.remove('hidden'); touchEls.root.classList.add('edit'); document.getElementById('tEditBar').classList.remove('hidden');
   touchSelect(null); touchApplyLayout();
 }
 function touchEditExit() {
   touchEdit = false; touchDrag = null; touchEls.root.classList.remove('edit'); document.getElementById('tEditBar').classList.add('hidden');
-  touchSelect(null); touchSave(); touchSettingsUI(); showScreen('settings');
+  touchSelect(null); touchSave(); touchSettingsUI(); touchReleaseAll(); showScreen('settings');
 }
 function touchEditStart(e) {
+  if (touchDrag) return;
   for (const t of e.changedTouches) {
-    const el = t.target.closest ? t.target.closest('[data-k]') : null;
-    if (!el) { touchSelect(null); continue; }
-    const k = el.dataset.k, c = touchCenter(k); touchSelect(k); touchDrag = { id: t.identifier, k, dx: t.clientX - c[0], dy: t.clientY - c[1] };
+    const el = t.target.closest && t.target.closest('[data-k]'); if (!el) { touchSelect(null); continue; }
+    const k = el.dataset.k, c = touchCenter(k), p = touchPoint(t); touchSelect(k); touchDrag = { id: t.identifier, k, dx: p.x - c[0], dy: p.y - c[1] }; break;
   }
 }
 function touchEditMove(e) {
   if (!touchDrag) return;
+  const rect = touchBounds();
   for (const t of e.changedTouches) if (t.identifier === touchDrag.id) {
-    const o = touchCfg.pos[touchDrag.k] || (touchCfg.pos[touchDrag.k] = {});
-    o.x = clamp(t.clientX - touchDrag.dx, 20, innerWidth - 20) / innerWidth; o.y = clamp(t.clientY - touchDrag.dy, 20, innerHeight - 20) / innerHeight; touchApplyLayout();
+    const o = touchCfg.pos[touchDrag.k] || (touchCfg.pos[touchDrag.k] = {}), p = touchPoint(t);
+    o.x = clamp((p.x - touchDrag.dx - rect.x) / rect.w, 0, 1); o.y = clamp((p.y - touchDrag.dy - rect.y) / rect.h, 0, 1); touchApplyLayout();
   }
 }
 function touchEditEnd(e) { for (const t of e.changedTouches) if (touchDrag && t.identifier === touchDrag.id) { touchDrag = null; touchSave(); } }
+function touchResetLayout() { touchCfg.pos = {}; touchCfg.gs = 1; touchCfg.op = TOUCH_OP_DEF; touchReleaseAll(); touchApplyLayout(); touchSave(); touchSettingsUI(); }
 function touchEditAction(a) {
   if (a === 'done') { touchEditExit(); return; }
-  if (a === 'reset') { touchCfg.pos = {}; touchCfg.gs = 1; touchCfg.op = TOUCH_OP_DEF; touchSelect(null); }
-  else if (a === 'inc' || a === 'dec') {
-    const d = a === 'inc' ? 0.1 : -0.1;
-    if (touchSel) { const o = touchCfg.pos[touchSel] || (touchCfg.pos[touchSel] = {}); o.s = clamp(Math.round(((o.s || 1) + d) * 10) / 10, 0.5, 2.5); }
-    else touchCfg.gs = clamp(Math.round((touchCfg.gs + d) * 100) / 100, 0.6, 1.6);
-  } else if (a === 'opp' || a === 'opm') touchCfg.op = clamp(Math.round((touchCfg.op + (a === 'opp' ? 0.1 : -0.1)) * 100) / 100, 0.2, 1);
+  if (a === 'reset') { touchResetLayout(); touchSelect(null); return; }
+  if (a === 'inc' || a === 'dec') {
+    const d = a === 'inc' ? .1 : -.1;
+    if (touchSel) { const o = touchCfg.pos[touchSel] || (touchCfg.pos[touchSel] = {}); o.s = clamp(Math.round(((o.s || 1) + d)*10)/10, .5, 2.5); }
+    else touchCfg.gs = clamp(Math.round((touchCfg.gs+d)*10)/10, .6, 1.6);
+  } else if (a === 'opp' || a === 'opm') touchCfg.op = clamp(Math.round((touchCfg.op + (a === 'opp' ? .1 : -.1))*100)/100, .2, 1);
   touchApplyLayout(); touchSave(); touchSettingsUI();
 }
-// 手机浏览器全屏：Android Chrome 等支持 Fullscreen API（必须在手势里调用），全屏后再锁定横屏；iPhone Safari 没有网页全屏，只能“添加到主屏幕”后从图标打开
+// 全屏按能力检测；不支持或被拒绝时继续按可见视口游玩，不反复打断菜单。
 let touchFsAt = 0;
-function touchLockLandscape() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* 不支持就算了 */ } }
+function touchStandalone() { return !!navigator.standalone || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches); }
+function touchLockLandscape() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
 function touchFullscreen() {
-  if (!IS_TOUCH || !touchCfg.fs || touchEdit) return;
+  if (!IS_TOUCH || !touchCfg.fs || touchEdit || state !== 'play') return;
   const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
-  if (!rq || document.fullscreenElement || document.webkitFullscreenElement) return;
+  if (touchStandalone() || document.fullscreenElement || document.webkitFullscreenElement) return;
+  if (!rq) return;
   const now = performance.now(); if (now < touchFsAt) return; touchFsAt = now + 3000;
-  try { const r = rq.call(el, { navigationUI: 'hide' }); if (r && r.then) r.then(touchLockLandscape, () => {}); else touchLockLandscape(); } catch (e) { /* 被拒绝：下次手势再试 */ }
+  try { const result = rq.call(el, { navigationUI: 'hide' }); if (result && result.then) result.then(touchLockLandscape, () => {}); else touchLockLandscape(); } catch (e) {}
 }
 function touchPress(k, down) {
   const p = player; if (!p) return;
-  if (!p.alive) {   // 阵亡：开火 = 换队友，开镜 = 切视角，E = 接管机器人
+  if (k === 'fireLeft') k = 'fire';
+  if (!p.alive) {
     if (!down) return;
-    if (k === 'fire') specIdx++; else if (k === 'scope') toggleSpecView(); else if (k === 'use') possessSpectated();
-    else if (k === 'pause') pauseGame();
+    if (k === 'fire') specIdx++; else if (k === 'scope') toggleSpecView(); else if (k === 'use') possessSpectated(); else if (k === 'pause') pauseGame();
     return;
   }
   switch (k) {
     case 'fire':
       if (WPN[p.cur].throwable) { if (down) beginGrenadeHold(p, 0); else releaseGrenadeHold(p, 0); }
-      else { mouseDown = down; if (down) triggerFresh = true; }
-      break;
+      else { mouseDown = down; if (down) triggerFresh = true; } break;
     case 'near': if (down) beginGrenadeHold(p, 2); else releaseGrenadeHold(p, 2); break;
     case 'jump': if (down) jumpQueued = true; break;
-    case 'crouch': if (down) { touchSt.crouch = !touchSt.crouch; keys.ControlLeft = touchSt.crouch; touchEls.crouch.classList.toggle('on', touchSt.crouch); } break;
+    case 'crouch': if (down) { touchSt.crouch = !touchSt.crouch; keys.ControlLeft = touchSt.crouch; } break;
     case 'reload': if (down) startReload(p); break;
     case 'scope': if (WPN[p.cur].melee) mouse2Down = down; else if (down) toggleScope(p); break;
     case 'use': keys.KeyE = down; break;
     case 'buy': if (down) setBuyOpen(!buyOpen); break;
     case 'pause': if (down) pauseGame(); break;
-    case 'inf': if (down && game.mode === 'range') { training.infMag = !training.infMag; showBuyMsg(training.infMag ? '无限弹匣：开' : '无限弹匣：关'); } break;
+    case 'inf': if (down && game.mode === 'range') training.infMag = !training.infMag; break;
     case 'reset': if (down && game.mode === 'range') { training.stats = newRangeStats(); training.pops = []; buildTargets(); showBuyMsg('统计已重置'); } break;
     case 'w1': case 'w2': case 'w3': case 'w4': if (down) { const n = +k[1]; if (n === 4) cycleGrenade(p); else switchWeapon(p, n === 3 ? 'knife' : p.inv[n]); } break;
   }
 }
+function touchJoyReset() {
+  touchSt.joy = null; touchSt.move.x = touchSt.move.y = touchSt.move.amount = 0;
+  keys.KeyW = keys.KeyA = keys.KeyS = keys.KeyD = false;
+  if (touchEls.base) { touchEls.base.classList.remove('act'); touchPlaceJoystick(...touchCenter('joy')); touchEls.knob.style.transform = ''; }
+}
 function touchReleaseAll() {
-  for (const [, b] of touchSt.btn) touchPress(b.k, false);
-  touchSt.btn.clear(); touchSt.look.clear(); touchSt.joy = null;
-  keys.KeyW = keys.KeyA = keys.KeyS = keys.KeyD = keys.KeyE = keys.ControlLeft = false; mouseDown = mouse2Down = false; touchSt.crouch = false;
+  // 系统取消 / 切后台只取消操作，不能当作松手投出手雷。
+  cancelGrenadeHold(player); touchSt.btn.clear(); touchSt.look.clear(); touchJoyReset();
+  keys.KeyE = keys.ControlLeft = false; mouseDown = mouse2Down = triggerFresh = jumpQueued = false; touchSt.crouch = false;
   if (touchEls.crouch) touchEls.crouch.classList.remove('on');
   for (const el of document.querySelectorAll('#touch .down')) el.classList.remove('down');
-  if (touchEls.base) { touchEls.base.classList.remove('act'); touchEls.base.style.left = '100px'; touchEls.base.style.top = (innerHeight - 100) + 'px'; touchEls.knob.style.transform = ''; }
 }
 function touchJoyUpdate(x, y) {
-  const j = touchSt.joy, R = 56; let dx = x - j.ox, dy = y - j.oy; const len = Math.hypot(dx, dy);
-  if (len > R) { dx *= R / len; dy *= R / len; }
+  const j = touchSt.joy, R = touchSize('joy')[0] * .36; let dx = x - j.ox, dy = y - j.oy;
+  const len = Math.hypot(dx,dy), amount = clamp((len/R - .12)/.88, 0, 1);
+  if (len > R) { dx *= R/len; dy *= R/len; }
   touchEls.knob.style.transform = `translate(${dx}px,${dy}px)`;
-  const nx = dx / R, ny = dy / R, T = 0.32;
-  keys.KeyW = ny < -T; keys.KeyS = ny > T; keys.KeyA = nx < -T; keys.KeyD = nx > T;
+  touchSt.move.x = len && amount ? (x-j.ox)/len : 0; touchSt.move.y = len && amount ? (y-j.oy)/len : 0; touchSt.move.amount = amount;
+}
+function touchPoint(t) { return { x: t.clientX - mobileView.x, y: t.clientY - mobileView.y }; }
+function touchHeld(k) { for (const b of touchSt.btn.values()) if ((b.k === 'fireLeft' ? 'fire' : b.k) === k) return true; return false; }
+function touchAim(dx, dy) {
+  if (state !== 'play' || buyOpen || !player) return;
+  const k = cfg.sens * .0011 * viewFov()/FOV * TOUCH_LOOK_K * touchCfg.look / touchScale();
+  player.yaw -= dx*k; player.pitch = clamp(player.pitch - dy*k, -1.55, 1.55);
+  swayX = clamp(swayX - dx*.00006, -.03, .03); swayY = clamp(swayY - dx*.0002, -.08, .08); swayP = clamp(swayP + dy*.00015, -.05, .05);
 }
 if (IS_TOUCH) {
   const root = document.getElementById('touch');
-  touchEls.root = root; touchEls.base = document.getElementById('tJoyBase'); touchEls.knob = document.getElementById('tJoyKnob'); touchEls.crouch = document.getElementById('tCrouch');
-  touchEls.rotate = document.getElementById('tRotate');
+  Object.assign(touchEls, { root, base: document.getElementById('tJoyBase'), knob: document.getElementById('tJoyKnob'), crouch: document.getElementById('tCrouch'), rotate: document.getElementById('tRotate') });
+  touchEls.base.dataset.k = 'joy'; touchEls.base.style.pointerEvents = 'auto';
+  for (const k in TOUCH_BTNS) if (k !== 'joy') {
+    const el = document.getElementById(TOUCH_BTNS[k][0]), text = el.textContent;
+    el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TOUCH_ICONS[k === 'fireLeft' ? 'fire' : k] + '</svg><span class="touchLabel"></span>';
+    touchLabel(k,text); el.setAttribute('role','button'); el.tabIndex = 0;
+  }
   document.getElementById('gameMode').checked = false;
   touchApplyLayout(); touchSettingsUI();
-  { const el = document.documentElement, canFs = !!(el.requestFullscreen || el.webkitRequestFullscreen), standalone = navigator.standalone || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches);
-    document.getElementById('touchHint').textContent = standalone ? '' : canFs ? '' : '这个浏览器不支持网页全屏（iPhone Safari 就是这样）：请用「分享 → 添加到主屏幕」，之后从主屏幕图标打开就没有地址栏了。'; }
-  document.getElementById('touchOp').addEventListener('input', e => { touchCfg.op = +e.target.value; touchApplyLayout(); touchSave(); touchSettingsUI(); });
-  document.getElementById('touchSz').addEventListener('input', e => { touchCfg.gs = +e.target.value; touchApplyLayout(); touchSave(); touchSettingsUI(); });
-  document.getElementById('touchFs').addEventListener('change', e => { touchCfg.fs = e.target.checked; touchSave(); if (touchCfg.fs) touchFullscreen(); });
+  const el = document.documentElement, canFs = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  document.getElementById('touchFs').disabled = !canFs || touchStandalone();
+  document.getElementById('touchFsLabel').textContent = touchStandalone() ? '已从主屏幕打开' : canFs ? '进入游戏时尝试全屏' : '当前浏览器不支持网页全屏';
+  document.getElementById('touchHint').textContent = '按钮自动适配可见区域和安全区。轻推摇杆慢走，右开火键按住可拖动瞄准。';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  document.getElementById('mobileBrowserNote').classList.toggle('hidden', !ios || touchStandalone());
+  document.getElementById('dismissMobileNote').addEventListener('click', () => document.getElementById('mobileBrowserNote').classList.add('hidden'));
+  for (const [key,id] of [['op','touchOp'],['gs','touchSz'],['look','touchLook']]) document.getElementById(id).addEventListener('input', e => { touchCfg[key] = +e.target.value; touchApplyLayout(); touchSave(); touchSettingsUI(); });
+  document.getElementById('touchLeftFire').addEventListener('change', e => { touchCfg.leftFire = e.target.checked; touchApplyLayout(); touchSave(); });
+  document.getElementById('touchFs').addEventListener('change', e => { touchCfg.fs = e.target.checked; touchSave(); });
   document.getElementById('btnTouchEdit').addEventListener('click', touchEditEnter);
-  document.getElementById('btnTouchReset').addEventListener('click', () => { touchCfg.pos = {}; touchCfg.gs = 1; touchCfg.op = TOUCH_OP_DEF; touchApplyLayout(); touchSave(); touchSettingsUI(); });
-  document.getElementById('tEditBar').addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.ed; if (a) touchEditAction(a); });
-  document.addEventListener('click', touchFullscreen, true);   // 第一次点任何菜单按钮就尝试全屏
-  const keyOf = el => { const b = el && el.closest ? el.closest('[data-k]') : null; return b ? b.dataset.k : null; };
+  document.getElementById('btnTouchReset').addEventListener('click', touchResetLayout);
+  document.getElementById('tEditBar').addEventListener('click', e => { const b = e.target.closest('[data-ed]'); if (b) touchEditAction(b.dataset.ed); });
+  root.addEventListener('keydown', e => {
+    if (touchEdit || state !== 'play' || buyOpen || !['Space','Enter'].includes(e.code)) return;
+    const el = e.target.closest('[data-k]'); if (!el || el.dataset.k === 'joy') return;
+    e.preventDefault(); e.stopPropagation(); if (!e.repeat) touchPress(el.dataset.k,true);
+  });
+  root.addEventListener('keyup', e => {
+    if (!['Space','Enter'].includes(e.code)) return;
+    const el = e.target.closest('[data-k]'); if (!el || el.dataset.k === 'joy') return;
+    e.preventDefault(); e.stopPropagation(); touchPress(el.dataset.k,false);
+  });
   root.addEventListener('touchstart', e => {
-    e.preventDefault();
-    if (touchEdit) { touchEditStart(e); return; }
+    e.preventDefault(); if (touchEdit) { touchEditStart(e); return; }
+    if (state !== 'play' || buyOpen) return;
+    touchFullscreen();
     for (const t of e.changedTouches) {
-      const k = keyOf(t.target);
-      if (k) { const el = t.target.closest('[data-k]'); touchSt.btn.set(t.identifier, { k, el }); if (k !== 'crouch') el.classList.add('down'); touchPress(k, true); continue; }
-      if (!touchSt.joy && t.clientX < innerWidth * 0.42 && t.clientY > innerHeight * 0.25) {
-        touchSt.joy = { id: t.identifier, ox: t.clientX, oy: t.clientY };
-        touchEls.base.style.left = t.clientX + 'px'; touchEls.base.style.top = t.clientY + 'px'; touchEls.base.classList.add('act'); touchJoyUpdate(t.clientX, t.clientY);
-      } else touchSt.look.set(t.identifier, { x: t.clientX, y: t.clientY });
+      if (state !== 'play' || buyOpen) break;
+      const el = t.target.closest && t.target.closest('[data-k]'), k = el && el.dataset.k, p = touchPoint(t);
+      if (k && k !== 'joy') {
+        const logical = k === 'fireLeft' ? 'fire' : k, held = touchHeld(logical);
+        touchSt.btn.set(t.identifier, { k, el }); el.classList.add('down');
+        if (k === 'fire' || k === 'near') touchSt.look.set(t.identifier, p);
+        if (!held) touchPress(k, true);
+        continue;
+      }
+      const rect = touchBounds();
+      if (player.alive && !touchSt.joy && (k === 'joy' || (p.x < rect.x + rect.w*.4 && p.y > rect.y + rect.h*.38))) {
+        const [w,h] = touchSize('joy');
+        const ox = clamp(p.x, rect.x+w/2, rect.x+rect.w*.43-w/2), oy = clamp(p.y, rect.y+h/2, rect.y+rect.h-h/2);
+        touchSt.joy = { id: t.identifier, ox, oy }; touchPlaceJoystick(ox,oy); touchEls.base.classList.add('act'); touchJoyUpdate(p.x,p.y);
+      } else touchSt.look.set(t.identifier, p);
     }
   }, { passive: false });
   root.addEventListener('touchmove', e => {
-    e.preventDefault();
-    if (touchEdit) { touchEditMove(e); return; }
+    e.preventDefault(); if (touchEdit) { touchEditMove(e); return; }
     for (const t of e.changedTouches) {
-      if (touchSt.joy && touchSt.joy.id === t.identifier) { touchJoyUpdate(t.clientX, t.clientY); continue; }
-      const l = touchSt.look.get(t.identifier); if (!l) continue;
-      if (state === 'play' && !buyOpen) {
-        const dx = t.clientX - l.x, dy = t.clientY - l.y, k = cfg.sens * 0.0011 * viewFov() / FOV * TOUCH_LOOK_K;
-        player.yaw -= dx * k; player.pitch = clamp(player.pitch - dy * k, -1.55, 1.55);
-        swayX = clamp(swayX - dx * 0.00006, -0.03, 0.03); swayY = clamp(swayY - dx * 0.0002, -0.08, 0.08); swayP = clamp(swayP + dy * 0.00015, -0.05, 0.05);
-      }
-      l.x = t.clientX; l.y = t.clientY;
+      const p = touchPoint(t);
+      if (touchSt.joy && touchSt.joy.id === t.identifier) { touchJoyUpdate(p.x,p.y); continue; }
+      const old = touchSt.look.get(t.identifier); if (!old) continue;
+      touchAim(p.x-old.x, p.y-old.y); touchSt.look.set(t.identifier,p);
     }
   }, { passive: false });
-  const end = e => {
-    e.preventDefault();
-    if (touchEdit) { touchEditEnd(e); return; }
-    touchFullscreen();
+  root.addEventListener('touchend', e => {
+    e.preventDefault(); if (touchEdit) { touchEditEnd(e); return; }
     for (const t of e.changedTouches) {
-      if (touchSt.joy && touchSt.joy.id === t.identifier) { touchSt.joy = null; keys.KeyW = keys.KeyA = keys.KeyS = keys.KeyD = false; touchEls.base.classList.remove('act'); touchEls.base.style.left = '100px'; touchEls.base.style.top = (innerHeight - 100) + 'px'; touchEls.knob.style.transform = ''; continue; }
-      if (touchSt.look.delete(t.identifier)) continue;
-      const b = touchSt.btn.get(t.identifier);
-      if (b) { touchSt.btn.delete(t.identifier); b.el.classList.remove('down'); touchPress(b.k, false); }
+      if (touchSt.joy && touchSt.joy.id === t.identifier) touchJoyReset();
+      touchSt.look.delete(t.identifier);
+      const b = touchSt.btn.get(t.identifier); if (!b) continue;
+      touchSt.btn.delete(t.identifier); if (![...touchSt.btn.values()].some(v => v.el === b.el)) b.el.classList.remove('down');
+      if (!touchHeld(b.k === 'fireLeft' ? 'fire' : b.k)) touchPress(b.k,false);
     }
+  }, { passive: false });
+  root.addEventListener('touchcancel', e => { e.preventDefault(); touchDrag = null; touchReleaseAll(); }, { passive: false });
+  for (const ev of ['gesturestart','gesturechange','gestureend']) root.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  addEventListener('blur', touchReleaseAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { touchReleaseAll(); if (state === 'play') pauseGame(); } });
+  let viewportRequest = 0;
+  const updateViewport = () => {
+    if (viewportRequest) return;
+    viewportRequest = requestAnimationFrame(() => { viewportRequest = 0; resize(); touchDrag = null; touchReleaseAll(); touchApplyLayout(); });
   };
-  root.addEventListener('touchend', end, { passive: false }); root.addEventListener('touchcancel', end, { passive: false });
-  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault());
-  touchReleaseAll(); addEventListener('resize', () => { touchApplyLayout(); if (!touchSt.joy) touchReleaseAll(); });
-  document.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('resize', updateViewport); addEventListener('orientationchange', updateViewport);
+  if (window.visualViewport) { visualViewport.addEventListener('resize', updateViewport); visualViewport.addEventListener('scroll', updateViewport); }
+  document.addEventListener('fullscreenchange', updateViewport); document.addEventListener('webkitfullscreenchange', updateViewport);
+  touchReleaseAll();
 }
-// 每帧调用：显示 / 隐藏触屏层、按当前状态切换按钮文字与可见性、竖屏时提示横屏
-let touchShown = false, touchDead = null, touchThrow = null, touchUse = null;
+let touchShown = false, touchLife = '';
 function touchSync() {
   if (!IS_TOUCH) return;
-  const portrait = innerHeight > innerWidth;
-  touchEls.rotate.classList.toggle('hidden', !portrait);
+  const portrait = mobileView.height > mobileView.width;
+  const rotate = portrait && (state === 'play' || touchEdit || state === 'paused');
+  touchEls.rotate.classList.toggle('hidden', !rotate);
   if (portrait && state === 'play') pauseGame();
-  const show = touchEdit || (state === 'play' && !buyOpen && !portrait);
+  const show = !portrait && (touchEdit || state === 'play' && !buyOpen);
   if (show !== touchShown) { touchShown = show; touchEls.root.classList.toggle('hidden', !show); if (!show) touchReleaseAll(); }
-  if (!show || touchEdit) return;
-  const p = player, dead = !p.alive, thr = !dead && WPN[p.cur].throwable;
-  let use = false;
-  if (dead) use = canPossess() && !!specTarget() && specTarget().bot;
-  else use = (p.hasBomb && siteAt(p.x, p.z)) || (p.team === 'CT' && bomb.state === 'planted' && Math.hypot(p.x - bomb.x, p.z - bomb.z) < 1.8) || p.act > 0;
-  if (dead !== touchDead) {
-    touchDead = dead;
-    const $t = id => document.getElementById(id);
-    $t('tFire').textContent = dead ? '换人' : '开火';
-    for (const id of ['tJump', 'tCrouch', 'tReload', 'tBuy', 'tW1', 'tW2', 'tW3', 'tW4', 'tW5']) $t(id).classList.toggle('hide', dead);
+  if (!show || touchEdit || !player) return;
+  const p = player, dead = !p.alive, thr = !dead && WPN[p.cur].throwable, life = `${p.id}:${p.spawnSeq}:${dead}`;
+  if (life !== touchLife) { touchReleaseAll(); touchLife = life; }
+  const hide = (k,v) => document.getElementById(TOUCH_BTNS[k][0]).classList.toggle('hide',v);
+  for (const k of ['joy','jump','crouch','reload','buy','w1','w2','w3','w4']) hide(k,dead);
+  hide('fireLeft', dead || !touchCfg.leftFire); hide('near', !thr);
+  const use = dead ? canPossess() && !!specTarget() && specTarget().bot : (p.hasBomb && siteAt(p.x,p.z)) || (p.team === 'CT' && bomb.state === 'planted' && Math.hypot(p.x-bomb.x,p.z-bomb.z)<1.8) || p.act>0;
+  hide('use',!use); touchLabel('use',dead ? '接管' : p.team === 'CT' ? '拆弹' : '安放');
+  touchLabel('fire',dead ? '换人' : thr ? '远投' : '开火'); touchLabel('fireLeft',thr ? '远投' : '开火');
+  touchLabel('scope',dead ? '视角' : WPN[p.cur].melee ? '重击' : '开镜');
+  touchEls.crouch.classList.toggle('on',touchSt.crouch); document.getElementById('tScope').classList.toggle('on',!!p.scope);
+  const rng = !dead && game.mode === 'range'; hide('inf',!rng); hide('reset',!rng); document.getElementById('tInf').classList.toggle('on',rng && training.infMag);
+  document.getElementById('tBuy').classList.toggle('none',!canBuyNow(p));
+  const hp = document.getElementById('tHealth'), ammo = document.getElementById('tAmmo');
+  const h = dead ? '观战' : '生命 ' + p.hp, a = p.ammo[p.cur], w = WPN[p.cur];
+  const text = dead ? '' : (p.reload > 0 ? '换弹中' : w.melee ? '匕首' : `${a ? a[0] : 0} / ${a ? a[1] : 0}`) + ' · $ ' + (rng ? '∞' : p.money);
+  if (hp.textContent !== h) hp.textContent = h; hp.classList.toggle('low',!dead && p.hp<30); if (ammo.textContent !== text) ammo.textContent = text;
+  if (!dead) for (let n=1;n<=4;n++) {
+    const nades = n===4 ? ownedNades(p) : [], wk = n===4 ? (nades.includes(p.cur) ? p.cur : nades[0]) : p.inv[n], el = document.getElementById('tW'+n);
+    el.classList.toggle('on',!!wk && (n===4 ? nades.includes(p.cur) : p.cur===wk)); el.classList.toggle('none',!wk);
+    touchLabel('w'+n, wk ? WPN[wk].name : ['','主武器','副武器','匕首','投掷物'][n]);
   }
-  { const sl = dead ? '视角' : WPN[p.cur].melee ? '重击' : '开镜', el = document.getElementById('tScope'); if (el.textContent !== sl) el.textContent = sl; }
-  if (thr !== touchThrow) { touchThrow = thr; document.getElementById('tNear').classList.toggle('hide', !thr); document.getElementById('tFire').textContent = dead ? '换人' : thr ? '远投' : '开火'; }
-  if (use !== touchUse) { touchUse = use; document.getElementById('tUse').classList.toggle('hide', !use); }
-  const rng = !dead && game.mode === 'range';
-  document.getElementById('tInf').classList.toggle('hide', !rng); document.getElementById('tReset').classList.toggle('hide', !rng);
-  if (rng) document.getElementById('tInf').classList.toggle('on', !!training.infMag);
-  if (!dead) for (let n = 1; n <= 4; n++) {   // 武器按钮：高亮当前武器、没有的槽位变暗；4 = 投掷物（连按切换）
-    const nades = n === 4 ? ownedNades(p) : null, wk = n === 3 ? 'knife' : n === 4 ? nades[0] : p.inv[n], el = document.getElementById('tW' + n);
-    el.classList.toggle('on', n === 4 ? nades.includes(p.cur) : !!wk && p.cur === wk); el.classList.toggle('none', !wk);
-  }
-  document.getElementById('tW5').classList.add('hide');
 }
 // ======================= 主循环 =======================
 newMatch(true);   // 菜单背景用的演示对局
