@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#eae9e2">
+<meta name="description" content="回旋 RALLY：第一视角乒乓球。移动球拍，读懂旋转，享受每一拍。支持鼠标和手机触屏，单文件离线运行。">
+<title>回旋 RALLY · 第一视角乒乓球</title>
+<style>
+:root{--ink:#243b3d;--muted:#6e8181;--paper:#f5f4ee;--green:#315e53;--orange:#cf6046;--line:#233f3920;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#dddcd4}body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}button,a,input{ -webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #d08c40;outline-offset:4px}button:disabled{cursor:default;opacity:.5}button{border:0}a{color:inherit;text-decoration:none}.hidden{display:none!important}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}.playing #scene{cursor:none}#hud{position:absolute;inset:0;pointer-events:none;padding:max(18px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}#hud button{pointer-events:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.wordmark{font-weight:850;letter-spacing:.2em;font-size:17px}.wordmark span{font-size:10px;letter-spacing:.12em;font-weight:500;margin-left:10px;opacity:.65}.tools{display:flex;gap:8px}.icon{height:40px;min-width:40px;padding:0 13px;background:#f5f4eeee;border:1px solid #ffffff99;border-radius:50px;font-size:12px;box-shadow:0 3px 12px #18333008}.icon:hover{background:#fff}.scoreboard{position:absolute;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:20px;background:#f5f4eef5;padding:10px 24px 12px;border:1px solid #fff9;border-radius:7px;box-shadow:0 6px 24px #1833300a}.scoreSide{min-width:67px;text-align:center}.scoreSide span{display:block;font-size:11px;color:var(--muted)}.scoreSide strong{display:block;font:500 39px/1.15 ui-monospace,Consolas,monospace;letter-spacing:-.04em}.serveDot{display:inline-block!important;width:5px;height:5px;background:var(--orange);border-radius:50%;margin-right:5px;vertical-align:2px}.scoreCenter{font-size:9px;letter-spacing:.16em;text-align:center;color:var(--muted);line-height:1.8}.scoreCenter b{display:block;font-weight:500;color:var(--ink);font-size:11px;letter-spacing:.04em}#rallyBadge{position:absolute;top:116px;left:50%;transform:translateX(-50%);font:12px ui-monospace,monospace;letter-spacing:.05em;background:#f5f4eebd;padding:7px 14px;border-radius:20px}.bottomRow{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));display:flex;justify-content:flex-end;align-items:end;gap:12px}.speedBox{font-size:10px;text-align:right;background:#f5f4eec9;padding:11px 15px;border-radius:6px;min-width:106px;color:var(--muted)}.speedBox strong{display:block;font:24px/1.1 ui-monospace,monospace;color:var(--ink);margin:3px 0}.speedBox i{font-style:normal;font-size:10px}#notice{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;max-width:96%;text-shadow:0 2px 15px #f5f4ee;transition:opacity .2s;opacity:0}#notice.on{opacity:1}#notice strong{font-size:clamp(24px,4vw,40px);font-weight:650;display:block;letter-spacing:.03em}#notice small{font-size:12px;display:block;margin-top:8px;color:#465d5e}#serveButton{position:absolute;left:50%;bottom:max(32px,env(safe-area-inset-bottom));transform:translateX(-50%);pointer-events:auto;background:var(--green);color:white;border:1px solid #fff4;padding:14px 30px;border-radius:40px;font-size:14px;box-shadow:0 5px 22px #152f4520}#playHint{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);font-size:11px;color:#344c4b;text-align:center;background:#f5f4eeb0;padding:7px 14px;border-radius:20px;white-space:nowrap}
+.screen{position:absolute;inset:0;display:flex;align-items:center;padding:max(30px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left));background:linear-gradient(90deg,#eeeDE7 0%,#eeede7f5 23%,#eeede7bd 40%,#eeede700 70%);overflow:auto}.menuContent{width:360px;max-width:100%;position:relative}.eyebrow{font:11px ui-monospace,monospace;letter-spacing:.2em;color:var(--green);display:flex;align-items:center;gap:10px;margin-bottom:23px}.eyebrow:before{content:"";width:22px;height:1px;background:var(--green)}h1{font-size:clamp(54px,7vw,90px);letter-spacing:.04em;font-weight:600;margin:0;line-height:1.1}h1 span{display:block;font-size:18px;letter-spacing:.6em;margin:12px 0 0 5px;font-weight:500}.tagline{font-size:14px;line-height:1.9;color:#607571;margin:30px 0}.menuRule{width:35px;height:2px;background:var(--orange);margin:0 0 22px}.field{margin-top:20px}.field>label{display:block;font-size:10px;letter-spacing:.15em;color:var(--muted);margin-bottom:10px}.difficulty{display:flex;gap:8px}.difficulty button{flex:1;text-align:left;padding:11px 13px;border:1px solid var(--line);background:#f9f8f475;border-radius:5px;font-size:13px}.difficulty button small{display:block;font-size:10px;color:var(--muted);margin-top:5px}.difficulty button.active{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#fff9}.startActions{display:flex;gap:9px;margin-top:25px}.primary{background:var(--green);color:white;padding:15px 22px;border-radius:5px;font-size:14px}.primary:hover{background:#244b40}.secondary{border:1px solid var(--line);background:#ffffff65;padding:15px 18px;border-radius:5px;font-size:13px}.startActions .primary{flex:1;text-align:left;display:flex;justify-content:space-between;align-items:center}.helper{font-size:11px;color:var(--muted);line-height:1.85;margin:15px 0 0}.menuFooter{display:flex;align-items:center;gap:18px;font-size:11px;color:#63756f;margin-top:33px}.textBtn{background:none;padding:0;font-size:11px;border-bottom:1px solid #6e818144}.menuStamp{position:absolute;right:5vw;bottom:30px;text-align:right;color:#2d4e4f;font:10px ui-monospace,monospace;letter-spacing:.1em}.menuStamp b{display:block;font:46px/1.2 ui-monospace,monospace;letter-spacing:-.08em}.dialogBack{position:absolute;inset:0;background:#17303365;display:grid;place-items:center;padding:20px;overflow:auto}.dialog{width:400px;max-width:100%;background:var(--paper);padding:30px;border-radius:10px;box-shadow:0 20px 80px #10232d30;max-height:95%;overflow:auto}.dialog h2{font-size:25px;font-weight:550;margin:8px 0 12px}.dialog p{font-size:12px;line-height:1.9;color:var(--muted)}.dialog .eyebrow{margin-bottom:12px;font-size:10px}.dialog .stack{display:grid;gap:9px;margin-top:25px}.helpSteps{padding:0;list-style:none;counter-reset:step}.helpSteps li{counter-increment:step;position:relative;padding:12px 0 12px 36px;font-size:12px;line-height:1.8;border-bottom:1px solid var(--line)}.helpSteps li:before{content:"0" counter(step);font:12px ui-monospace,monospace;position:absolute;left:0;top:16px;color:var(--orange)}.helpSteps b{display:block;font-weight:600}.switchRow{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:12px}.switchRow input{accent-color:var(--green);width:18px;height:18px}.resultScore{font:60px ui-monospace,monospace;letter-spacing:-.05em;color:var(--green);padding:10px 0}.resultStats{display:flex;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;font-size:10px;color:var(--muted)}.resultStats b{display:block;font:24px ui-monospace,monospace;color:var(--ink);margin-bottom:5px}#fatal{z-index:20}#fatal p{white-space:pre-line}#toast{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);background:#203c38e8;color:white;padding:10px 18px;border-radius:30px;font-size:12px;pointer-events:none}.touchOnly{display:none}.isTouch .touchOnly{display:inline}.isTouch .mouseOnly{display:none}
+@media(max-width:800px){.wordmark span{display:none}.scoreboard{gap:10px;padding:8px 13px}.scoreSide{min-width:45px}.scoreSide strong{font-size:32px}#hud{padding:14px}.tools{gap:4px}.icon{padding:0 10px;min-width:36px;height:36px}.wordmark{font-size:12px}#rallyBadge{top:101px}.menuContent{width:320px}.screen{padding:24px 5vw}.tagline{margin:20px 0}.menuFooter{margin-top:20px}.bottomRow{left:14px;right:14px;bottom:max(16px,env(safe-area-inset-bottom))}.menuStamp{right:4vw;bottom:20px}}
+@media(max-height:560px) and (min-width:620px){.screen{padding-top:18px;padding-bottom:18px}.eyebrow{margin-bottom:12px}h1{font-size:50px}h1 span{font-size:13px;margin-top:7px}.tagline{margin:14px 0;font-size:12px}.menuRule{display:none}.field{margin-top:10px}.startActions{margin-top:13px}.helper{margin-top:8px;font-size:10px}.menuFooter{margin-top:12px}.scoreboard{top:max(10px,env(safe-area-inset-top));padding:5px 15px}.scoreSide strong{font-size:28px}.scoreSide span{font-size:9px}#rallyBadge{top:81px;font-size:10px;padding:4px 12px}#notice{top:32%}#notice strong{font-size:24px}#playHint{bottom:89px}#serveButton{bottom:23px;padding:11px 25px}.speedBox{padding:7px 12px}.dialog{padding:20px 28px}}
+@media(max-width:600px) and (orientation:portrait){.screen{align-items:flex-start;background:linear-gradient(180deg,#eeede7f5 0%,#eeede7f0 45%,#eeede780 75%,#eeede700);padding:45px 7vw}.menuContent{width:100%;max-width:380px}.tagline{margin:20px 0}.menuStamp{display:none}.wordmark{display:none}.tools{width:100%;justify-content:space-between}.scoreboard{top:16px}.scoreCenter{font-size:8px}.scoreCenter b{font-size:10px}.scoreSide span{font-size:10px}#rallyBadge{top:103px}#notice{top:28%}.bottomRow{bottom:max(20px,env(safe-area-inset-bottom))}#serveButton{bottom:108px}#playHint{bottom:173px;font-size:10px;max-width:95%;white-space:normal;width:max-content}.dialog{padding:24px}.menuFooter{margin-top:24px}}
+.receive-guide{position:absolute;left:0;top:0;width:46px;height:46px;pointer-events:none;opacity:0;color:#9cafa4;transform:translate(-50%,-50%);transition:opacity .18s ease,color .22s ease;filter:drop-shadow(0 1px 2px #203b3328)}.receive-guide.on{opacity:.68}.receive-guide.aligned{color:#769487}.receive-guide circle{fill:none;stroke:currentColor;stroke-width:1.15}.receive-guide .guideHalo{stroke:#f5f4ee;stroke-opacity:.4;stroke-width:2.5}.receive-guide .guideMark{stroke-dasharray:12 7;stroke-linecap:round}.isTouch .receive-guide{width:40px;height:40px}.onlineActions{display:flex;gap:9px;margin-top:10px}.onlineActions button{flex:1;padding:12px 10px;border:1px solid var(--line);border-radius:5px;background:#f9f8f475;font-size:12px}.onlineActions button:hover{background:#fff9}.roomDialog{width:min(480px,94vw);max-height:92vh;overflow:auto}.roomTabs{display:flex;gap:8px;margin:18px 0}.roomTabs button{flex:1;padding:10px;background:#e8ece58c;border-radius:5px;font-size:12px}.roomTabs button.active{background:var(--green);color:white}.roomField{display:block;font-size:11px;color:var(--muted);margin:15px 0 8px}.roomInput{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:5px;background:#ffffff8f;color:var(--ink);font:inherit;font-size:14px;user-select:text}.codeInput{text-transform:uppercase;font:24px ui-monospace,monospace;letter-spacing:.26em}.roomCode{font:32px ui-monospace,monospace;letter-spacing:.16em;margin:14px 0;color:var(--green);user-select:all}.roomStatus{min-height:42px;font-size:11px;line-height:1.7;color:var(--muted);white-space:pre-line;margin:13px 0}.roomSeats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}.roomSeat{border:1px solid var(--line);border-radius:5px;padding:12px;background:#ffffff55;font-size:12px}.roomSeat small{display:block;font-size:10px;margin-top:5px;color:var(--muted)}.roomSeat.ready small{color:var(--green)}.roomRow{display:flex;gap:8px}.roomRow button{flex:1;padding:11px 12px;font-size:12px}.roomAdvanced{border-top:1px solid var(--line);padding-top:12px;margin-top:17px;font-size:11px;color:var(--muted)}.roomAdvanced summary{cursor:pointer}.roomAdvanced p{font-size:10px;margin:9px 0}.roomAdvanced button{padding:9px;font-size:11px;margin-top:8px;border:1px solid var(--line);border-radius:4px;background:#fff8}.roomClosing{margin-top:15px;width:100%;font-size:11px}.netStatus{font-size:10px;color:var(--muted);padding:6px 10px;background:#f5f4eed9;border-radius:16px;margin-left:8px}.roomHint{font-size:10px;line-height:1.7;color:var(--muted);margin:10px 0}.roomDialog h2{font-size:26px}
+@media(max-height:560px){.onlineActions button{padding:8px}.roomDialog{max-height:95vh;padding:18px 24px}.roomDialog h2{font-size:22px}.roomTabs{margin:10px 0}.roomField{margin-top:9px}.roomSeats{margin:10px 0}.roomStatus{min-height:30px;margin:8px 0}.roomCode{font-size:26px;margin:8px 0}.roomAdvanced{margin-top:10px}.roomDialog .eyebrow{margin-bottom:10px}}@media(max-width:600px){.netStatus{position:absolute;top:143px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}.roomDialog{padding:22px}.roomSeats{gap:6px}.roomSeat{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="第一视角乒乓球场，移动鼠标或拖动手指控制球拍" tabindex="0"></canvas>
+<svg id="receiveGuide" class="receive-guide" viewBox="0 0 64 64" aria-hidden="true"><circle class="guideHalo" cx="32" cy="32" r="24"/><circle class="guideMark" cx="32" cy="32" r="24"/></svg>
+<div id="hud" class="hidden">
+ <div class="topbar"><div class="wordmark">RALLY<span>乒乓球俱乐部</span></div><span id="netStatus" class="netStatus hidden"></span><div class="tools"><button class="icon" id="soundBtn" aria-label="关闭声音">声音 开</button><button class="icon" id="pauseBtn">暂停 Ⅱ</button></div></div>
+ <div class="scoreboard" aria-label="当前比分"><div class="scoreSide"><span><i id="yourServe" class="serveDot"></i>你</span><strong id="yourScore">0</strong></div><div class="scoreCenter" id="scoreMode">SINGLES<b>11 分制</b></div><div class="scoreSide"><span><i id="aiServe" class="serveDot hidden"></i><span id="aiName" style="display:inline">对手</span></span><strong id="aiScore">0</strong></div></div>
+ <div id="rallyBadge">本回合 0 拍</div>
+ <div id="notice" role="status" aria-live="polite"><strong id="noticeTitle"></strong><small id="noticeSub"></small></div>
+ <div class="bottomRow"><div class="speedBox">上一拍球速<strong id="speed">—</strong><i id="shotLabel">轻触推挡 · 快挥加力</i></div></div>
+ <button id="serveButton">点击发球</button><div id="playHint"><span class="mouseOnly">拍面覆盖来球即回击 · 快挥加力</span><span class="touchOnly">拍面覆盖来球即回击 · 快滑加力</span></div>
+</div>
+<section class="screen" id="menu" aria-label="主菜单">
+ <div class="menuContent"><div class="eyebrow">THE TABLE TENNIS CLUB</div><h1>回旋<span>RALLY</span></h1><p class="tagline">把注意力留给下一拍。<br>站在球台前，找回击球的感觉。</p><div class="menuRule"></div>
+ <div class="field"><label>选择你的对手</label><div class="difficulty" id="difficulty"><button data-diff="0" class="active" aria-pressed="true">轻松<small>熟悉球感</small></button><button data-diff="1" aria-pressed="false">标准<small>来回较量</small></button><button data-diff="2" aria-pressed="false">挑战<small>攻守之间</small></button></div></div>
+ <div class="startActions"><button class="primary" id="startMatch">开始比赛 <span>↗</span></button><button class="secondary" id="startPractice">自由练习</button></div>
+ <div class="onlineActions"><button id="hostRoomBtn">邀请朋友</button><button id="joinRoomBtn">加入房间</button></div>
+ <p class="helper"><span class="mouseOnly">移动鼠标挥拍 · 点击发球 / 暂停</span><span class="touchOnly">单指拖动球拍 · 点击发球 · 横屏视野更开阔</span><br>单人 / 双人联机 · 11 分制 · 无需下载</p>
+ <div class="menuFooter"><a id="hubLink" href="JohnTitor001.github.io/">← 游戏库</a><button class="textBtn" id="helpBtn">怎么玩</button><span id="bestRecord">最高连续 0 拍</span></div></div>
+ <div class="menuStamp">COURT<b>01</b>一张球台，一场好球。</div>
+</section>
+<div class="dialogBack hidden" id="pauseDialog" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><section class="dialog"><div class="eyebrow">TAKE A BREATH</div><h2 id="pauseTitle">休息一下</h2><p>球台还在，下一拍等你回来。</p><label class="switchRow">来球与落点辅助<input type="checkbox" id="assistToggle" checked></label><div class="stack"><button class="primary" id="resumeBtn">继续比赛</button><button class="secondary" id="pauseHelp">操作说明</button><button class="secondary" id="restartBtn">重新开始</button><button class="textBtn" id="menuBtn">结束本局，返回主菜单</button></div></section></div>
+<div class="dialogBack hidden" id="helpDialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><section class="dialog"><div class="eyebrow">FIND YOUR RHYTHM</div><h2 id="helpTitle">让球落台，再接住它</h2><ol class="helpSteps"><li><b>球拍跟着你走</b>电脑移动鼠标即可，整个画面都能移动；手机单指拖动。球拍通常位于手指上方，到画面边缘时会自动收回偏移。</li><li><b>迎着落台后的球挥拍</b>来球落在己方台面后，让拍面覆盖画面中的球就会回击，不用点击，也不用等球飞到固定深度。上升、最高点、下降时都能接。停住球拍可以轻挡；向任意方向挥得越快，回球力度越大。</li><li><b>用旋转改变节奏</b>向上挥带出上旋，向下挥带出下旋，左右挥带出对应侧旋；斜向挥拍可同时带出两种旋转。旋转随挥拍自然产生。</li><li><b>先得 11 分，领先 2 分获胜</b>每 2 分交换发球，10 平后每分交换。发球先弹己方台面，再弹对方；擦网并落在对方台面则重发。</li></ol><p>点击球场或「点击发球」发球，点击右上角「暂停」休息。联机从「邀请朋友 / 加入房间」进入，朋友准备后房主开局；任一方暂停会让双方一起休息。自由练习会自动续球；台面细圈提示落点，小虚线标记只跟随当前来球，不是必须等待的击球点；可在暂停菜单关闭辅助。</p><button class="primary" id="closeHelp" style="width:100%">知道了</button></section></div>
+<div class="dialogBack hidden" id="resultDialog" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><section class="dialog"><div class="eyebrow">GOOD GAME</div><h2 id="resultTitle">这场打得不错</h2><div id="resultScore" class="resultScore">11 : 9</div><div class="resultStats"><span><b id="resultRally">0</b>最长回合</span><span><b id="resultHits">0</b>成功回球</span><span><b id="resultSpeed">0</b>最快球速 km/h</span></div><div class="stack"><button class="primary" id="againBtn">再来一局</button><button class="secondary" id="resultMenu">返回主菜单</button></div></section></div>
+<div class="dialogBack hidden" id="roomDialog" role="dialog" aria-modal="true" aria-labelledby="roomTitle"><section class="dialog roomDialog"><div class="eyebrow">ONE TABLE · TWO PLAYERS</div><h2 id="roomTitle">和朋友打一场</h2><div class="roomTabs"><button id="roomHostTab" class="active">邀请朋友</button><button id="roomJoinTab">加入房间</button></div><label class="roomField" for="roomNick">你的称呼</label><input class="roomInput" id="roomNick" maxlength="12" placeholder="玩家" autocomplete="off"><div id="roomHostPanel"><label class="roomField">房间邀请码</label><div class="roomCode" id="roomCode">—</div><div class="roomRow"><button class="secondary" id="copyRoomCode">复制邀请码</button><button class="secondary" id="copyRoomLink">复制邀请链接</button></div></div><div id="roomJoinPanel" class="hidden"><label class="roomField" for="roomCodeIn">朋友的 6 位邀请码</label><input class="roomInput codeInput" id="roomCodeIn" maxlength="6" placeholder="ABCDEF" autocomplete="off"><button class="primary" id="connectRoomBtn" style="width:100%;margin-top:10px">加入房间</button></div><div class="roomStatus" id="roomStatus" role="status" aria-live="polite"></div><div class="roomSeats"><div class="roomSeat" id="roomSelfSeat"><span id="roomSelfName">你</span><small id="roomSelfState">房主 · 已就绪</small></div><div class="roomSeat" id="roomOtherSeat"><span id="roomOtherName">等待朋友</span><small id="roomOtherState">尚未连接</small></div></div><div class="roomRow"><button class="primary" id="roomStartBtn" disabled>等待朋友加入</button><button class="primary hidden" id="roomReadyBtn" disabled>准备</button></div><p class="roomHint">双方在同一 Wi-Fi / 路由器下更容易直连。邀请码只交换连接信息，对局数据经 WebRTC 直连。</p><details class="roomAdvanced"><summary>连接说明与局域网信令</summary><p>沿用导火索的邀请服务。静态网页需联网交换连接信息；已启动工作区的信令服务时，可填本机或房主的地址，仅使用局域网信令。</p><label class="roomField" for="roomSignal">局域网信令地址（选填）</label><input class="roomInput" id="roomSignal" placeholder="ws://192.168.1.10:8080/peerjs" autocomplete="off"><p>同一组玩家填写相同地址。等待朋友时修改地址会重新开放房间，请重新复制邀请码。公司 Wi-Fi 隐藏局域网地址时，可允许麦克风权限；仅申请地址权限，拿到后立即关闭，不录音。</p><button id="lanPermissionBtn">允许局域网地址权限</button></details><button class="textBtn roomClosing" id="closeRoomBtn">取消并返回</button></section></div>
+<div class="dialogBack hidden" id="fatal" role="alert"><section class="dialog"><h2>暂时无法打开球场</h2><p id="fatalText"></p><button class="primary" onclick="location.reload()">重新打开</button></section></div><div id="toast" class="hidden" role="status"></div>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('scene'),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a);
+const touch=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);document.body.classList.toggle('isTouch',touch);
+$('hubLink').href=location.pathname.includes('/games/rally/')?'../../':'JohnTitor001.github.io/';
+let gl;
+try{gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'default'});if(!gl)throw Error('浏览器未能开启 WebGL。请开启硬件加速，或尝试用 Chrome、Edge、Safari 打开。');}catch(e){$('fatal').classList.remove('hidden');$('fatalText').textContent=e.message;return;}
+function fail(e){$('fatal').classList.remove('hidden');$('fatalText').textContent='球场渲染中断，请刷新重试。\n'+String(e.message||e);}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();fail('图形上下文已丢失。');});
+const VS=`attribute vec3 aPos;attribute vec3 aNormal;uniform mat4 uVP,uModel;uniform vec3 uScale;varying vec3 vNormal,vWorld;void main(){vec4 w=uModel*vec4(aPos*uScale,1.0);vWorld=w.xyz;vNormal=normalize(mat3(uModel)*(aNormal/uScale));gl_Position=uVP*w;}`;
+const FS=`precision mediump float;uniform vec4 uColor;uniform vec3 uEye;uniform float uMaterial;varying vec3 vNormal,vWorld;void main(){vec3 n=normalize(vNormal),l=normalize(vec3(-.45,.88,.35));float d=max(0.0,dot(n,l));vec3 c=uColor.rgb;float light=.68+.32*d;if(uMaterial>0.5&&uMaterial<1.5){float grain=sin(vWorld.x*94.0+sin(vWorld.z*1.9)*.7)*.012;float plank=step(.985,fract(vWorld.x*3.0));c*=1.0+grain-plank*.08;}if(uMaterial>1.5&&uMaterial<2.5){vec3 h=normalize(l+normalize(uEye-vWorld));light+=pow(max(0.0,dot(n,h)),48.0)*.15;}if(uMaterial>2.5&&uMaterial<3.5){c*=.97+.03*sin(vWorld.x*340.0)*sin(vWorld.y*340.0);}if(uMaterial>3.5)light=1.0;float fog=1.0-exp(-length(uEye-vWorld)*.016);gl_FragColor=vec4(mix(c*light,vec3(.84,.855,.82),fog),uColor.a);}`;
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+let prog;try{prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));}catch(e){fail(e);return;}
+gl.useProgram(prog);const U={};for(const n of ['VP','Model','Scale','Color','Eye','Material'])U[n]=gl.getUniformLocation(prog,'u'+n);const AP=gl.getAttribLocation(prog,'aPos'),AN=gl.getAttribLocation(prog,'aNormal');gl.enableVertexAttribArray(AP);gl.enableVertexAttribArray(AN);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+const ident=()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o;}
+function normalize(v){const l=Math.hypot(...v)||1;return v.map(x=>x/l);}const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+function lookAt(eye,target){const z=normalize(eye.map((v,i)=>v-target[i])),x=normalize(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);}
+function perspective(fov,asp){const f=1/Math.tan(fov/2),n=.035,far=40;return new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]);}
+const model=new Float32Array(16);
+function modelAt(x,y,z,rx=0,ry=0,rz=0){const a=Math.cos(rx),b=Math.sin(rx),c=Math.cos(ry),d=Math.sin(ry),e=Math.cos(rz),f=Math.sin(rz);model.set([c*e,a*f+b*d*e,b*f-a*d*e,0,-c*f,a*e-b*d*f,b*e+a*d*f,0,d,-b*c,a*c,0,x,y,z,1]);return model;}
+function makeMesh(vertices){const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);return{buffer,count:vertices.length/6};}
+function tri(a,b,c,n,out){for(const p of [a,b,c])out.push(...p,...n);}
+const cube=(()=>{const out=[];for(const [n,a,b,c,d]of [[[0,0,1],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]],[[0,0,-1],[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]],[[1,0,0],[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]],[[-1,0,0],[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]],[[0,1,0],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]],[[0,-1,0],[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]]]){tri(a,b,c,n,out);tri(a,c,d,n,out);}return makeMesh(out);})();
+const sphere=(()=>{const out=[],at=(i,j)=>{const t=i*PI/14,p=j*2*PI/24;return[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)];};for(let i=0;i<14;i++)for(let j=0;j<24;j++)for(const q of [[at(i,j),at(i+1,j),at(i+1,j+1)],[at(i,j),at(i+1,j+1),at(i,j+1)]])for(const p of q)out.push(...p,...p);return makeMesh(out);})();
+const disc=(()=>{const out=[],N=48;for(let i=0;i<N;i++){const a=i*PI*2/N,b=(i+1)*PI*2/N,p=[Math.cos(a),Math.sin(a)],q=[Math.cos(b),Math.sin(b)];tri([0,0,.5],[...p,.5],[...q,.5],[0,0,1],out);tri([0,0,-.5],[...q,-.5],[...p,-.5],[0,0,-1],out);const n=normalize([p[0]+q[0],p[1]+q[1],0]);tri([...p,-.5],[...q,-.5],[...q,.5],n,out);tri([...p,-.5],[...q,.5],[...p,.5],n,out);}return makeMesh(out);})();
+const ring=(()=>{const out=[];for(let i=0;i<48;i++){const a=i*PI/24,b=(i+1)*PI/24,A=[Math.cos(a),0,Math.sin(a)],B=[Math.cos(b),0,Math.sin(b)],C=[Math.cos(b)*.91,0,Math.sin(b)*.91],D=[Math.cos(a)*.91,0,Math.sin(a)*.91];tri(A,B,C,[0,1,0],out);tri(A,C,D,[0,1,0],out);}return makeMesh(out);})();
+let bound=null;
+function draw(mesh,x,y,z,sx,sy,sz,col,rx=0,ry=0,rz=0,mat=0,alpha=1){if(bound!==mesh){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.vertexAttribPointer(AP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(AN,3,gl.FLOAT,false,24,12);bound=mesh;}gl.uniformMatrix4fv(U.Model,false,modelAt(x,y,z,rx,ry,rz));gl.uniform3f(U.Scale,sx,sy,sz);gl.uniform4f(U.Color,col[0],col[1],col[2],alpha);gl.uniform1f(U.Material,mat);gl.drawArrays(gl.TRIANGLES,0,mesh.count);}
+const box=(x,y,z,sx,sy,sz,c,mat=0)=>draw(cube,x,y,z,sx,sy,sz,c,0,0,0,mat);
+const C={wall:[.84,.855,.81],floor:[.69,.63,.49],court:[.27,.40,.38],blue:[.08,.28,.40],edge:[.06,.17,.23],white:[.94,.945,.89],metal:[.14,.20,.22],red:[.72,.20,.15],black:[.11,.16,.17],wood:[.72,.56,.32],ball:[1,.94,.72],green:[.29,.53,.43]};
+const staticScene=[];
+function addBox(x,y,z,sx,sy,sz,c,mat=0){staticScene.push([x,y,z,sx,sy,sz,c,mat]);}
+addBox(0,-.055,0,18,.1,20,C.floor,1);addBox(0,.001,0,4.8,.004,7.8,C.court);addBox(0,2.4,-6,16,4.8,.15,C.wall);addBox(-7,2.4,0,.15,4.8,16,C.wall);addBox(7,2.4,0,.15,4.8,16,C.wall);
+for(const x of [-2.4,2.4])addBox(x,.006,0,.025,.005,7.8,[.64,.71,.62]);for(const z of [-3.9,3.9])addBox(0,.006,z,4.8,.005,.025,[.64,.71,.62]);
+addBox(0,.65,-5.88,14,1.3,.1,[.39,.52,.47]);addBox(0,1.32,-5.8,14,.025,.045,C.white);
+for(let i=-6;i<=6;i+=1.2){addBox(i,2.9,-5.87,.026,2.6,.035,[.74,.77,.71]);addBox(i,4.65,-1,.06,.1,10,[.53,.58,.54]);}
+for(const x of [-6.88,6.88])for(const z of [-4,-1,2]){addBox(x,3,z,.02,1.65,2.1,[.92,.94,.89],4);addBox(x+(x<0?.01:-.01),3,z,.025,.045,2.1,C.white);addBox(x,3,z,.035,1.65,.04,C.white);}
+for(const x of [-1.8,1.8])for(const z of [-3,1])addBox(x,4.5,z,.12,.025,2,[.98,.98,.88],4);
+for(const x of [-4,4]){addBox(x,.47,-2,.6,.07,2.8,C.wood);for(const z of [-3,-1])addBox(x,.23,z,.45,.46,.07,C.metal);addBox(x,.77,-2,.06,.5,2.8,C.wood);}
+// 球台按 2.74 × 1.525 米建模，球网 15.25 厘米。
+const H=.76,HW=.7625,HL=1.37,R=.02,NET=H+.1525;
+addBox(0,H-.022,0,HW*2,.044,HL*2,C.blue,2);addBox(0,H-.072,0,HW*2+.014,.065,HL*2+.014,C.edge);
+for(const x of [-HW+.01,HW-.01])addBox(x,H+.001,0,.02,.002,HL*2,C.white);for(const z of [-HL+.01,HL-.01])addBox(0,H+.002,z,HW*2,.003,.02,C.white);addBox(0,H+.002,0,.003,.003,HL*2,C.white);
+for(const x of [-.55,.55])for(const z of [-.96,.96]){addBox(x,.35,z,.055,.7,.055,C.metal);addBox(x,.035,z,.1,.04,.13,C.black);}
+for(const z of [-.96,.96])addBox(0,.3,z,1.15,.035,.04,C.metal);for(const x of [-.55,.55])addBox(x,.30,0,.035,.035,1.96,C.metal);
+for(const x of [-.84,.84]){addBox(x,H+.065,0,.02,.21,.025,C.metal);addBox(x,H-.012,0,.12,.024,.045,C.metal);}
+addBox(0,NET,0,1.72,.013,.015,C.white);addBox(0,H+.012,0,1.72,.007,.01,C.white);
+for(let x=-.82;x<.84;x+=.027)addBox(x,H+.076,0,.0018,.146,.0018,[.49,.56,.52]);for(let y=H+.027;y<NET;y+=.022)addBox(0,y,0,1.67,.0018,.0018,[.49,.56,.52]);
+let sceneDirty=true;
+let W=1,VH=1,asp=1,vp=ident(),eye=[0,1.65,3.35],cameraTarget=[0,.9,0],cameraBasis;
+function resize(){W=window.visualViewport?.width||innerWidth;VH=window.visualViewport?.height||innerHeight;asp=W/VH;document.body.style.width=W+'px';document.body.style.height=VH+'px';document.body.style.position='relative';sceneDirty=true;const dpr=Math.min(devicePixelRatio||1,1.65,Math.sqrt(2100000/(W*VH)));canvas.width=Math.round(W*dpr);canvas.height=Math.round(VH*dpr);gl.viewport(0,0,canvas.width,canvas.height);}
+function camera(menu=false){const portrait=asp<.85;eye=menu?[2.45,2.1,3.9]:[0,portrait?2.05:1.65,portrait?4.8:3.25];cameraTarget=menu?[0,.65,0]:[0,portrait ? .85 : .89,0];const fov=portrait?PI/3:PI*.29;vp=mul(perspective(fov,asp),lookAt(eye,cameraTarget));const back=normalize(eye.map((v,i)=>v-cameraTarget[i])),right=normalize(cross([0,1,0],back)),up=cross(back,right);cameraBasis={forward:back.map(v=>-v),right,up,tan:Math.tan(fov/2)};gl.uniformMatrix4fv(U.VP,false,vp);gl.uniform3fv(U.Eye,eye);}
+function projectPoint(x,y,z){const w=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];if(w<=0)return null;return{x:(vp[0]*x+vp[4]*y+vp[8]*z+vp[12])/w*W/2+W/2,y:(1-(vp[1]*x+vp[5]*y+vp[9]*z+vp[13])/w)*VH/2};}
+function pointerWorld(x,y,z){const q=cameraBasis;if(!q)return[0,1.05];const nx=x/W*2-1,ny=1-y/VH*2,d=q.forward.map((v,i)=>v+q.right[i]*nx*q.tan*asp+q.up[i]*ny*q.tan),t=(z-eye[2])/d[2];return[eye[0]+d[0]*t,eye[1]+d[1]*t];}
+// ==================== 对局与球的运动 ====================
+const LEVELS=[{name:'轻松',speed:1.25,reaction:.19,error:.07,ballSpeed:3.8,assist:.075},{name:'标准',speed:1.85,reaction:.13,error:.035,ballSpeed:4.7,assist:.045},{name:'挑战',speed:2.65,reaction:.085,error:.015,ballSpeed:5.6,assist:.018}];
+const player={x:.18,y:1.08,z:1.58,tx:.18,ty:1.08,vx:0,vy:0,hit:0},ai={x:0,y:1.05,z:-1.58,tx:0,ty:1.05,vx:0,vy:0,hit:0,think:0};
+const ball={x:0,y:1.1,z:1.5,vx:0,vy:0,vz:0,top:0,side:0,active:false,show:true,stage:'serveOwn',bounces:0,last:1,expected:-1,netTouch:false,serving:true};
+let state='menu',phase='ready',mode='match',difficulty=0,score=[0,0],server=1,firstServer=1,clock=0,phaseT=0,noticeT=0,pointReason='',rally=0,roundBest=0,hits=0,maxSpeed=0,best=0,serveSeq=0,pausedFrom='play',helpFrom='menu',sound=true,guide=true,flash=0,flightTrail=[],sparks=[],pointer=null,gesture=null,lastFrame=0,accumulator=0,toastTimer;
+try{best=Number(localStorage.getItem('rally.best'))||0;sound=localStorage.getItem('rally.sound')!=='off';guide=localStorage.getItem('rally.guide')!=='off';}catch(e){}
+$('bestRecord').textContent='最高连续 '+best+' 拍';$('assistToggle').checked=guide;
+function save(k,v){try{localStorage.setItem('rally.'+k,v);}catch(e){}}
+let audioContext=null;
+function unlockAudio(){if(!sound)return;try{if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});}catch(e){}}
+function tone(type,power=1){if(net.role==='host'&&net.inMatch)sendPeer(net.peer,{t:'sound',name:type,power});if(!sound||!audioContext||audioContext.state!=='running')return;const t=audioContext.currentTime,o=audioContext.createOscillator(),g=audioContext.createGain();const settings={paddle:[780,250,.055,.075],table:[1120,650,.035,.04],net:[170,80,.06,.025],point:[490,610,.13,.065],lose:[260,170,.15,.045],serve:[510,750,.045,.028]}[type]||[600,250,.05,.03];o.type=type==='table'?'triangle':'sine';o.frequency.setValueAtTime(settings[0],t);o.frequency.exponentialRampToValueAtTime(settings[1],t+settings[2]);g.gain.setValueAtTime(settings[3]*clamp(power,.3,1.5),t);g.gain.exponentialRampToValueAtTime(.001,t+settings[2]);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+settings[2]+.01);o.onended=()=>{o.disconnect();g.disconnect();};}
+function soundUI(){$('soundBtn').textContent='声音 '+(sound?'开':'关');$('soundBtn').setAttribute('aria-label',sound?'关闭声音':'开启声音');}soundUI();
+function showNotice(title,sub='',duration=1.4){$('noticeTitle').textContent=title;$('noticeSub').textContent=sub;noticeT=duration;$('notice').classList.add('on');}
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),2200);}
+function updateScore(){$('yourScore').textContent=score[0];$('aiScore').textContent=score[1];$('yourServe').classList.toggle('hidden',server!==1||mode==='practice');$('aiServe').classList.toggle('hidden',server!==-1||mode==='practice');$('scoreMode').innerHTML=mode==='practice'?'PRACTICE<b>自由练习</b>':(mode==='online'?'FRIENDS':'SINGLES')+'<b>'+((score[0]>=10&&score[1]>=10)?'领先 2 分':'11 分制')+'</b>';$('aiName').textContent=mode==='online'?net.other:LEVELS[difficulty].name+' AI';}
+function updateRally(){$('rallyBadge').textContent='本回合 '+rally+' 拍';roundBest=Math.max(roundBest,rally);if(rally>best){best=rally;save('best',String(best));$('bestRecord').textContent='最高连续 '+best+' 拍';}}
+// 仅记录真实指针移动，首次按下 / 重新进入球场时的定位不计入挥拍力度。
+function resetStroke(){gesture=null;player.strokeX=player.strokeY=0;}
+function resetPaddles(){resetStroke();Object.assign(player,{x:.18,y:1.08,tx:.18,ty:1.08,vx:0,vy:0,hit:0});Object.assign(ai,{x:0,y:1.05,tx:0,ty:1.05,vx:0,vy:0,hit:0,think:0});}
+function prepare(){guidePoint=receivePoint=null;guideAt=0;phase='ready';phaseT=0;rally=0;flightTrail=[];sparks=[];ball.active=false;ball.show=true;ai.think=0;player.hit=ai.hit=0;server=mode==='practice'?-1:((Math.floor((score[0]+score[1])/(score[0]>=10&&score[1]>=10?1:2))%2)?-firstServer:firstServer);Object.assign(ball,{last:server,expected:-server,stage:'serveOwn',bounces:0,netTouch:false,serving:true,top:0,side:0});updateScore();updateRally();$('serveButton').classList.toggle('hidden',server!==1);showNotice(mode==='practice'?'自由练习':server===1?'你的发球':'对手发球',mode==='practice'?'保持来回，试试不同的挥拍节奏':server===1?'点击球场或下方发球按钮':'把球拍移到来球的位置',1.35);}
+function start(newMode){if(newMode!=='online'&&net.role!=='solo')disconnectNet();unlockAudio();mode=newMode;state='play';score=[0,0];hits=0;roundBest=0;maxSpeed=0;firstServer=1;serveSeq=0;clock=0;resetPaddles();closeAll();$('hud').classList.remove('hidden');document.body.classList.add('playing');$('playHint').classList.remove('hidden');$('speed').textContent='—';$('shotLabel').textContent='轻触推挡 · 快挥加力';camera(false);prepare();accumulator=0;canvas.focus({preventScroll:true});}
+function closeAll(){sceneDirty=true;for(const id of ['menu','pauseDialog','helpDialog','resultDialog','roomDialog'])$(id).classList.add('hidden');}
+function toMenu(){if(net.role!=='solo'||net.busy)disconnectNet();state='menu';$('receiveGuide').classList.remove('on','aligned');ball.active=false;ball.show=false;pointer=null;resetStroke();closeAll();$('menu').classList.remove('hidden');$('hud').classList.add('hidden');document.body.classList.remove('playing');$('startMatch').focus({preventScroll:true});}
+function pause(){if(state!=='play')return;if(mode==='online'&&net.role==='client'&&!net.applying){sendPeer(net.peer,{t:'pause',paused:true,session:net.session});return;}state='paused';pausedFrom='play';pointer=null;resetStroke();player.vx=player.vy=0;closeAll();$('pauseDialog').classList.remove('hidden');document.body.classList.remove('playing');$('resumeBtn').focus({preventScroll:true});$('receiveGuide').classList.remove('on');if(mode==='online'){ai.vx=ai.vy=0;net.remoteStroke=[0,0];roomUI();netSendSnapshot(true);}}
+function resume(){if(state!=='paused')return;if(mode==='online'&&net.role==='client'&&!net.applying){sendPeer(net.peer,{t:'pause',paused:false,session:net.session});return;}state='play';closeAll();document.body.classList.add('playing');accumulator=0;unlockAudio();canvas.focus({preventScroll:true});if(mode==='online')netSendSnapshot(true);}
+function help(){helpFrom=state;if(state==='play'){pause();helpFrom='paused';}state='help';closeAll();$('helpDialog').classList.remove('hidden');document.body.classList.remove('playing');$('closeHelp').focus({preventScroll:true});}
+function closeHelp(){state=helpFrom;closeAll();if(state==='menu'){$('menu').classList.remove('hidden');$('helpBtn').focus({preventScroll:true});}else{state='paused';$('pauseDialog').classList.remove('hidden');$('resumeBtn').focus({preventScroll:true});}}
+function serve(){if(state!=='play'||phase!=='ready')return;unlockAudio();phase='toss';phaseT=0;serveSeq++;$('serveButton').classList.add('hidden');ball.x=clamp(server===1?player.x:ai.x,-.48,.48);ball.z=server*1.54;ball.y=1.08;ball.vx=ball.vz=0;ball.vy=2.15;tone('serve');noticeT=0;if(mode==='online')netSendSnapshot(true);}
+function releaseServe(){phase='rally';phaseT=0;const p=server===1?player:ai;p.hit=1;Object.assign(ball,{y:1.08,z:server*1.52,vx:clamp((server===1?player.vx*.13:mode==='online'?ai.vx*.13:rand(-.3,.3)),-.5,.5),vy:-1.35,vz:-server*3.45,top:0,side:0,active:true,show:true,stage:'serveOwn',bounces:0,last:server,expected:-server,netTouch:false,serving:true});ball.x=clamp(ball.x,-.48,.48);rally=1;updateRally();tone('paddle',.8);addSpark(ball.x,ball.y,ball.z);}
+function point(winner,reason){if(phase!=='rally')return;ball.active=false;phase='point';phaseT=0;pointReason=reason;roundBest=Math.max(roundBest,rally);if(mode==='match'||mode==='online'){score[winner===1?0:1]++;updateScore();showNotice(winner===1?'你得分':'对手得分',reason,1.45);tone(winner===1?'point':'lose');}else{showNotice(rally>2?'这一轮 '+rally+' 拍':'再来一次',reason+' · 即将自动续球',1.45);tone('point',.6);}if(mode==='online')netSendSnapshot(true); }
+function letServe(){if(phase!=='rally')return;ball.active=false;phase='let';phaseT=0;showNotice('擦网重发','发球擦网并落在对方台面，本球不计分',1.7);tone('net');if(mode==='online')netSendSnapshot(true);}
+function finish(){state='result';closeAll();document.body.classList.remove('playing');$('serveButton').classList.add('hidden');$('resultDialog').classList.remove('hidden');$('resultTitle').textContent=score[0]>score[1]?'这场，你赢了。':'下一场，再来。';$('resultScore').textContent=score[0]+' : '+score[1];$('resultRally').textContent=roundBest;$('resultHits').textContent=hits;$('resultSpeed').textContent=Math.round(maxSpeed*3.6);$('againBtn').focus({preventScroll:true});$('receiveGuide').classList.remove('on');if(mode==='online'){net.inMatch=false;net.ready=false;if(net.peer)net.peer.ready=false;roomUI();netSendSnapshot(true);}}
+// 小步长推进重力、空气阻力和简化旋转。界面球速使用 m/s × 3.6。
+function flight(q,dt){q.vx+=q.side*Math.abs(q.vz)*.115*dt;q.vy-=(9.81+q.top*.65)*dt;const drag=Math.exp(-.07*dt);q.vx*=drag;q.vz*=drag;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;}
+function bounce(q){q.y=H+R;q.vy=Math.abs(q.vy)*.89;q.vz*=.95+q.top*.023;q.vx+=q.side*.035;q.top*=.78;q.side*=.85;}
+function forecast(targetZ,landing=false){
+  if(!ball.active)return null;
+  const q={...ball},dt=1/240;
+  // 与正式推进使用相同步长和终止规则，不给下网、出台或二次落台后的死球画接球圈。
+  for(let t=0;t<1.8;t+=dt){
+    const ox=q.x,oy=q.y,oz=q.z;flight(q,dt);
+    if(oz*q.z<=0&&oz!==q.z){
+      const f=-oz/(q.z-oz),x=lerp(ox,q.x,f),y=lerp(oy,q.y,f);
+      if(Math.abs(x)<.86+R&&y-R<NET){
+        if(q.serving&&q.stage==='receive'&&y+R>NET-.018){q.netTouch=true;q.vz*=.72;q.vy=Math.max(q.vy,.6);}
+        else return null;
+      }
+    }
+    if(oy>=H+R&&q.y<H+R&&q.vy<0){
+      const f=(oy-H-R)/(oy-q.y),x=lerp(ox,q.x,f),z=lerp(oz,q.z,f);
+      if(Math.abs(x)<=HW+R*.3&&Math.abs(z)<=HL+R*.3){
+        const side=z>=0?1:-1;
+        if(q.stage==='serveOwn'){if(side!==q.last)return null;q.stage='receive';}
+        else{if(side!==q.expected||++q.bounces>=2||q.serving&&q.netTouch)return null;}
+        if(landing)return{x,y:H+.004,z};
+        bounce(q);
+      }
+    }
+    const wasOutside=Math.abs(ox)>HW+R||Math.abs(oz)>HL+R;
+    if(wasOutside&&Math.abs(q.x)<HW+R&&Math.abs(q.z)<HL+R&&q.y<H+R&&q.y>H-.09)return null;
+    if(q.stage==='receive'&&!q.bounces&&q.z*q.expected>HL+R)return null;
+    if(q.y<R||Math.abs(q.z)>2.7||Math.abs(q.x)>2.5)return null;
+    if(!landing&&q.bounces===1&&(oz-targetZ)*(q.z-targetZ)<=0){
+      const f=(targetZ-oz)/(q.z-oz||1);return{x:lerp(ox,q.x,f),y:lerp(oy,q.y,f),z:targetZ};
+    }
+  }
+  return null;
+}
+function addSpark(x,y,z){sparks.push({x,y,z,t:0});if(sparks.length>6)sparks.shift();}
+function returnShot(side,p){
+  if(!ball.bounces){point(-ball.last,'来球未落台，已经出界');return;}
+  const human=side===1||mode==='online',level=LEVELS[difficulty];
+  const sx=human?(p.strokeX||0):p.vx,sy=human?(p.strokeY||0):p.vy,swing=Math.hypot(sx,sy);
+  const strength=swing>.08?4.2*(1-Math.exp(-swing/3.8)):0;
+  const top=human?(swing>0?strength*sy/swing:0):rand(-.8,2.1);
+  const sideSpin=human?(swing>0?strength*sx/swing:0):rand(-1.2,1.2);
+  // 各方向使用同一个速度曲线：静止也能挡回，横挥、下挥与上挥同样可以加力。
+  const speed=human?3.85+3.9*(1-Math.exp(-swing/4.8)):level.ballSpeed+rand(-.25,.65);
+  const depth=human?clamp(.72+(speed-3.85)*.085,.72,1.08):rand(.64,1.08);
+  const tx=human?clamp(ball.x*.28+sx*.12,difficulty===0?-.66:-.86,difficulty===0?.66:.86):clamp(-player.x*.48+rand(-.48,.48)*(difficulty===2?1.3:1),-.68,.68);
+  const tz=-side*depth,g=9.81+top*.65,t=Math.abs(tz-ball.z)/speed;
+  let vy=(H+R-ball.y+.5*g*t*t)/t;
+  // 只补足过网弧线，不降低挥拍产生的前进速度。大力低位回球仍可能出台。
+  const tn=Math.abs(ball.z)/speed;
+  if(tn>.02)vy=Math.max(vy,(NET+R+.045-ball.y+.5*g*tn*tn)/tn);
+  Object.assign(ball,{vx:(tx-ball.x)/t-sideSpin*speed*.115*t*.35,vy,vz:-side*speed,top,side:sideSpin,last:side,expected:-side,bounces:0,stage:'receive',netTouch:false,serving:false});
+  p.hit=1;rally++;updateRally();tone('paddle',speed/6);addSpark(ball.x,ball.y,ball.z);
+  if(side===1){
+    hits++;const v=Math.hypot(ball.vx,ball.vy,ball.vz);maxSpeed=Math.max(maxSpeed,v);$('speed').textContent=Math.round(v*3.6);
+    const vertical=top>.55?'上旋':top<-.55?'下旋':'',lateral=Math.abs(sideSpin)>.55?(sideSpin>0?'右':'左')+'侧':'';
+    $('shotLabel').textContent=(lateral+vertical||(swing>.8?'平击':'轻挡'))+(lateral&&!vertical?'旋':'')+' · km/h';
+    flash=.16;$('playHint').classList.add('hidden');
+  }
+  if(mode==='online'&&side===-1){const v=Math.hypot(ball.vx,ball.vy,ball.vz),spin=-sideSpin;const vertical=top>.55?'上旋':top<-.55?'下旋':'',lateral=Math.abs(spin)>.55?(spin>0?'右':'左')+'侧':'';net.remoteStats.hits++;net.remoteStats.speed=Math.max(net.remoteStats.speed,v);net.remoteStats.lastSpeed=Math.round(v*3.6);net.remoteStats.label=(lateral+vertical||(swing>.8?'平击':'轻挡'))+(lateral&&!vertical?'旋':'')+' · km/h';}
+  ai.think=0;if(mode==='online')netSendSnapshot(true);
+}
+// 球拍绘制与碰撞共用位置和倾角。
+function paddlePose(p,opponent=false){return{x:p.x,y:p.y,z:p.z+(opponent?1:-1)*Math.sin(p.hit*PI)*.07,rx:opponent?(mode==='online'?.07:.04):-.07,ry:clamp((opponent&&mode==='online'?1:-1)*p.vx*.028,-.27,.27),rz:clamp(-p.x*.19-p.vx*.015,-.34,.34)};}
+function localToPaddle(x,y,z,pose){
+  const m=modelAt(pose.x,pose.y,pose.z,pose.rx,pose.ry,pose.rz),dx=x-pose.x,dy=y-pose.y,dz=z-pose.z;
+  return[m[0]*dx+m[1]*dy+m[2]*dz,m[4]*dx+m[5]*dy+m[6]*dz,m[8]*dx+m[9]*dy+m[10]*dz];
+}
+function physicalPaddleContact(p,side,ox,oy,oz){
+  // 连续检测球与移动拍面之间的相对轨迹，快速横挥也不会在两帧之间漏球。
+  if(Math.min(oz,ball.z)>p.z+.45||Math.max(oz,ball.z)<p.z-.45)return null;
+  const pose=paddlePose(p,side===-1),a=localToPaddle(ox,oy,oz,p.prevPose||pose),b=localToPaddle(ball.x,ball.y,ball.z,pose);
+  // 离线机器人保留实体拍面判定，玩家则使用下面的画面触球规则。
+  const rx=.137+R+.012,ry=.165+R+.012,depth=.017+R;
+  let lo=0,hi=1;const dz=b[2]-a[2];
+  if(Math.abs(dz)<1e-9){if(Math.abs(a[2])>depth)return null;}
+  else{const t0=(-depth-a[2])/dz,t1=(depth-a[2])/dz;lo=Math.max(lo,Math.min(t0,t1));hi=Math.min(hi,Math.max(t0,t1));}
+  const x=a[0]/rx,y=a[1]/ry,dx=(b[0]-a[0])/rx,dy=(b[1]-a[1])/ry,A=dx*dx+dy*dy,B=2*(x*dx+y*dy),C=x*x+y*y-1;
+  if(A<1e-10){if(C>0)return null;}
+  else{const d=B*B-4*A*C;if(d<0)return null;const root=Math.sqrt(d);lo=Math.max(lo,(-B-root)/(2*A));hi=Math.min(hi,(-B+root)/(2*A));}
+  return lo<=hi?lo:null;
+}
+// 将世界点投到该玩家的镜头平面；x/y 统一用画面高度归一化，避免宽高比改变碰球尺度。
+function projectContactPoint(x,y,z,viewAspect=asp){
+  const portrait=viewAspect<.85,ey=portrait?2.05:1.65,ez=portrait?4.8:3.25,ty=portrait?.85:.89;
+  const angle=Math.atan2(ey-ty,ez),s=Math.sin(angle),c=Math.cos(angle),tan=Math.tan((portrait?PI/3:PI*.29)/2),dy=y-ey,dz=z-ez;
+  const depth=-dy*s-dz*c;if(depth<=.035)return null;const scale=depth*tan;
+  return{x:x/scale,y:(dy*c-dz*s)/scale,radius:R*1.2/scale};
+}
+function screenPaddlePose(p,side=1){return paddlePose({x:p.x*side,y:p.y,z:p.z*side,vx:p.vx*side,hit:p.hit});}
+function screenPaddleFrame(point,pose,viewAspect,viewHeight,isTouch){
+  const center=projectContactPoint(pose.x,pose.y,pose.z,viewAspect);if(!center||!point)return null;
+  const m=modelAt(pose.x,pose.y,pose.z,pose.rx,pose.ry,pose.rz);
+  const u=projectContactPoint(pose.x+m[0]*.137,pose.y+m[1]*.137,pose.z+m[2]*.137,viewAspect);
+  const v=projectContactPoint(pose.x+m[4]*.165,pose.y+m[5]*.165,pose.z+m[6]*.165,viewAspect);if(!u||!v)return null;
+  let ux=u.x-center.x,uy=u.y-center.y,vx=v.x-center.x,vy=v.y-center.y;
+  // 计入画面中球的可见半径，并只加少量像素边缘容错；不限制球所在的三维深度。
+  const pad=point.radius*1.1+(isTouch?3.5:2)*2/viewHeight,ul=Math.hypot(ux,uy),vl=Math.hypot(vx,vy);
+  if(ul<1e-8||vl<1e-8)return null;const ku=1+pad/ul,kv=1+pad/vl;ux*=ku;uy*=ku;vx*=kv;vy*=kv;
+  const det=ux*vy-uy*vx;if(Math.abs(det)<1e-10)return null;const dx=point.x-center.x,dy=point.y-center.y;
+  return[(dx*vy-dy*vx)/det,(dy*ux-dx*uy)/det];
+}
+function paddleContact(p,side,ox,oy,oz){
+  if(side===-1&&mode!=='online')return physicalPaddleContact(p,side,ox,oy,oz);
+  if(ball.stage!=='receive'||ball.bounces!==1||ball.expected!==side||Math.max(oz*side,ball.z*side)<0)return null;
+  const view=side===1?[W,VH]:net.remoteView,viewAspect=view[0]/view[1],pose=screenPaddlePose(p,side);
+  const a=screenPaddleFrame(projectContactPoint(ox*side,oy,oz*side,viewAspect),p.prevScreenPose||pose,viewAspect,view[1],!!p.touch);
+  const b=screenPaddleFrame(projectContactPoint(ball.x*side,ball.y,ball.z*side,viewAspect),pose,viewAspect,view[1],!!p.touch);
+  if(!a||!b)return null;
+  // 连续扫掠两帧间的相对画面轨迹：上升、下降、快挥都可触球，不需要等到固定击球点。
+  const dx=b[0]-a[0],dy=b[1]-a[1],A=dx*dx+dy*dy,B=2*(a[0]*dx+a[1]*dy),C=a[0]*a[0]+a[1]*a[1]-1;
+  if(C<=0)return 0;if(A<1e-10)return null;const d=B*B-4*A*C;if(d<0)return null;
+  const t=(-B-Math.sqrt(d))/(2*A);return t>=0&&t<=1?t:null;
+}
+function tableContact(ox,oy,oz){if(!(oy>=H+R&&ball.y<H+R&&ball.vy<0))return;const f=(oy-H-R)/(oy-ball.y),x=lerp(ox,ball.x,f),z=lerp(oz,ball.z,f);if(Math.abs(x)>HW+R*.3||Math.abs(z)>HL+R*.3)return;const side=z>=0?1:-1;bounce(ball);tone('table');addSpark(x,H+.003,z);if(ball.stage==='serveOwn'){if(side!==ball.last){point(-ball.last,'发球没有先落在己方台面');return;}ball.stage='receive';return;}if(side!==ball.expected){point(-ball.last,'回球落在了己方台面');return;}ball.bounces++;if(ball.serving&&ball.netTouch){letServe();return;}if(ball.bounces>=2)point(ball.last,'球在台面弹了两次');}
+function simulateBall(dt){const ox=ball.x,oy=ball.y,oz=ball.z;flight(ball,dt);
+if(oz*ball.z<=0&&oz!==ball.z){const f=-oz/(ball.z-oz),x=lerp(ox,ball.x,f),y=lerp(oy,ball.y,f);if(Math.abs(x)<.86+R&&y-R<NET){if(ball.serving&&ball.stage==='receive'&&y+R>NET-.018){ball.netTouch=true;ball.vz*=.72;ball.vy=Math.max(ball.vy,.6);tone('net');}else{point(-ball.last,'回球下网');tone('net');return;}}}
+const bounceF=oy>=H+R&&ball.y<H+R&&ball.vy<0?(oy-H-R)/(oy-ball.y):0,oldBounces=ball.bounces;
+tableContact(ox,oy,oz);if(!ball.active)return;
+const wasOutside=Math.abs(ox)>HW+R||Math.abs(oz)>HL+R;
+if(wasOutside&&Math.abs(ball.x)<HW+R&&Math.abs(ball.z)<HL+R&&ball.y<H+R&&ball.y>H-.09){point(-ball.last,'回球撞到了球台边缘');tone('table');return;}
+// 未落台就穿过接球方端线，已经属于出台；不把碰巧接住的坏球判为截击。
+if(ball.stage==='receive'&&!ball.bounces&&ball.z*ball.expected>HL+R){point(-ball.last,'回球出台');return;}
+const side=ball.vz>0?1:-1,p=side===1?player:ai;
+if(side!==ball.last&&ball.stage==='receive'&&ball.bounces===1){const contact=paddleContact(p,side,ox,oy,oz);if(contact!==null){const f=ball.bounces>oldBounces?Math.max(contact,bounceF):contact;ball.x=lerp(ox,ball.x,f);ball.y=lerp(oy,ball.y,f);ball.z=lerp(oz,ball.z,f);returnShot(side,p);return;}}
+if(ball.y<R||Math.abs(ball.z)>2.7||Math.abs(ball.x)>2.5){point(ball.bounces?ball.last:-ball.last,ball.bounces?(ball.expected===1?'你没有接住来球':'对手没有接住来球'):'回球出界');ball.show=false;}
+}
+function movePaddles(dt){
+player.prevPose=paddlePose(player);ai.prevPose=paddlePose(ai,true);player.prevScreenPose=screenPaddlePose(player);if(mode==='online')ai.prevScreenPose=screenPaddlePose(ai,-1);
+// 目标来自整个画面的反投影，不再限制到球台附近的固定世界坐标范围。
+const k=1-Math.exp(-dt*70),ox=player.x,oy=player.y;
+player.x=lerp(player.x,player.tx,k);player.y=lerp(player.y,player.ty,k);
+player.vx=lerp(player.vx,clamp((player.x-ox)/dt,-14,14),1-Math.exp(-dt*24));player.vy=lerp(player.vy,clamp((player.y-oy)/dt,-14,14),1-Math.exp(-dt*24));
+const age=gesture?(performance.now()-gesture.t)/1000:1,decay=Math.exp(-Math.max(0,age-.022)*35);
+player.strokeX=gesture?gesture.vx*decay:0;player.strokeY=gesture?gesture.vy*decay:0;
+player.hit=Math.max(0,player.hit-dt*4);ai.hit=Math.max(0,ai.hit-dt*4);
+if(mode==='online'){
+  const ax=ai.x,ay=ai.y;ai.x=lerp(ai.x,ai.tx,k);ai.y=lerp(ai.y,ai.ty,k);ai.vx=lerp(ai.vx,clamp((ai.x-ax)/dt,-14,14),1-Math.exp(-dt*24));ai.vy=lerp(ai.vy,clamp((ai.y-ay)/dt,-14,14),1-Math.exp(-dt*24));
+  const decay=Math.exp(-Math.max(0,(performance.now()-net.remoteAt)/1000-.08)*35);ai.strokeX=net.remoteStroke[0]*decay;ai.strokeY=net.remoteStroke[1]*decay;return;
+}
+const level=LEVELS[difficulty];ai.think-=dt;if(ai.think<=0){ai.think=level.reaction;if(ball.active&&ball.expected===-1){const q=forecast(ai.z);if(q){ai.tx=clamp(q.x+rand(-level.error,level.error),-1.05,1.05);ai.ty=clamp(q.y+rand(-level.error,level.error),.8,1.9);}}else{ai.tx=0;ai.ty=1.1;}}
+const ax=ai.x,ay=ai.y;ai.x+=clamp(ai.tx-ai.x,-level.speed*dt,level.speed*dt);ai.y+=clamp(ai.ty-ai.y,-level.speed*1.1*dt,level.speed*1.1*dt);ai.vx=(ai.x-ax)/dt;ai.vy=(ai.y-ay)/dt;}
+function step(dt){clock+=dt;phaseT+=dt;movePaddles(dt);if(phase==='ready'){const p=server===1?player:ai;ball.x=clamp(p.x,-.48,.48);ball.y=1.08;ball.z=server*1.52;if(mode!=='online'&&server===-1&&phaseT>1.35)serve();}else if(phase==='toss'){ball.y=1.08+2.15*phaseT-4.905*phaseT*phaseT;if(phaseT>=.44)releaseServe();}else if(phase==='rally'&&ball.active)simulateBall(dt);else if(phase==='point'&&phaseT>1.65){if((mode==='match'||mode==='online')&&Math.max(...score)>=11&&Math.abs(score[0]-score[1])>=2)finish();else prepare();}else if(phase==='let'&&phaseT>1.8)prepare();noticeT=Math.max(0,noticeT-dt);flash=Math.max(0,flash-dt);for(const s of sparks)s.t+=dt;sparks=sparks.filter(s=>s.t<.3);}
+// ==================== 球场绘制 ====================
+function paddle(p,opponent=false){const pose=paddlePose(p,opponent),{rx:tilt,ry,rz,y,z}=pose;const color=opponent?C.black:C.red;
+// 握柄与胶皮同一旋转，避免挥拍时柄和拍面分离。
+const m=Array.from(modelAt(p.x,y,z,tilt,ry,rz));const local=(x,y,z)=>[m[0]*x+m[4]*y+m[8]*z+p.x,m[1]*x+m[5]*y+m[9]*z+p.y,m[2]*x+m[6]*y+m[10]*z+pose.z];
+draw(disc,p.x,y,z,.137,.165,.018,C.wood,tilt,ry,rz);let v=local(0,0,.012);draw(disc,...v,.132,.160,.009,color,tilt,ry,rz,3);v=local(0,0,-.012);draw(disc,...v,.132,.160,.009,opponent?C.red:C.black,tilt,ry,rz,3);v=local(0,-.205,0);draw(cube,...v,.046,.15,.036,C.wood,tilt,ry,rz);v=local(0,-.208,.02);draw(cube,...v,.029,.13,.007,opponent?C.black:C.green,tilt,ry,rz);v=local(0,-.257,.025);draw(cube,...v,.023,.008,.004,C.white,tilt,ry,rz,4);
+if(!opponent){v=local(0,-.084,.019);draw(cube,...v,.038,.004,.001,[.87,.69,.52],tilt,ry,rz,4);}
+}
+let renderClock=0,guidePoint=null,receivePoint=null,guideAt=0;
+function updateReceiveGuide(now){
+  const el=$('receiveGuide'),incoming=guide&&ball.active&&ball.expected===1&&ball.stage==='receive';
+  if(!incoming){el.classList.remove('on','aligned');return;}
+  if(now>=guideAt){guideAt=now+35;guidePoint=ball.bounces===0?forecast(0,true):null;}
+  // 标记只围绕当前来球，不再预测一个要求玩家等候的固定击球点。
+  receivePoint={x:ball.x,y:ball.y,z:ball.z};const screen=projectPoint(ball.x,ball.y,ball.z);
+  const visible=!!screen&&ball.bounces===1&&ball.z>0&&screen.x>=0&&screen.x<=W&&screen.y>=0&&screen.y<=VH;
+  el.classList.toggle('on',visible);if(!visible)return;
+  const point=projectContactPoint(ball.x,ball.y,ball.z),diameter=clamp((point?.radius||0)*VH+12,22,40);
+  el.style.width=el.style.height=diameter+'px';el.style.left=screen.x+'px';el.style.top=screen.y+'px';
+  const local=screenPaddleFrame(point,screenPaddlePose(player),asp,VH,touch);
+  el.classList.toggle('aligned',!!local&&Math.hypot(...local)<=1);
+}
+function render(now){renderClock=now/1000;gl.clearColor(.84,.855,.82,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);const isMenu=state==='menu'||state==='help'&&helpFrom==='menu';camera(isMenu);bound=null;for(const q of staticScene)box(...q);
+// 球台下方柔和的接触阴影。
+gl.depthMask(false);for(let i=0;i<3;i++)draw(disc,0,.011+i*.0003,0,1.05+i*.08,1.55+i*.08,.001,[.05,.12,.14],-PI/2,0,0,4,.065);gl.depthMask(true);
+if(isMenu){$('receiveGuide').classList.remove('on','aligned');paddle({x:.45,y:1.10,z:1.60,vx:0,hit:0});paddle({x:-.26,y:1.04,z:-1.59,vx:0,hit:0},true);draw(sphere,.15,H+.09,1.08,.025,.025,.025,C.ball,0,0,0,2);return;}
+updateReceiveGuide(now);
+if(guide&&ball.active&&ball.expected===1&&ball.bounces===0&&guidePoint&&guidePoint.z>0){
+  gl.depthMask(false);draw(ring,guidePoint.x,H+.004,guidePoint.z,.065,1,.065,[.82,.88,.82],0,0,0,4,.24);gl.depthMask(true);
+}
+paddle(ai,true);
+// 真实深度下的球、投影与短轨迹；球拍靠近镜头仍与球台互相遮挡。
+if(ball.show){const onTable=Math.abs(ball.x)<HW&&Math.abs(ball.z)<HL,sy=onTable?H+.004:.016,height=Math.max(.02,ball.y-sy),radius=.025+height*.025;gl.depthMask(false);draw(disc,ball.x,sy,ball.z,radius,radius,.001,[.05,.10,.12],-PI/2,0,0,4,clamp(.28-height*.10,.07,.26));if(ball.active){for(let i=0;i<flightTrail.length;i++){const q=flightTrail[i],r=.009+.009*i/Math.max(1,flightTrail.length);draw(sphere,q.x,q.y,q.z,r,r,r,[.98,.93,.78],0,0,0,4,.04+.12*i/Math.max(1,flightTrail.length));}}gl.depthMask(true);const size=R*1.2;draw(sphere,ball.x,ball.y,ball.z,size,size,size,C.ball,renderClock*5,renderClock*ball.side,0,2);}
+// 自己的球拍始终位于可操作画面前景，移到边缘时不被地板或球台遮没。
+gl.disable(gl.DEPTH_TEST);gl.depthMask(false);paddle(player);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);
+gl.depthMask(false);for(const s of sparks){const radius=.023+s.t*.18;draw(ring,s.x,s.y+.003,s.z,radius,1,radius,C.white,0,0,0,4,(1-s.t/.3)*.35);}gl.depthMask(true);
+}
+// ---- 邀请码信令：经公共 MQTT（WebSocket）服务器自动交换 WebRTC 握手信息 ----
+// GitHub Pages 这类静态托管没有自己的服务器，只能借公共信令转发 offer / answer；握手完成后游戏数据走 WebRTC 直连，不再经过信令。
+// 同时连接多个服务器（任意一个通就行），消息在每个已连上的服务器上都发一遍，接收端去重。主题用邀请码的哈希，不直接暴露邀请码。
+// 0.peerjs.com 走 443 端口（和普通 HTTPS 网站一样），公司 / 校园网封了 8084 等非常用端口时靠它
+// ntfy.sh 也走 443。实测公司网关：PeerJS 走代理时被拦（403 URLBlocked）、不走代理能通；MQTT 的非常用端口两条出口都不通；
+// ntfy 两条都通。浏览器是否走代理因人而异，房主和加入者连上的服务器可能没有交集，所以 ntfy 放第一个，保证大家至少有它
+const SIG_BROKERS = ['ntfy:https://ntfy.sh', 'wss://0.peerjs.com/peerjs', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const sigName = url => url.startsWith('ntfy:') ? 'ntfy' : url.endsWith('/peerjs') && url !== 'wss://0.peerjs.com/peerjs' ? '局域网' : url.includes('peerjs') ? 'PeerJS' : url.includes('emqx') ? 'EMQX' : url.includes('hivemq') ? 'HiveMQ' : url.includes('mosquitto') ? 'Mosquitto' : url;
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 去掉容易看错的 0 O 1 I L
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+const validCode = c => c.length === 6 && [...c].every(ch => CODE_CHARS.includes(ch));
+const randStr = (n, al = CODE_CHARS) => { const a = crypto.getRandomValues(new Uint8Array(n)); return [...a].map(v => al[v % al.length]).join(''); };
+function hashHex(s) {   // cyrb53：两路 32 位混合，够用来做主题名
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+const sigBase = code => 'rally/v1/' + hashHex('rally-room:' + code);
+// 极简 MQTT 3.1.1 客户端（只用到 QoS 0 的 CONNECT / SUBSCRIBE / PUBLISH / PING）
+const utf8 = s => new TextEncoder().encode(s);
+const mqStr = s => { const b = utf8(s); return [b.length >> 8, b.length & 255, ...b]; };
+function mqPkt(head, body) {
+  const len = []; let n = body.length;
+  do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; len.push(d); } while (n);
+  const out = new Uint8Array(1 + len.length + body.length); out[0] = head; out.set(len, 1); out.set(body, 1 + len.length); return out;
+}
+function mqttOpen(url, topics, onMsg) {
+  return new Promise(res => {
+    let ws, done = false, buf = new Uint8Array(0), ping = 0;
+    const conn = { url, alive: false, onDrop: null,
+      pub(topic, str) { if (conn.alive && ws.readyState === 1) try { ws.send(mqPkt(0x30, [...mqStr(topic), ...utf8(str)])); } catch (e) { /* 忽略 */ } },
+      close() { conn.alive = false; clearInterval(ping); try { ws.close(); } catch (e) { /* 忽略 */ } } };
+    const fin = v => { if (!done) { done = true; clearTimeout(to); res(v); } };
+    const to = setTimeout(() => { fin(null); conn.close(); }, 7000);
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { fin(null); return; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => ws.send(mqPkt(0x10, [...mqStr('MQTT'), 4, 2, 0, 120, ...mqStr('sct' + randStr(12, 'abcdefghijklmnopqrstuvwxyz0123456789'))]));
+    ws.onmessage = e => {
+      const a = new Uint8Array(e.data), nb = new Uint8Array(buf.length + a.length); nb.set(buf); nb.set(a, buf.length); buf = nb;
+      while (buf.length >= 2) {
+        let len = 0, mul = 1, i = 1, d;
+        do { if (i >= buf.length) return; d = buf[i++]; len += (d & 127) * mul; mul *= 128; } while (d & 128);
+        if (buf.length < i + len) return;
+        const type = buf[0] >> 4, qos = (buf[0] >> 1) & 3, body = buf.slice(i, i + len); buf = buf.slice(i + len);
+        if (type === 2) {   // CONNACK
+          if (body[1] !== 0) { fin(null); conn.close(); return; }
+          ws.send(mqPkt(0x82, [0, 1, ...topics.flatMap(t => [...mqStr(t), 0])]));
+        } else if (type === 9) {   // SUBACK
+          conn.alive = true; ping = setInterval(() => { if (ws.readyState === 1) ws.send(new Uint8Array([0xC0, 0])); }, 40000); fin(conn);
+        } else if (type === 3) {   // PUBLISH
+          const tl = (body[0] << 8) | body[1], topic = new TextDecoder().decode(body.subarray(2, 2 + tl));
+          let m; try { m = JSON.parse(new TextDecoder().decode(body.subarray(2 + tl + (qos ? 2 : 0)))); } catch (err) { continue; }
+          if (m && typeof m === 'object') try { onMsg(topic, m); } catch (err) { console.warn('sig', err); }
+        }
+      }
+    };
+    ws.onerror = () => { if (!done) console.info('信令服务器连不上：', url); fin(null); };
+    ws.onclose = () => { const was = conn.alive; conn.alive = false; clearInterval(ping); fin(null); if (was && conn.onDrop) conn.onDrop(); };
+  });
+}
+// PeerJS 公共信令服务器（只用它的消息转发，不加载 PeerJS 库）：每个"主题"对应一个 peer id，发消息 = 发给该 id
+// 房主主题有 3 个备用 id：0 号和旧版本相同；被占用（另开了一个标签页 / 刷新后旧连接还没释放）时依次换 1、2 号，发给房主的消息三个 id 都发
+const pjId = (topic, slot) => 'sct' + hashHex('pj:' + topic) + hashHex('pj2:' + topic).slice(0, 8) + (slot ? 'x' + slot : '');
+const pjSlots = topic => (topic.endsWith('/h') ? [0, 1, 2] : [0]);
+function peerjsOpen(url, topics, onMsg, slot = 0) {
+  return new Promise(res => {
+    let ws, done = false, hb = 0;
+    const conn = { url, alive: false, onDrop: null,
+      pub(topic, str) { if (conn.alive && ws.readyState === 1) try { for (const k of pjSlots(topic)) ws.send(JSON.stringify({ type: 'OFFER', dst: pjId(topic, k), payload: str })); } catch (e) { /* 忽略 */ } },
+      close() { conn.alive = false; clearInterval(hb); try { ws.close(); } catch (e) { /* 忽略 */ } } };
+    const fin = v => { if (!done) { done = true; clearTimeout(to); res(v); } };
+    const to = setTimeout(() => { fin(null); conn.close(); }, 7000);
+    const tok = randStr(10, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    try { ws = new WebSocket(`${url}?key=peerjs&id=${pjId(topics[0], slot)}&token=${tok}&version=1.5.4`); } catch (e) { fin(null); return; }
+    ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (!m) return;
+      if (m.type === 'OPEN') { conn.alive = true; hb = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 15000); fin(conn); }
+      else if (m.type === 'ID-TAKEN' && slot < pjSlots(topics[0]).length - 1) { done = true; clearTimeout(to); conn.close(); peerjsOpen(url, topics, onMsg, slot + 1).then(res); }
+      else if (m.type === 'ID-TAKEN' || m.type === 'ERROR') { console.info('信令服务器拒绝：', url, m.type, m.payload && m.payload.msg); fin(null); conn.close(); }
+      else if (m.type === 'OFFER' && typeof m.payload === 'string') {
+        let o; try { o = JSON.parse(m.payload); } catch (err) { return; }
+        if (o && typeof o === 'object') try { onMsg(topics[0], o); } catch (err) { console.warn('sig', err); }
+      }
+    };
+    ws.onerror = () => { if (!done) console.info('信令服务器连不上：', url); fin(null); };
+    ws.onclose = () => { const was = conn.alive; conn.alive = false; clearInterval(hb); fin(null); if (was && conn.onDrop) conn.onDrop(); };
+  });
+}
+// ntfy.sh（公共 HTTP 推送服务）：WebSocket 订阅 wss://ntfy.sh/<主题>/ws，HTTP POST 发布（纯文本，不触发跨域预检）。
+// 单条消息上限 4 KB：先 deflate 压缩 + base64，还长就分片（"sct1|包 id|序号|总数|数据"）；cache=no 不在服务器上留存。
+// ntfy.sh 按出口 IP 限流，整个公司可能共用一个出口，所以相同内容 5 秒内不重复发（加入者每 2 秒重发一次 join）
+const ntTopic = topic => 'sct' + hashHex('nt:' + topic) + hashHex('nt2:' + topic).slice(0, 8);
+const NT_PART = 3000, NT_MAX_PARTS = 8, NT_MAX_TEXT = 100000;
+async function ntPack(str) {
+  if (window.CompressionStream) try {
+    const b = new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+    let bin = ''; for (let i = 0; i < b.length; i += 8192) bin += String.fromCharCode(...b.subarray(i, i + 8192));
+    return 'z' + btoa(bin);
+  } catch (e) { /* 退回不压缩 */ }
+  return 'j' + str;
+}
+async function ntUnpack(s) {
+  if (s[0] === 'j') return s.slice(1);
+  if (s[0] !== 'z' || !window.DecompressionStream) return null;
+  const b = Uint8Array.from(atob(s.slice(1)), c => c.charCodeAt(0));
+  const rd = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = [];
+  for (let n = 0; ;) {   // 边解压边数长度，防止恶意的超高压缩比数据撑爆内存
+    const { done, value } = await rd.read(); if (done) break;
+    n += value.length; if (n > NT_MAX_TEXT) { rd.cancel(); return null; }
+    out.push(value);
+  }
+  return new Blob(out).text();
+}
+function ntfyOpen(url, topics, onMsg) {
+  const base = url.slice(5);   // 去掉 "ntfy:" 前缀
+  return new Promise(res => {
+    let ws, done = false;
+    const parts = new Map(), recent = new Map();
+    const conn = { url, alive: false, onDrop: null,
+      async pub(topic, str) {
+        if (!conn.alive) return;
+        const key = topic + '\n' + str, now = Date.now();
+        for (const [k, t] of recent) if (now - t > 5000) recent.delete(k);
+        if (recent.has(key)) return;
+        recent.set(key, now);
+        const p = await ntPack(str), id = randStr(8, 'abcdefghijklmnopqrstuvwxyz0123456789'), n = Math.ceil(p.length / NT_PART);
+        if (n > NT_MAX_PARTS || !conn.alive) return;
+        for (let i = 0; i < n; i++)
+          fetch(`${base}/${ntTopic(topic)}?cache=no&firebase=no`, { method: 'POST', body: `sct1|${id}|${i}|${n}|${p.slice(i * NT_PART, (i + 1) * NT_PART)}` })
+            .then(r => { if (!r.ok) { recent.delete(key); console.info('ntfy 发送失败：', r.status); } }, () => recent.delete(key));
+      },
+      close() { conn.alive = false; try { ws.close(); } catch (e) { /* 忽略 */ } } };
+    const fin = v => { if (!done) { done = true; clearTimeout(to); res(v); } };
+    const to = setTimeout(() => { fin(null); conn.close(); }, 7000);
+    try { ws = new WebSocket(`${base.replace(/^http/, 'ws')}/${ntTopic(topics[0])}/ws`); } catch (e) { fin(null); return; }
+    ws.onmessage = async e => {
+      let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (!m) return;
+      if (m.event === 'open') { conn.alive = true; fin(conn); return; }
+      if (m.event !== 'message' || typeof m.message !== 'string') return;
+      const f = /^sct1\|([a-z0-9]{8})\|(\d)\|(\d)\|([\s\S]*)$/.exec(m.message);
+      if (!f) return;
+      const i = +f[2], n = +f[3], now = Date.now();
+      if (!n || n > NT_MAX_PARTS || i >= n) return;
+      for (const [k, v] of parts) if (now - v.t > 30000) parts.delete(k);
+      let g = parts.get(f[1]);
+      if (!g) { if (parts.size > 40) return; g = { t: now, n, a: new Array(n), got: 0 }; parts.set(f[1], g); }
+      if (g.n !== n || g.a[i] !== undefined) return;
+      g.a[i] = f[4]; if (++g.got < n) return;
+      parts.delete(f[1]);
+      let o; try { const t = await ntUnpack(g.a.join('')); o = t && JSON.parse(t); } catch (err) { return; }
+      if (o && typeof o === 'object') try { onMsg(topics[0], o); } catch (err) { console.warn('sig', err); }
+    };
+    ws.onerror = () => { if (!done) console.info('信令服务器连不上：', url); fin(null); };
+    ws.onclose = () => { const was = conn.alive; conn.alive = false; fin(null); if (was && conn.onDrop) conn.onDrop(); };
+  });
+}
+// 打开信令：并行连接所有服务器，第一个连上就返回（其余的稍后自动加入）；全部失败返回 null。掉线的服务器会自动重连
+function openSignal(topics, onMsg, brokers = SIG_BROKERS) {
+  const sig = { conns: [], closed: false, onChange: null,
+    names() { return [...new Set(sig.conns.map(c => sigName(c.url)))].join('、') || '无'; },
+    pub(topic, o) { const s = JSON.stringify(o); for (const c of sig.conns) c.pub(topic, s); },
+    close() { sig.closed = true; for (const c of sig.conns) c.close(); sig.conns = []; } };
+  return new Promise(res => {
+    let left = brokers.length;
+    const retry = (url, ms) => setTimeout(() => { if (!sig.closed) connect(url, false); }, ms);
+    const changed = () => { if (sig.onChange) try { sig.onChange(); } catch (e) { /* 忽略 */ } };
+    const open = url => (url.startsWith('ntfy:') ? ntfyOpen : url.endsWith('/peerjs') ? peerjsOpen : mqttOpen)(url, topics, onMsg);
+    const connect = (url, first) => open(url).then(c => {
+      if (first) left--;
+      if (c) {
+        if (sig.closed) { c.close(); return; }
+        sig.conns.push(c); res(sig); changed();
+        c.onDrop = () => { sig.conns = sig.conns.filter(x => x !== c); changed(); retry(url, 3000); };
+      } else if (first && !left && !sig.conns.length) { sig.closed = true; res(null); }
+      else retry(url, 5000);   // 连不上的隔几秒再试：对方可能正好只连得上这一个，等太久加入者那边就超时了
+    });
+    for (const u of brokers) connect(u, true);
+  });
+}
+
+// ==================== 双人联机：房主权威，双方保留自己的近台视角 ====================
+const net={role:'solo',peer:null,sig:null,epoch:0,code:'',name:'玩家',other:'朋友',ready:false,inMatch:false,session:0,seq:0,lastSnap:-1,inputSeq:0,lastInput:-1,lastSend:0,remoteAt:0,remoteStroke:[0,0],remoteView:[1280,720],pendingReliable:null,snapAt:0,remoteStats:{hits:0,speed:0,label:'轻触推挡 · 快挥加力'},applying:false,busy:false,cancel:null,lastHeartbeat:performance.now(),view:'host'};
+const cleanName=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,12)||'玩家';
+const mirrorText=s=>String(s||'').replace(/对手|你/g,t=>t==='你'?'对手':'你');
+const roomStatus=s=>{$('roomStatus').textContent=String(s||'');};
+const roomPacket=m=>({game:'rally',version:1,...m});
+const goodPacket=m=>m&&m.game==='rally'&&m.version===1&&typeof m.t==='string';
+const validView=v=>Array.isArray(v)&&v.length===2&&v.every(x=>Number.isFinite(x)&&x>=1&&x<=30000);
+const readSaved=k=>{try{return localStorage.getItem('rally.'+k)||'';}catch(e){return '';}};
+function commitRoomName(){net.name=cleanName($('roomNick').value);$('roomNick').value=net.name;save('nick',net.name);}
+function roomBrokers(){
+  const raw=$('roomSignal').value.trim();
+  if(!raw)return SIG_BROKERS;
+  let u;try{u=new URL(raw.includes('://')?raw:'ws://'+raw);}catch(e){throw Error('局域网信令地址格式不正确');}
+  if(u.protocol==='http:')u.protocol='ws:';if(u.protocol==='https:')u.protocol='wss:';
+  if(!['ws:','wss:'].includes(u.protocol)||u.username||u.password)throw Error('信令地址应为 ws:// 或 wss://，不要包含用户名和密码');
+  if(location.protocol==='https:'&&u.protocol==='ws:')throw Error('HTTPS 页面不能连接普通 ws://，请用局域网 HTTP 游戏页面或 wss:// 信令');
+  u.pathname=u.pathname.replace(/\/$/,'');if(!u.pathname.endsWith('/peerjs'))u.pathname+='/peerjs';u.search=u.hash='';
+  return [u.href];
+}
+function roomUI(){
+  const guest=net.role==='client'||net.view==='join',p=net.peer,joined=!!p&&p.open&&p.hello;
+  $('roomHostTab').classList.toggle('active',!guest);$('roomJoinTab').classList.toggle('active',guest);
+  $('roomHostPanel').classList.toggle('hidden',guest);$('roomJoinPanel').classList.toggle('hidden',!guest||joined);
+  $('roomHostTab').disabled=$('roomJoinTab').disabled=net.busy||joined||net.inMatch;
+  $('roomNick').disabled=joined||net.busy;
+  $('roomSignal').disabled=joined||net.busy||net.inMatch;
+  $('roomSelfName').textContent=net.name+'（你）';$('roomOtherName').textContent=joined?net.other:'等待朋友';
+  $('roomSelfState').textContent=net.inMatch?'对局中':guest?(net.ready?'已准备':'等待准备'):'房主 · 已就绪';
+  $('roomOtherState').textContent=!joined?'尚未连接':net.inMatch?'对局中':guest?'房主 · 已就绪':p.ready?'已准备':'等待准备';
+  $('roomSelfSeat').classList.toggle('ready',!guest||net.ready);$('roomOtherSeat').classList.toggle('ready',joined&&(guest||p.ready));
+  $('roomStartBtn').classList.toggle('hidden',guest);$('roomReadyBtn').classList.toggle('hidden',!guest);
+  $('roomStartBtn').disabled=!joined||!p.ready||net.inMatch;$('roomStartBtn').textContent=!joined?'等待朋友加入':!p.ready?'等待朋友准备':'开始对局';
+  $('roomReadyBtn').disabled=!joined||net.inMatch;$('roomReadyBtn').textContent=net.ready?'取消准备':'准备';
+  $('connectRoomBtn').disabled=net.busy||joined;$('roomCodeIn').disabled=net.busy||joined;$('connectRoomBtn').textContent=net.busy?'连接中…':'加入房间';
+  $('copyRoomLink').disabled=!/^https?:$/.test(location.protocol);$('roomCode').textContent=net.code||'—';
+  $('netStatus').classList.toggle('hidden',!net.inMatch);$('netStatus').textContent=net.inMatch?'好友对战 · '+net.other:'';
+  $('againBtn').textContent=mode==='online'?'返回房间，再来一局':'再来一局';
+  $('restartBtn').classList.toggle('hidden',mode==='online');
+}
+function showRoom(view='host'){
+  if(state==='play')pause();
+  net.view=view;commitRoomName();closeAll();$('hud').classList.add('hidden');$('receiveGuide').classList.remove('on');$('roomDialog').classList.remove('hidden');document.body.classList.remove('playing');state='room';roomUI();
+  (view==='join'?$('roomCodeIn'):$('roomNick')).focus({preventScroll:true});
+}
+function sendPeer(p,m,reliable=true){
+  if(!p||p.gone)return false;
+  const c=reliable?p.r:(p.u.readyState==='open'?p.u:p.r);
+  if(c.readyState!=='open'||c.bufferedAmount>(reliable?131072:65536))return false;
+  try{c.send(JSON.stringify(roomPacket(m)));return true;}catch(e){return false;}
+}
+function makePeer(){
+  const pc=new RTCPeerConnection({bundlePolicy:'max-bundle',iceServers:[{urls:['stun:stun.miwifi.com:3478','stun:stun.l.google.com:19302']}]});
+  return{pc,r:pc.createDataChannel('r',{negotiated:true,id:0}),u:pc.createDataChannel('u',{negotiated:true,id:1,ordered:false,maxRetransmits:0}),open:false,hello:false,gone:false,ready:false,seen:performance.now(),cid:'',answer:''};
+}
+function wirePeer(p,onOpen,onMessage,onClose){
+  p.r.onopen=()=>{if(p.gone)return;p.open=true;p.seen=performance.now();onOpen();};
+  const receive=e=>{if(typeof e.data!=='string'||e.data.length>32768||p.gone)return;let m;try{m=JSON.parse(e.data);}catch(err){return;}if(!goodPacket(m))return;p.seen=performance.now();if(m.t==='hb')return;onMessage(m);};
+  p.r.onmessage=p.u.onmessage=receive;
+  p.r.onclose=()=>{if(!p.gone)onClose();};
+  p.pc.onconnectionstatechange=()=>{if(!p.gone&&['failed','closed'].includes(p.pc.connectionState))onClose();};
+}
+function closePeer(p){if(!p)return;p.gone=true;p.open=false;try{p.r.close();p.u.close();p.pc.close();}catch(e){}}
+function waitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const done=()=>{clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',change);resolve();},change=()=>{if(pc.iceGatheringState==='complete')done();},timer=setTimeout(done,2500);pc.addEventListener('icegatheringstatechange',change);});}
+function disconnectNet(notify=true){
+  net.epoch++;if(net.cancel)net.cancel();net.cancel=null;
+  if(notify)sendPeer(net.peer,{t:'leave'});
+  if(net.sig)net.sig.close();net.sig=null;closePeer(net.peer);net.peer=null;
+  net.role='solo';net.inMatch=net.ready=net.busy=false;net.session=0;net.lastSnap=-1;net.lastInput=-1;net.code='';net.pendingReliable=null;roomUI();
+}
+function connectionLost(p,message='连接已中断，本局已结束。可重新创建或加入房间。'){
+  if(net.peer!==p||p.gone)return;const view=net.role==='host'?'host':'join';disconnectNet(false);toMenu();showRoom(view);roomStatus(message);
+}
+function lobbyPacket(){return{t:'lobby',host:net.name,guest:net.other,ready:!!net.peer?.ready,code:net.code};}
+function broadcastLobby(){if(net.role==='host')sendPeer(net.peer,lobbyPacket());roomUI();}
+async function openHostRoom(){
+  if(!window.RTCPeerConnection||!window.WebSocket){showRoom('host');roomStatus('此浏览器不支持联机，仍可返回单人游戏。');return;}
+  if(net.role==='host'){showRoom('host');return;}
+  disconnectNet();showRoom('host');net.role='host';net.busy=true;net.code=randStr(6);const epoch=net.epoch;roomUI();
+  let brokers;try{brokers=roomBrokers();}catch(e){net.busy=false;net.role='solo';roomStatus(e.message);roomUI();return;}
+  roomStatus('正在开放房间…');
+  try{
+    const base=sigBase(net.code),sig=await openSignal([base+'/h'],(topic,m)=>{if(epoch===net.epoch)hostOnSignal(base,m,epoch);},brokers);
+    if(epoch!==net.epoch){if(sig)sig.close();return;}
+    net.busy=false;
+    if(!sig){net.role='solo';roomStatus('邀请服务暂不可用。请检查网络或填写已启动的局域网信令地址。');roomUI();return;}
+    net.sig=sig;roomStatus('房间已开放，把邀请码发给朋友。\n信令：'+sig.names());roomUI();
+    sig.onChange=()=>{if(net.sig===sig&&!net.peer?.hello)roomStatus(sig.conns.length?'房间已开放 · 信令：'+sig.names():'邀请服务暂时断开，正在重新连接…');};
+  }catch(e){if(epoch===net.epoch){net.busy=false;net.role='solo';roomStatus('开放失败：'+e.message);roomUI();}}
+}
+async function hostOnSignal(base,m,epoch){
+  if(net.role!=='host'||epoch!==net.epoch||m.game!=='rally'||m.version!==1||m.k!=='join'||typeof m.cid!=='string'||!/^[a-z0-9]{8,16}$/.test(m.cid)||typeof m.sdp!=='string'||m.sdp.length>40000)return;
+  const reply=o=>net.sig?.pub(base+'/c/'+m.cid,{game:'rally',version:1,...o});
+  const old=net.peer;
+  if(old&&!old.gone){if(old.cid===m.cid){if(old.answer)reply({k:'ans',sdp:old.answer});}else reply({k:'err',s:'房间已满，回旋目前支持两人对战。'});return;}
+  let p;try{p=makePeer();}catch(e){reply({k:'err',s:'房主无法创建连接，请重试。'});return;}
+  net.peer=p;p.cid=m.cid;wirePeer(p,()=>roomStatus('已直连，正在确认朋友…'),msg=>hostOnMessage(p,msg),()=>connectionLost(p,'朋友已离开或断线，本局已结束。'));
+  try{
+    await p.pc.setRemoteDescription({type:'offer',sdp:m.sdp});await p.pc.setLocalDescription(await p.pc.createAnswer());await waitIce(p.pc);
+    if(p.gone||epoch!==net.epoch)return;p.answer=p.pc.localDescription.sdp;reply({k:'ans',sdp:p.answer});
+    setTimeout(()=>{if(net.peer===p&&!p.hello){closePeer(p);net.peer=null;roomStatus('连接超时。请确认双方在同一 Wi-Fi，或尝试允许局域网地址权限。');roomUI();}},20000);
+  }catch(e){closePeer(p);if(net.peer===p)net.peer=null;reply({k:'err',s:'握手失败，请重新加入。'});roomUI();}
+}
+function dialRoom(code,epoch,brokers){
+  return new Promise(resolve=>{
+    const cid=randStr(12,'abcdefghijklmnopqrstuvwxyz0123456789'),base=sigBase(code);let p;
+    try{p=makePeer();}catch(e){resolve({error:e.message});return;}
+    let ended=false,answered=false,sig=null,timer=0,repeat=0;
+    const end=error=>{if(ended)return;ended=true;clearTimeout(timer);clearInterval(repeat);if(sig)sig.close();net.cancel=null;if(error){closePeer(p);resolve({error});}else resolve({peer:p});};
+    net.cancel=()=>end('已取消加入');
+    wirePeer(p,()=>end(''),m=>{if(net.peer===p)clientOnMessage(p,m);},()=>{if(!ended)end('直连失败。请确认同一 Wi-Fi，或尝试局域网地址权限。');else connectionLost(p);});
+    timer=setTimeout(()=>end('连接超时。请核对邀请码，确认房主已开放房间。'),35000);
+    (async()=>{
+      roomStatus('正在连接邀请服务…');
+      const s=await openSignal([base+'/c/'+cid],async(topic,m)=>{
+        if(ended||answered||epoch!==net.epoch||m.game!=='rally'||m.version!==1)return;
+        if(m.k==='err'){end(String(m.s||'无法加入'));return;}
+        if(m.k!=='ans'||typeof m.sdp!=='string'||m.sdp.length>40000)return;
+        answered=true;clearInterval(repeat);roomStatus('已找到房间，正在建立直连…');
+        try{await p.pc.setRemoteDescription({type:'answer',sdp:m.sdp});}catch(e){end('回复信息无效，请重新加入。');}
+      },brokers);
+      if(ended||epoch!==net.epoch){if(s)s.close();end('已取消加入');return;}
+      if(!s){end('无法连接邀请服务，请检查网络或局域网信令地址。');return;}sig=s;
+      await p.pc.setLocalDescription(await p.pc.createOffer());await waitIce(p.pc);
+      if(ended||epoch!==net.epoch){end('已取消加入');return;}
+      const request={game:'rally',version:1,k:'join',cid,sdp:p.pc.localDescription.sdp};
+      const publish=()=>{if(!ended&&!answered)s.pub(base+'/h',request);};publish();repeat=setInterval(publish,2000);
+      roomStatus('正在寻找房间…\n信令：'+s.names());
+    })().catch(e=>end('连接失败：'+e.message));
+  });
+}
+async function joinByCode(){
+  if(net.busy||net.peer?.hello)return;
+  const code=normCode($('roomCodeIn').value);$('roomCodeIn').value=code;
+  if(!validCode(code)){roomStatus('请输入朋友给的 6 位邀请码。');return;}
+  let brokers;try{brokers=roomBrokers();}catch(e){roomStatus(e.message);return;}
+  disconnectNet();showRoom('join');net.busy=true;net.role='client';net.code=code;const epoch=net.epoch;roomUI();
+  const result=await dialRoom(code,epoch,brokers);
+  if(epoch!==net.epoch){if(result.peer)closePeer(result.peer);return;}
+  if(result.error){net.busy=false;net.role='solo';roomStatus(result.error);roomUI();return;}
+  net.peer=result.peer;net.peer.seen=performance.now();roomStatus('已直连，正在进入房间…');
+  sendPeer(net.peer,{t:'hello',name:net.name,touch,view:[W,VH]});
+  setTimeout(()=>{if(epoch===net.epoch&&net.busy){connectionLost(net.peer,'房主未确认加入，请重新连接。');}},10000);
+}
+function hostOnMessage(p,m){
+  if(net.peer!==p||p.gone)return;
+  if(m.t==='hello'&&!p.hello){
+    p.hello=true;net.other=cleanName(m.name);if(net.other===net.name)net.other=net.other.slice(0,10)+'朋友';ai.touch=!!m.touch;if(validView(m.view))net.remoteView=[...m.view];
+    sendPeer(p,{t:'welcome',host:net.name,name:net.other,code:net.code});roomStatus('朋友已加入，等待对方准备。');broadcastLobby();return;
+  }
+  if(!p.hello)return;
+  if(m.t==='leave'){connectionLost(p,'朋友已离开房间，本局已结束。');return;}
+  if(m.t==='ready'&&!net.inMatch){p.ready=!!m.ready;broadcastLobby();return;}
+  if(m.t==='input'&&net.inMatch&&state==='play'&&m.session===net.session&&Number.isSafeInteger(m.seq)&&m.seq>net.lastInput&&Array.isArray(m.aim)&&m.aim.length===4&&m.aim.every(Number.isFinite)&&Math.abs(m.aim[0])<1000&&Math.abs(m.aim[1])<1000&&validView(m.view)){
+    net.remoteView=[...m.view];net.lastInput=m.seq;ai.tx=-m.aim[0];ai.ty=m.aim[1];net.remoteStroke=[clamp(-m.aim[2],-14,14),clamp(m.aim[3],-14,14)];net.remoteAt=performance.now();return;
+  }
+  if(m.t==='serve'&&net.inMatch&&m.session===net.session&&state==='play'&&phase==='ready'&&server===-1){serve();netSendSnapshot(true);return;}
+  if(m.t==='pause'&&net.inMatch&&m.session===net.session&&typeof m.paused==='boolean'){if(m.paused)pause();else if(state==='paused')resume();netSendSnapshot(true);}
+}
+function clientOnMessage(p,m){
+  if(net.peer!==p||p.gone)return;
+  if(m.t==='welcome'){
+    p.hello=true;net.busy=false;net.name=cleanName(m.name);net.other=cleanName(m.host);net.code=normCode(m.code);$('roomNick').value=net.name;roomStatus('已加入房间，准备好后点击「准备」。');roomUI();return;
+  }
+  if(!p.hello)return;
+  if(m.t==='leave'){connectionLost(p,'房主已结束房间。');return;}
+  if(m.t==='lobby'){net.other=cleanName(m.host);net.ready=!!m.ready;roomUI();return;}
+  if(m.t==='sound'&&net.inMatch){const name=String(m.name);tone(name==='point'?'lose':name==='lose'?'point':name,Number.isFinite(m.power)?m.power:1);return;}
+  if(m.t==='snap')applySnapshot(m);
+}
+function snapshot(){
+  return{t:'snap',session:net.session,seq:++net.seq,running:net.inMatch,status:state==='help'?'paused':state,phase,phaseT,score:[...score],server,clock,rally,roundBest,
+    b:{...ball},paddles:[[player.x,player.y,player.vx,player.vy,player.hit],[ai.x,ai.y,ai.vx,ai.vy,ai.hit]],
+    stats:[{hits,speed:maxSpeed,lastSpeed:Number($('speed').textContent)||0,label:$('shotLabel').textContent},{...net.remoteStats}],notice:[$('noticeTitle').textContent,$('noticeSub').textContent,noticeT],reason:pointReason};
+}
+function netSendSnapshot(reliable=false){
+  if(net.role!=='host'||!net.peer?.hello)return;
+  // 关键状态包括终局必须最终入可靠通道；缓冲拥塞时保留最新完整状态，不能因停止对局而丢失。
+  if(!reliable&&net.pendingReliable)return;
+  const packet=snapshot(),ok=sendPeer(net.peer,packet,reliable);
+  if(reliable)net.pendingReliable=ok?null:{peer:net.peer,packet};
+}
+function validSnapshot(m){
+  return Number.isSafeInteger(m.session)&&m.session>0&&Number.isSafeInteger(m.seq)&&m.seq>=0&&['play','paused','result'].includes(m.status)&&['ready','toss','rally','point','let'].includes(m.phase)&&Array.isArray(m.score)&&m.score.length===2&&m.score.every(x=>Number.isSafeInteger(x)&&x>=0&&x<1000)&&[1,-1].includes(m.server)&&m.b&&['x','y','z','vx','vy','vz','top','side'].every(k=>Number.isFinite(m.b[k])&&Math.abs(m.b[k])<1000)&&Array.isArray(m.paddles)&&m.paddles.length===2&&m.paddles.every(p=>Array.isArray(p)&&p.length===5&&p.every(x=>Number.isFinite(x)&&Math.abs(x)<1000))&&Array.isArray(m.stats)&&m.stats.length===2&&m.stats.every(s=>s&&Number.isSafeInteger(s.hits)&&s.hits>=0&&Number.isFinite(s.speed)&&s.speed>=0)&&['phaseT','clock','rally','roundBest'].every(k=>Number.isFinite(m[k])&&m[k]>=0)&&typeof m.running==='boolean'&&['serveOwn','receive'].includes(m.b.stage)&&[1,-1].includes(m.b.last)&&[1,-1].includes(m.b.expected)&&Number.isSafeInteger(m.b.bounces)&&m.b.bounces>=0&&m.b.bounces<=2&&typeof m.b.active==='boolean';
+}
+function applySnapshot(m){
+  if(!validSnapshot(m)||m.session<net.session||m.session===net.session&&m.seq<=net.lastSnap)return;
+  net.applying=true;
+  try{
+    if(m.session>net.session){net.session=m.session;net.lastSnap=-1;net.inputSeq=0;start('online');}
+    net.lastSnap=m.seq;net.snapAt=performance.now();net.inMatch=!!m.running;net.ready=false;
+    const q=m.b;Object.assign(ball,q,{x:-q.x,z:-q.z,vx:-q.vx,vz:-q.vz,side:-q.side,last:-q.last,expected:-q.expected});
+    const other=m.paddles[0];Object.assign(ai,{x:-other[0],y:other[1],tx:-other[0],ty:other[1],vx:-other[2],vy:other[3],hit:other[4]});
+    player.hit=m.paddles[1][4];score=[m.score[1],m.score[0]];server=-m.server;phase=m.phase;phaseT=m.phaseT;clock=m.clock;rally=m.rally;roundBest=m.roundBest;
+    hits=m.stats[1].hits;maxSpeed=m.stats[1].speed;$('shotLabel').textContent=String(m.stats[1].label||'轻触推挡 · 快挥加力');$('speed').textContent=m.stats[1].lastSpeed||'—';
+    pointReason=mirrorText(m.reason);if(Array.isArray(m.notice)){ $('noticeTitle').textContent=mirrorText(m.notice[0]);$('noticeSub').textContent=mirrorText(m.notice[1]);noticeT=Number.isFinite(m.notice[2])?Math.max(0,m.notice[2]):0;}
+    guideAt=0;updateScore();updateRally();$('serveButton').classList.toggle('hidden',server!==1||phase!=='ready'||m.status!=='play');
+    if(m.status==='paused'&&state==='play')pause();
+    else if(m.status==='play'&&(state==='paused'||state==='help'&&helpFrom==='paused')){if(state==='help')state='paused';resume();}
+    else if(m.status==='result'&&state!=='result')finish();
+    roomUI();sceneDirty=true;
+  }finally{net.applying=false;}
+}
+function netStartMatch(){
+  if(net.role!=='host'||!net.peer?.hello||!net.peer.ready||net.inMatch)return;
+  net.inMatch=true;net.pendingReliable=null;net.session++;net.seq=0;net.lastInput=-1;net.peer.ready=false;net.remoteStroke=[0,0];net.remoteStats={hits:0,speed:0,label:'轻触推挡 · 快挥加力'};
+  start('online');roomUI();netSendSnapshot(true);
+}
+function requestServe(){if(net.role==='client'&&mode==='online'){if(server===1&&phase==='ready'&&state==='play')sendPeer(net.peer,{t:'serve',session:net.session});}else if(server===1)serve();}
+function returnToRoom(){
+  if(mode!=='online'){start('match');return;}
+  if(net.role==='solo'){toMenu();return;}
+  net.inMatch=false;net.ready=false;if(net.peer)net.peer.ready=false;showRoom(net.role==='client'?'join':'host');roomStatus('本局结束，朋友重新准备后可以再来一局。');broadcastLobby();
+}
+function clientStep(dt){
+  movePaddles(dt);clock+=dt;phaseT+=dt;noticeT=Math.max(0,noticeT-dt);flash=Math.max(0,flash-dt);
+  // 仅做短时画面预测，客户端从不判碰拍、得分或发球；可靠快照会纠正轨迹。
+  if(ball.active&&performance.now()-net.snapAt<80){const oy=ball.y;flight(ball,dt);if(oy>=H+R&&ball.y<H+R&&ball.vy<0&&Math.abs(ball.x)<=HW&&Math.abs(ball.z)<=HL){if(ball.stage==='serveOwn')ball.stage='receive';else ball.bounces=Math.min(2,ball.bounces+1);bounce(ball);}}
+}
+function advanceGame(dt){accumulator+=dt;while(accumulator>=1/240){if(net.role==='client'&&mode==='online')clientStep(1/240);else step(1/240);accumulator-=1/240;if(state!=='play'){accumulator=0;break;}}}
+function netTick(now){
+  const p=net.peer;if(!p||!p.open||p.gone)return;
+  if(net.pendingReliable){const pending=net.pendingReliable;if(pending.peer!==p)net.pendingReliable=null;else if(sendPeer(p,pending.packet,true))net.pendingReliable=null;}
+  if(now-net.lastHeartbeat>2000){const gap=now-net.lastHeartbeat;net.lastHeartbeat=now;if(gap>6000)p.seen=now;if(now-p.seen>12000){connectionLost(p);return;}sendPeer(p,{t:'hb'});}
+  if(!net.inMatch||now-net.lastSend<1000/60)return;net.lastSend=now;
+  if(net.role==='host')netSendSnapshot(false);
+  else if(state==='play')sendPeer(p,{t:'input',session:net.session,seq:++net.inputSeq,aim:[player.tx,player.ty,player.strokeX||0,player.strokeY||0],view:[W,VH]},false);
+}
+function bgTicker(ms,fn){
+  let worker=null,interval=0,stopped=false,url='';
+  const fallback=()=>{if(!stopped&&!interval){worker?.terminate();worker=null;interval=setInterval(fn,ms);}};
+  try{url=URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${ms|0})`],{type:'text/javascript'}));worker=new Worker(url);worker.onmessage=()=>{if(!stopped)fn();};worker.onerror=fallback;URL.revokeObjectURL(url);}catch(e){if(url)URL.revokeObjectURL(url);fallback();}
+  return()=>{stopped=true;if(worker)worker.terminate();clearInterval(interval);};
+}
+async function allowLanAddress(){
+  if(!navigator.mediaDevices?.getUserMedia){roomStatus('当前页面无法申请麦克风权限。请使用 HTTPS 或本机 localhost 页面，家庭 Wi-Fi 通常无需此权限。');return;}
+  roomStatus('请允许麦克风权限，仅用于让浏览器提供局域网地址；拿到后立即关闭，不录音。');
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());roomStatus('地址权限已允许。请重新创建或加入房间。');}catch(e){roomStatus('未获得权限，仍可按原方式尝试直连。');}
+}
+async function copyRoom(text){
+  if(!text)return;try{await navigator.clipboard.writeText(text);roomStatus('已复制，发给朋友即可。');}catch(e){roomStatus('浏览器不允许自动复制，请手动复制：\n'+text);}
+}
+$('roomNick').value=readSaved('nick')||'玩家';net.name=cleanName($('roomNick').value);$('roomSignal').value=readSaved('signal');player.touch=touch;
+$('roomNick').addEventListener('input',()=>{if(!net.peer?.hello&&!net.busy){net.name=cleanName($('roomNick').value);save('nick',net.name);roomUI();}});
+$('roomSignal').addEventListener('change',()=>{save('signal',$('roomSignal').value.trim());if(net.role==='host'&&!net.peer){disconnectNet();openHostRoom();}});
+$('hostRoomBtn').onclick=$('roomHostTab').onclick=openHostRoom;
+$('joinRoomBtn').onclick=$('roomJoinTab').onclick=()=>{disconnectNet();showRoom('join');roomStatus('输入朋友的 6 位邀请码，双方使用相同的信令地址。');};
+$('connectRoomBtn').onclick=joinByCode;$('roomCodeIn').addEventListener('input',e=>{e.target.value=normCode(e.target.value);});$('roomCodeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinByCode();});
+$('roomStartBtn').onclick=netStartMatch;$('roomReadyBtn').onclick=()=>{if(net.peer?.hello&&!net.inMatch)sendPeer(net.peer,{t:'ready',ready:!net.ready});};
+$('closeRoomBtn').onclick=()=>{disconnectNet();toMenu();};$('copyRoomCode').onclick=()=>copyRoom(net.code);$('copyRoomLink').onclick=()=>copyRoom(/^https?:$/.test(location.protocol)?location.origin+location.pathname+'#room='+net.code:'');$('lanPermissionBtn').onclick=allowLanAddress;
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(state==='room'){$('closeRoomBtn').click();}else if(state==='play')pause();else if(state==='paused')resume();}});
+const stopNetTicker=bgTicker(40,()=>{const now=performance.now();netTick(now);if(document.hidden&&net.inMatch&&state==='play'){const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;advanceGame(dt);}});
+addEventListener('pagehide',()=>{disconnectNet();stopNetTicker();});
+{const m=/room=([A-Za-z0-9]{6})/.exec(location.hash);if(m){showRoom('join');$('roomCodeIn').value=normCode(m[1]);roomStatus('已填好邀请码，点击「加入房间」连接朋友。');}}
+
+// ==================== 鼠标 / 触屏 / 菜单 ====================
+function movePointer(e,initial=false){
+  if(!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;
+  const px=clamp(e.clientX,0,W),py=clamp(e.clientY,0,VH);
+  const offset=e.pointerType==='touch'?Math.min(70,VH*.12,(VH-py)*.65):0,q=pointerWorld(px,clamp(py-offset,0,VH),player.z),x=q[0],y=q[1],now=performance.now();
+  if(!Number.isFinite(x)||!Number.isFinite(y))return;
+  player.tx=x;player.ty=y;
+  if(initial||!gesture||now-gesture.t>150){gesture={x,y,t:now,vx:0,vy:0};return;}
+  const dt=Math.max(.004,(now-gesture.t)/1000),blend=1-Math.exp(-dt*55);
+  let vx=(x-gesture.x)/dt,vy=(y-gesture.y)/dt;const length=Math.hypot(vx,vy),limit=14;
+  if(length>limit){vx*=limit/length;vy*=limit/length;}
+  gesture={x,y,t:now,vx:lerp(gesture.vx,vx,blend),vy:lerp(gesture.vy,vy,blend)};
+}
+canvas.addEventListener('pointerenter',e=>{if(state==='play'&&e.pointerType==='mouse')movePointer(e,true);});
+canvas.addEventListener('pointerdown',e=>{if(state!=='play'||e.button>0)return;e.preventDefault();if(pointer!==null&&pointer!==e.pointerId)return;pointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch(err){}movePointer(e,e.pointerType!=='mouse');unlockAudio();if(phase==='ready'&&server===1)requestServe();});
+addEventListener('pointermove',e=>{if(state!=='play')return;if(e.pointerType==='mouse'||pointer===e.pointerId)movePointer(e);});
+function releasePointer(e){if(pointer===e.pointerId){pointer=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}}
+canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',e=>{releasePointer(e);pause();});canvas.addEventListener('contextmenu',e=>e.preventDefault());
+$('startMatch').onclick=()=>start('match');$('startPractice').onclick=()=>start('practice');$('serveButton').onclick=requestServe;$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>start(mode);$('menuBtn').onclick=toMenu;$('resultMenu').onclick=toMenu;$('againBtn').onclick=returnToRoom;$('helpBtn').onclick=help;$('pauseHelp').onclick=help;$('closeHelp').onclick=closeHelp;
+$('soundBtn').onclick=()=>{sound=!sound;save('sound',sound?'on':'off');soundUI();if(sound){unlockAudio();tone('serve');}};
+$('assistToggle').onchange=e=>{guide=e.target.checked;save('guide',guide?'on':'off');};
+$('difficulty').onclick=e=>{const b=e.target.closest('[data-diff]');if(!b)return;difficulty=Number(b.dataset.diff);for(const q of $('difficulty').querySelectorAll('button')){const on=q===b;q.classList.toggle('active',on);q.setAttribute('aria-pressed',on);}};
+addEventListener('blur',()=>{resetStroke();pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();lastFrame=performance.now();accumulator=0;});
+let lastAspect=innerWidth/innerHeight;
+function onResize(){resetStroke();const next=innerWidth/innerHeight;if(state==='play'&&(lastAspect>1)!==(next>1)){pause();toast('屏幕方向已切换，点击继续即可');}lastAspect=next;resize();camera(state==='menu');}
+addEventListener('resize',onResize);window.visualViewport?.addEventListener('resize',onResize);resize();camera(true);
+let trailAt=0;
+function frame(now){if(state==='error')return;requestAnimationFrame(frame);if(document.hidden){lastFrame=now;return;}const dt=Math.max(0,Math.min(.05,(now-(lastFrame||now))/1000));lastFrame=now;if(state==='play'){advanceGame(dt);$('notice').classList.toggle('on',noticeT>0);if(ball.active&&now-trailAt>16){flightTrail.push({x:ball.x,y:ball.y,z:ball.z});if(flightTrail.length>5)flightTrail.shift();trailAt=now;}else if(!ball.active)flightTrail=[];}else accumulator=0;netTick(now);if(state==='play'||sceneDirty){try{render(now);sceneDirty=false;}catch(e){state='error';fail(e);}}}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
