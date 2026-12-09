@@ -199,6 +199,11 @@
   html.touch #tEditBar .opt{padding:7px 11px;min-height:30px}
   #touch .hide{display:none}#touch.edit .hide{display:flex}#touch.noLeftFire:not(.edit) #tFireLeft{display:none}#touch.edit #tJoyBase{pointer-events:auto;opacity:.8}
   .spectatorPanel{margin-top:17px;border-top:1px solid #ffffff12;padding-top:13px}.spectatorHeading{display:flex;justify-content:space-between;color:#9cacb8;font-size:11px;margin-bottom:9px}.spectatorHeading b{font-weight:500}#spectatorList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.spectatorSeat{padding:8px 10px;border:1px dashed #ffffff20;border-radius:4px;background:#ffffff03;color:#9baebc;text-align:left;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.spectatorSeat:disabled{cursor:default}.spectatorSeat.self{color:#e9d29c;border-style:solid;border-color:#be9f5955}.spectatorSeat:not(:disabled):hover{background:#ffffff0a;color:#fff}.spectatorPanel small{display:block;color:#667f91;font-size:10px;margin-top:8px}.trainingView .spectatorPanel{display:none}
+.pauseScr{width:min(380px,100%);margin:auto;padding:30px 28px 26px;box-sizing:border-box;align-items:stretch;background:#16202af2;border:1px solid #ffffff1f;border-radius:8px;box-shadow:0 18px 60px #000b}
+#ov .pauseScr h2{margin:0 0 8px;text-align:center;font-size:28px;letter-spacing:5px}
+.pauseScr p{margin:0 0 18px;text-align:center;color:#a5b4bd;font-size:13px;line-height:1.7;white-space:pre-line}.pauseScr p:empty{display:none}
+.pauseScr .btn{width:100%;margin:6px 0 0;padding:12px 20px;font-size:17px;letter-spacing:2px;border-radius:5px}
+.pauseScr .btn.sec{background:#26323c;color:#d8e0e5;border:1px solid #ffffff1a}.pauseScr .btn.sec:hover{background:#34444f}
 </style>
 </head>
 <body>
@@ -261,6 +266,15 @@
       </section>
     </div>
     <footer class="lobbyFooter"><div class="lobbySummary"><b id="roomSummary">1 名玩家 · 9 名机器人补位</b><span id="startHint">一个人也能立即开始，朋友可通过邀请加入。</span></div><div class="btns"><button class="btn sec hidden" id="btnRestart">重新开局</button><button class="btn sec" id="btnBack">结束房间</button><button class="btn" id="btnStart">开始对局</button></div></footer>
+  </div>
+  <!-- 暂停菜单：只放常用选项，完整的房间/地图设置留在大厅 -->
+  <div class="scr pauseScr hidden" data-screen="pause" role="dialog" aria-labelledby="pauseTitle">
+    <h2 id="pauseTitle">游戏暂停</h2>
+    <p id="pauseMsg" role="status"></p>
+    <button class="btn" id="pResume">继续游戏</button>
+    <button class="btn sec hidden" id="pRestart">重新开局</button>
+    <button class="btn sec" id="pSettings">设置</button>
+    <button class="btn sec" id="pLeave">结束本局</button>
   </div>
   <div class="lobbyModal hidden" id="connectModal" role="dialog" aria-modal="true" aria-labelledby="connectTitle"><section class="modalCard netcol" id="netCol"><div class="modalHead"><h3 id="connectTitle">邀请朋友</h3><button data-close-modal aria-label="关闭连接窗口">×</button></div>
     <div id="hostPanel">
@@ -6284,6 +6298,7 @@ function updateStartBtn() {
   btnStart.textContent = startLabel();
   const blocked = (net.role === 'client' && cfg.spectator && !net.inMatch && !net.lost && !net.reconn) || (net.role !== 'client' && !roomIsTraining() && !net.inMatch && needsOpponent()) || startBlocked() || (net.role === 'client' && !net.inMatch && !net.lobby && !net.lost && !net.reconn);
   btnStart.disabled = blocked; btnStart.classList.toggle('disabled', blocked);
+  if (scr === 'pause') refreshPause();
   $('startHint').textContent = net.reconn ? '正在尝试重连房主，可返回自己的房间。' : net.lost ? '连接已断开，可以返回自己的房间。' : net.inMatch && state === 'paused' ? (net.role === 'solo' ? '对局已暂停，点击继续。' : '联机对局仍在进行，点击返回战场。') : roomIsTraining() ? '自由练枪，所有武器免费。' : net.role === 'client' ? (cfg.spectator ? '你在观战席，无需准备，等待房主开始。' : net.myReady ? '你已准备，等待房主开始。' : '地图与难度由房主设置，准备好后点击准备。') : needsOpponent() ? '双方至少各 1 名角色：添加一个机器人对手，或邀请朋友加入。' : startBlocked() ? '等待所有已连接的玩家准备，机器人自动就绪。' : '按当前阵容开局';
 }
 function refreshLobby() {
@@ -6378,7 +6393,7 @@ function showScreen(name) {
   scr = name;
   document.querySelectorAll('[data-screen]').forEach(e => e.classList.toggle('hidden', e.dataset.screen !== name));
   ov.classList.remove('main', 'hidden');
-  if (name === 'setup') refreshMenu();
+  if (name === 'setup' || name === 'pause') refreshMenu();
 }
 function refreshMenu() {
   const rng = menuCtx === 'range' || (menuCtx === 'msg' && game.mode === 'range'), guest = net.role === 'client', locked = guest || net.inMatch;
@@ -6405,6 +6420,7 @@ function refreshMenu() {
   btnRestart.textContent = rng ? '重置训练场' : '重新开局'; hide('btnRestart', !(state === 'paused' && !guest && !sharedRoom()));
   $('btnBack').textContent = rng ? '返回大厅' : guest ? '离开房间' : '结束房间';
   if (rng) $('roomSummary').textContent = '个人训练 · 免费使用全部武器';
+  if (scr === 'pause') refreshPause();
 }
 document.querySelectorAll('[data-close-modal]').forEach(e => e.addEventListener('click', closeModal));
 document.querySelectorAll('.lobbyModal').forEach(e => e.addEventListener('click', ev => { if (ev.target === e) closeModal(); }));
@@ -6876,9 +6892,24 @@ function toMainMenu() {
 }
 function showOverlay(msg, startText, showRestart) {
   cancelGrenadeHold(player);
-  menuCtx = 'msg'; showScreen('setup');
+  const pause = state === 'paused';
+  menuCtx = 'msg'; showScreen(pause ? 'pause' : 'setup');
   ovMsg.textContent = msg; updateStartBtn(); btnRestart.classList.toggle('hidden', !showRestart || sharedRoom());
+  if (pause) { refreshPause(); if (!$('pResume').disabled) $('pResume').focus({ preventScroll: true }); }
 }
+// 暂停菜单只是现有大厅按钮的精简入口：继续、重开、设置、离开都复用原处理函数，不另起一套规则。
+function refreshPause() {
+  const rng = game.mode === 'range', guest = net.role === 'client';
+  $('pauseTitle').textContent = net.reconn ? '连接中断' : rng ? '训练场 · 已暂停' : '游戏暂停';
+  $('pauseMsg').textContent = ovMsg.textContent;
+  const resume = $('pResume'); resume.textContent = btnStart.textContent; resume.disabled = btnStart.disabled; resume.classList.toggle('disabled', btnStart.disabled);
+  $('pRestart').textContent = btnRestart.textContent; $('pRestart').classList.toggle('hidden', btnRestart.classList.contains('hidden'));
+  $('pLeave').textContent = rng ? '返回大厅' : guest ? '离开房间' : sharedRoom() ? '结束房间' : '结束本局';
+}
+$('pResume').addEventListener('click', () => { if (!btnStart.disabled) btnStart.click(); });
+$('pRestart').addEventListener('click', () => btnRestart.click());
+$('pSettings').addEventListener('click', () => showScreen('settings'));
+$('pLeave').addEventListener('click', () => $('btnBack').click());
 document.addEventListener('pointerlockchange', () => {
   if (IS_TOUCH) return;
   const flight = pointerFlight, locked = document.pointerLockElement === glc;
@@ -6904,8 +6935,8 @@ document.addEventListener('pointerlockerror', () => {
 function pauseGame() {
   if (state === 'play') {
     state = 'paused'; buyOpen = false; cancelControl();
-    if (game.mode === 'range') showOverlay('训练场已暂停。继续训练，或返回大厅。', '继续训练', true);
-    else if (net.role === 'solo') showOverlay('对局已暂停。继续游戏，或结束本局返回大厅。', '继续游戏', true);
+    if (game.mode === 'range') showOverlay('', '继续训练', true);
+    else if (net.role === 'solo') showOverlay('', '继续游戏', true);
     else if (net.reconn) showOverlay('与房主的连接中断，正在自动重连…\n重连成功后会自动回到对局', startLabel(), false);
     else showOverlay(player.observer ? '你在观战席，联机对局仍在进行。' : net.waitingRound ? '正在等待下一回合上场，可先进入观战。' : '联机对局仍在进行中，你的角色留在原地。', '继续游戏', false);
   }
