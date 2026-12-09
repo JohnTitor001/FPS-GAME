@@ -22,7 +22,7 @@
     font: 14px/1.6 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
   body { min-height: 100vh; background: linear-gradient(180deg, #2a3f5a 0, var(--bg) 420px); }
   a { color: inherit; text-decoration: none; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  .wrap { max-width: 1136px; margin: 0 auto; padding: 0 16px; }
 
   /* 顶栏 */
   .top { background: var(--top); position: sticky; top: 0; z-index: 5; }
@@ -59,12 +59,18 @@
   .feature .name { font-size: 24px; color: var(--white); line-height: 1.2; }
   .feature .name span { display: block; margin-top: 4px; font-size: 12px; letter-spacing: .3em; color: var(--dim); }
   .feature .desc { margin: 0; color: var(--text); font-size: 13.5px; }
-  .featureControls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding-top: 10px; }
-  .featureControls button { min-height: 36px; padding: 0 10px; border: 1px solid rgba(102,192,244,.2); border-radius: 2px; background: var(--panel); color: var(--dim); font: inherit; font-size: 12px; cursor: pointer; }
-  .featureControls button:hover, .featureControls button.on { background: #254965; color: var(--white); border-color: var(--blue); }
-  .featureControls button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .featureDots { display: flex; gap: 4px; }
-  .featureCounter { color: var(--dim); font-size: 12px; min-width: 36px; text-align: center; }
+  .featureStage { position: relative; padding: 0 48px; scroll-margin-top: 76px; }
+  .featureStage:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+  .featureArrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
+    width: 44px; height: 84px; padding: 0; border: 0; border-radius: 2px; cursor: pointer;
+    background: linear-gradient(90deg, rgba(9,17,27,.8), rgba(9,17,27,.35)); color: var(--text);
+    font: 300 54px/1 "Segoe UI", system-ui, sans-serif; }
+  #featurePrev { left: 0; }
+  #featureNext { right: 0; background: linear-gradient(270deg, rgba(9,17,27,.8), rgba(9,17,27,.35)); }
+  .featureArrow:hover { color: var(--white); background: #254965; }
+  .featureArrow:focus-visible, .btn.play:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .feature > .cover { min-width: 0; align-self: stretch; }
+  .feature .info { min-width: 0; }
   .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 12px; }
   .meta dt { color: #556772; text-transform: uppercase; }
@@ -78,7 +84,13 @@
 
   /* 游戏库 */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-  .card { display: block; background: var(--raise); transition: transform .15s, box-shadow .15s; }
+  .card { position: relative; display: block; width: 100%; min-width: 0; padding: 0; border: 0;
+    background: var(--raise); color: inherit; font: inherit; text-align: left; cursor: pointer;
+    transition: transform .15s, box-shadow .15s; }
+  .card:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+  .card[aria-pressed="true"] { background: #254965; box-shadow: 0 0 0 2px var(--blue); }
+  .card[aria-pressed="true"]::after { content: "已选中"; position: absolute; top: 8px; right: 8px;
+    padding: 2px 8px; border-radius: 2px; background: #254965; color: var(--white); font-size: 12px; }
   .card:hover { transform: scale(1.02); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
   .card .cover { display: block; aspect-ratio: 16 / 9; background: #0e141b center / cover no-repeat; }
   .card .cap { padding: 8px 10px 10px; }
@@ -86,6 +98,7 @@
   .card .cap span { color: var(--dim); font-size: 12px; }
   .card.soon { display: flex; align-items: center; justify-content: center; text-align: center; aspect-ratio: auto; min-height: 140px;
     background: transparent; border: 1px dashed rgba(255,255,255,.12); color: #556772; font-size: 13px; }
+  .card.soon { cursor: default; }
   .card.soon:hover { transform: none; box-shadow: none; }
 
   /* 联机说明 */
@@ -99,8 +112,16 @@
   footer { margin-top: 48px; background: var(--top); color: #6b7a86; font-size: 12px; }
   footer .wrap { padding-top: 18px; padding-bottom: 26px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
-  @media (max-width: 760px) {
+  @media (max-width: 1100px) {
     .feature { grid-template-columns: 1fr; }
+    .featureStage { padding: 0; }
+    .featureArrow { top: calc((100vw - 32px) * 9 / 32); height: 64px;
+      background: rgba(9,17,27,.8); }
+    #featurePrev { left: 4px; }
+    #featureNext { right: 4px; background: rgba(9,17,27,.8); }
+  }
+  @media (max-width: 760px) {
+    .featureStage { scroll-margin-top: 128px; }
     .steps { grid-template-columns: 1fr; }
     .nav { display: none; }
     .top .wrap { height: auto; min-height: 60px; flex-wrap: wrap; row-gap: 8px; padding-top: 12px; padding-bottom: 12px; }
@@ -164,24 +185,22 @@
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const cover = (g, href) => { const a = el('span', { className: 'cover', role: 'img' }); a.style.backgroundImage = `url("${href}${g.cover || 'cover.jpg'}")`; a.setAttribute('aria-label', g.name); return a; };
 
-  const markedGames = GAMES.filter(g => g.featured), featuredGames = markedGames.length ? markedGames : GAMES;
+  // 游戏库每款游戏都能在精选预览；只有右侧的开始游戏链接负责进入游戏。
+  const featuredGames = GAMES, grid = document.getElementById('games'), libraryChoices = [];
   const carousel = document.getElementById('feature'), slide = el('div', { id: 'featureSlide' });
-  const prev = el('button', { id: 'featurePrev', type: 'button', textContent: '上一款', ariaLabel: '上一款精选游戏' });
-  const next = el('button', { id: 'featureNext', type: 'button', textContent: '下一款', ariaLabel: '下一款精选游戏' });
-  const dots = el('div', { id: 'featureDots', className: 'featureDots', role: 'group', ariaLabel: '选择精选游戏' });
-  const counter = el('span', { className: 'featureCounter' }), rotation = el('button', { id: 'featureAuto', type: 'button' });
-  const status = el('span', { className: 'srOnly', role: 'status', ariaLive: 'polite' });
-  carousel.append(slide, el('div', { className: 'featureControls' }, prev, dots, next, counter, rotation), status);
+  carousel.className = 'featureStage'; carousel.tabIndex = -1; carousel.setAttribute('aria-describedby', 'featureHint');
+  const prev = el('button', { id: 'featurePrev', className: 'featureArrow', type: 'button', textContent: '‹', ariaLabel: '上一款精选游戏' });
+  const next = el('button', { id: 'featureNext', className: 'featureArrow', type: 'button', textContent: '›', ariaLabel: '下一款精选游戏' });
+  prev.setAttribute('aria-controls', 'featureSlide'); next.setAttribute('aria-controls', 'featureSlide');
+  const status = el('span', { className: 'srOnly', role: 'status', ariaLive: 'off' });
+  const hint = el('span', { id: 'featureHint', className: 'srOnly', textContent: '精选自动轮播；选择游戏或点击左右箭头后保持当前游戏，再点开始游戏进入。' });
+  carousel.append(slide, prev, next, status, hint);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let heroIndex = 0, userPaused = motion.matches, rotationTimer = 0;
-  const choices = featuredGames.map((g, i) => {
-    const b = el('button', { type: 'button', textContent: g.name, ariaLabel: '显示' + g.name });
-    b.dataset.game = g.id; b.onclick = () => showFeatured(i, true); dots.append(b); return b;
-  });
+  let heroIndex = 0, userPaused = false, rotationTimer = 0;
   function renderFeatured(index, announce = false) {
     heroIndex = (index + featuredGames.length) % featuredGames.length;
     const hero = featuredGames[heroIndex], href = 'games/' + hero.id + '/'; slide.dataset.game = hero.id;
-    slide.replaceChildren(el('section', { className: 'feature' }, el('a', { href, ariaLabel: '开始 ' + hero.name }, cover(hero, href)),
+    slide.replaceChildren(el('section', { className: 'feature' }, cover(hero, href),
       el('div', { className: 'info' },
         el('div', { className: 'name', textContent: hero.name }, el('span', { textContent: hero.en })),
         el('p', { className: 'desc', textContent: hero.desc }),
@@ -189,36 +208,43 @@
           el('dt', { textContent: '人数' }), el('dd', { textContent: hero.players + (hero.rooms ? ' · 邀请码联机' : '') })),
         el('div', { className: 'tags' }, ...hero.tags.map(t => el('i', { textContent: t }))),
         el('div', { className: 'actions' }, el('a', { className: 'btn play', href, textContent: '开始游戏' })))));
-    choices.forEach((b, i) => { b.classList.toggle('on', i === heroIndex); b.setAttribute('aria-pressed', String(i === heroIndex)); });
-    counter.textContent = (heroIndex + 1) + ' / ' + featuredGames.length;
-    if (announce) status.textContent = '已显示' + hero.name;
+    libraryChoices.forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.game === hero.id)); });
+    status.setAttribute('aria-live', userPaused || motion.matches ? 'polite' : 'off');
+    if (announce) status.textContent = '已选择' + hero.name + '，点击开始游戏进入';
   }
   function scheduleRotation() {
-    clearInterval(rotationTimer); rotation.textContent = userPaused ? '继续轮播' : '暂停轮播';
-    rotation.setAttribute('aria-pressed', String(userPaused));
-    if (!userPaused && featuredGames.length > 1) rotationTimer = setInterval(() => {
-      // 读卡片、聚焦按钮或浏览器转到后台时不换内容，避免“开始游戏”在点击前换成另一款。
-      if (!document.hidden && !carousel.matches(':hover') && !carousel.contains(document.activeElement)) renderFeatured(heroIndex + 1);
+    clearInterval(rotationTimer); rotationTimer = 0;
+    if (!userPaused && !motion.matches && featuredGames.length > 1) rotationTimer = setInterval(() => {
+      // 浏览精选或游戏库、键盘操作或后台时不切换；手动选择后保持选中，避免启动错游戏。
+      const focused = document.activeElement;
+      if (!document.hidden && !carousel.matches(':hover') && !grid.matches(':hover') &&
+          !carousel.contains(focused) && !grid.contains(focused)) renderFeatured(heroIndex + 1);
     }, 6000);
   }
-  function showFeatured(index, announce = false) { renderFeatured(index, announce); scheduleRotation(); }
-  prev.onclick = () => showFeatured(heroIndex - 1, true); next.onclick = () => showFeatured(heroIndex + 1, true);
-  rotation.onclick = () => { userPaused = !userPaused; scheduleRotation(); };
+  function selectFeatured(index) { userPaused = true; renderFeatured(index, true); scheduleRotation(); }
+  prev.onclick = () => selectFeatured(heroIndex - 1); next.onclick = () => selectFeatured(heroIndex + 1);
   carousel.addEventListener('keydown', e => {
-    if (!e.target.closest('.featureControls') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    e.preventDefault(); showFeatured(heroIndex + (e.key === 'ArrowRight' ? 1 : -1), true);
+    if (e.repeat || !e.target.closest('.featureArrow') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault(); selectFeatured(heroIndex + (e.key === 'ArrowRight' ? 1 : -1));
   });
-  motion.addEventListener('change', e => { userPaused = e.matches; scheduleRotation(); });
-  showFeatured(0);
+  motion.addEventListener('change', scheduleRotation);
 
-  const grid = document.getElementById('games');
-  for (const g of GAMES) {
+  GAMES.forEach((g, i) => {
     const href = 'games/' + g.id + '/';
-    grid.append(el('a', { className: 'card', href }, cover(g, href),
-      el('div', { className: 'cap' }, el('b', { textContent: g.name + ' ' + g.en }), el('span', { textContent: g.genre + ' · ' + g.players }))));
-  }
+    const card = el('button', { className: 'card', type: 'button', ariaLabel: '选择' + g.name + '，在精选预览' }, cover(g, href),
+      el('div', { className: 'cap' }, el('b', { textContent: g.name + ' ' + g.en }), el('span', { textContent: g.genre + ' · ' + g.players })));
+    card.dataset.game = g.id; card.setAttribute('aria-controls', 'featureSlide');
+    card.onclick = () => {
+      selectFeatured(i);
+      // 预览回到上方时一并移动焦点，下一次 Tab 即可到达开始游戏。
+      carousel.focus({ preventScroll: true });
+      carousel.scrollIntoView({ block: 'start', behavior: motion.matches ? 'auto' : 'smooth' });
+    };
+    libraryChoices.push(card); grid.append(card);
+  });
   grid.append(el('div', { className: 'card soon', textContent: '更多游戏制作中' }));
-  document.getElementById('count').textContent = GAMES.length + ' 款';
+  document.getElementById('count').textContent = GAMES.length + ' 款 · 点击选择，在精选开始游戏';
+  renderFeatured(0); scheduleRotation();
 
   // 邀请码本身不包含游戏类型：显式选择游戏，默认反恐以兼容原来的入口。
   const roomGames = GAMES.filter(g => g.rooms), gameSelect = document.getElementById('joinGame');
