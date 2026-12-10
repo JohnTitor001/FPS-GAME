@@ -255,6 +255,68 @@
 @media(min-width:681px) and (max-height:700px){#ov{padding:12px 18px}#ov .lobby{gap:8px}.lobbyGrid{gap:14px}.lobbyWorkspace,#roomOverview{gap:8px}.lobbyWorkspace .mapHero{min-height:96px}.mapDetails{padding:9px 12px!important}.lobbyWorkspace .rosterPanel{padding:9px 12px 5px}#teamHint{display:none}.teamTitle small{display:none}.seat{min-height:31px;margin:2px 0}.seatContent{padding:2px 5px}.spectatorSeat{padding:4px 6px;min-height:28px}.lobbyFooter{padding-top:8px}.lobbySummary span{display:none}.lobby .btn{padding:9px 20px}}
 @media(min-width:681px) and (max-width:900px){.lobbyGrid,.trainingView .lobbyGrid{grid-template-columns:190px minmax(0,1fr);gap:12px}.operatorPanel{padding:12px!important}.lobbyBrand small{display:none}.lobbyWorkspace .mapPanel{grid-template-columns:1fr 170px}.mapHeroText{right:8px;bottom:45px}.mapHeroText h3{font-size:19px}.mapArrows{bottom:9px}.mapStamp{display:none}.seatStatus{max-width:54px}.lobbySummary{max-width:140px}.lobby .btn.sec{padding:8px 4px}}
 @media(max-width:680px){#ov{padding:16px 12px}.lobbyGrid,.trainingView .lobbyGrid{grid-template-columns:1fr;grid-template-areas:"operator" "workspace";gap:12px}.lobbyHeading{flex-direction:column;align-items:stretch}.lobbyActions{justify-content:flex-start}.operatorPanel{display:grid;grid-template-columns:95px minmax(0,1fr);gap:4px 14px;padding:12px!important}.operatorHead,#profileHome,.operatorPanel #skinRow{grid-column:2}.characterStage,.trainingView .characterStage{grid-column:1;grid-row:1/4;min-height:120px}.characterStage #skinPrev,.trainingView .characterStage #skinPrev{height:150px}.operatorPanel #skinRow{padding-top:7px}#nickRow{margin-top:6px!important}.lobbyWorkspace .mapPanel{grid-template-columns:1fr}.mapDetails{padding:10px 12px!important}.mapHeroText{right:110px}.lobbyFooter{flex-wrap:wrap}.lobby .btns{width:100%;justify-content:flex-end}.lobby #btnStart{flex:1}.teamTitle span{flex-direction:column;align-items:flex-start;gap:2px}.seatInfo{display:block}.seatStatus{margin-top:2px}.seat{min-height:42px}.connectionPane .modalCard{padding:16px}}
+
+/* QGame：返回在左上角，个人资料在左，比赛与联机在右。各游戏保留自己的配色。 */
+.qgame-bar{position:fixed;z-index:4;top:max(16px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));height:44px;display:flex;align-items:center;gap:18px;margin:0;padding:0;color:var(--qgame-text);background:var(--qgame-nav);border-radius:8px;box-sizing:border-box}
+.qgame-bar .qgame-back{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid var(--qgame-line);border-radius:7px;background:var(--qgame-nav);color:var(--qgame-text);font:600 13px/1.2 system-ui,"Microsoft YaHei",sans-serif;text-decoration:none;white-space:nowrap;letter-spacing:0}
+.qgame-back:before{content:"←";font-size:17px;font-weight:400}.qgame-bar .qgame-back:hover{filter:brightness(1.12)}
+.qgame-bar .qgame-game{min-width:0;display:flex;align-items:baseline;gap:10px;font:650 15px/1.2 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.04em;color:var(--qgame-text)}
+.qgame-game small{font-size:9px;font-weight:400;letter-spacing:.12em;opacity:.6}.qgame-bar .qgame-tools{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.qgame-bar .qgame-tools button{min-height:40px;padding:8px 12px;font-size:12px;white-space:nowrap}
+.qgame-bar a:focus-visible,.qgame-bar button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:760px){.qgame-bar{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));gap:12px}.qgame-bar .qgame-back{padding:0 12px}.qgame-game small{display:none}.qgame-bar .qgame-tools{gap:4px}.qgame-bar .qgame-tools button{padding:8px}.qgame-bar .qgame-game{font-size:13px}}
+@media(max-width:460px){.qgame-bar .qgame-game{display:none}}
+
+body{--qgame-nav:#15212bed;--qgame-text:#e5e9e8;--qgame-line:#ffffff26}
+#ov{padding:80px 24px 20px}#ov .lobby{width:min(1040px,100%);gap:8px;min-height:0;max-height:100%}
+.lobbyGrid,.trainingView .lobbyGrid{grid-template-columns:300px minmax(0,1fr);gap:18px;height:min(560px,calc(100dvh - 108px));min-height:0}
+.operatorPanel{min-height:0;overflow:auto}.characterStage,.trainingView .characterStage{min-height:130px}.characterStage #skinPrev,.trainingView .characterStage #skinPrev{max-height:250px}
+.lobbyWorkspace{min-height:0;overflow:auto;border:1px solid #ffffff18;border-radius:10px;background:#17212aed;padding:20px;gap:12px;scrollbar-width:thin}
+#roomOverview{gap:14px}.workspace-heading>span{font-size:10px;letter-spacing:1px;color:#8a9aa5}#ov .workspace-heading h2{margin:6px 0 0;font-size:25px}
+.lobbyWorkspace .mapPanel{order:0;display:flex;flex-direction:column;background:none;border:0}.lobbyWorkspace .mapHero{min-height:126px}.mapDetails{padding:12px 0 0!important}
+.lobby #diffRow{justify-content:space-between;margin-top:10px}.lobby #diffRow label{font-size:12px}.lobby #diffSelect{width:170px;min-height:36px}.mapRule{font-size:11px}
+.lobbyFooter{flex-direction:column;align-items:stretch;padding:0;border:0;gap:8px;margin:0}.lobby .btns{display:flex;flex-wrap:wrap;width:100%;margin:0;gap:8px}.lobby #btnStart{order:-1;flex:0 0 100%;min-height:46px;padding:12px 18px}.lobby .btn.sec{padding:7px 12px;font-size:11px}.lobbySummary{order:2;max-width:none}.lobbySummary b{font-size:10px;font-weight:400}.lobbySummary span{display:none}
+.qgame-friends>span{display:block;font-size:10px;color:#8a9aa5;margin-bottom:8px}.qgame-friends>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qgame-friends .opt{min-height:44px;font-size:13px;padding:10px 12px}
+#rosterDetails{border-top:1px solid #ffffff18;padding-top:12px}#rosterDetails>summary{cursor:pointer;font-size:12px;color:#c0c9cd;min-height:28px}#rosterDetails>summary span{float:right;font-size:10px;color:#8498a4}#rosterDetails .rosterPanel{padding:10px 0 0;border:0;background:none}.lobbyWorkspace .connectionPane{border-radius:0}.connecting #roomOverview{display:none}.connectionPane .modalHead button{font-size:11px;width:auto;min-height:36px;padding:8px}.connectionPane .codeBox{flex-wrap:wrap}.connectionPane .codeBox input{min-width:0}
+.trainingView .lobbyWorkspace{min-height:0}.trainingView .mapHero{min-height:160px}
+@media(min-width:761px) and (max-width:1040px){.lobbyGrid,.trainingView .lobbyGrid{grid-template-columns:260px minmax(0,1fr);gap:14px}.lobbyWorkspace{padding:16px}}
+@media(min-width:761px) and (max-height:650px){#ov{padding-top:76px;padding-bottom:14px}.lobbyWorkspace{padding:16px}.lobbyWorkspace .mapHero{min-height:96px}#roomOverview{gap:10px}.workspace-heading>span{display:none}#ov .workspace-heading h2{font-size:22px;margin:0}}
+@media(max-width:760px){#ov{padding:72px 12px 14px}#ov .lobby{max-height:none;margin:0 auto}.lobbyGrid,.trainingView .lobbyGrid{height:auto;grid-template-columns:1fr;grid-template-areas:"operator" "workspace";gap:12px}.operatorPanel{display:grid;grid-template-columns:95px minmax(0,1fr);gap:4px 14px;padding:12px!important;overflow:visible}.operatorHead,#profileHome,.operatorPanel #skinRow{grid-column:2}.characterStage,.trainingView .characterStage{grid-column:1;grid-row:1/4;min-height:120px}.characterStage #skinPrev,.trainingView .characterStage #skinPrev{height:150px}.lobbyWorkspace{overflow:visible;min-height:350px;padding:18px}.lobbyWorkspace .mapHero{min-height:118px}.lobby #btnStart{flex:0 0 100%}.connectionPane{overflow:auto}.lobbyWorkspace .mapHeroText{right:110px;bottom:17px}.mapArrows{bottom:16px}}
+
+
+/* 给刘海屏、浏览器安全区域和固定导航留出真实空间。 */
+body{--qgame-menu-top:calc(max(16px,env(safe-area-inset-top)) + 64px);--qgame-menu-bottom:max(20px,env(safe-area-inset-bottom))}
+@media(min-width:761px) and (max-height:650px){body{--qgame-menu-top:calc(max(16px,env(safe-area-inset-top)) + 60px);--qgame-menu-bottom:max(14px,env(safe-area-inset-bottom))}}
+@media(max-width:760px){body{--qgame-menu-top:calc(max(12px,env(safe-area-inset-top)) + 60px);--qgame-menu-bottom:max(14px,env(safe-area-inset-bottom))}}
+#ov{padding:var(--qgame-menu-top) max(24px,env(safe-area-inset-right)) var(--qgame-menu-bottom) max(24px,env(safe-area-inset-left))}
+@media(min-width:761px){.lobbyGrid,.trainingView .lobbyGrid{height:min(560px,calc(100dvh - var(--qgame-menu-top) - var(--qgame-menu-bottom) - 8px))}}
+@media(max-width:760px){#ov{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}}
+
+/* 常驻房间席位，邀请信息独立弹窗。 */
+
+.lobbyWorkspace{overflow:hidden}#roomOverview{flex:1;min-height:0;overflow:auto;padding-right:3px;scrollbar-width:thin}.lobbyFooter,.qgame-friends,.workspace-heading,.lobbyWorkspace>.mapPanel{flex:none}
+.lobbyWorkspace .mapPanel{display:grid;grid-template-columns:minmax(160px,1fr) minmax(150px,.9fr);gap:14px}.lobbyWorkspace .mapHero{min-height:104px}.mapDetails{padding:4px 0!important}
+#rosterDetails{padding-top:0;border:0}#rosterDetails .rosterPanel{padding-top:0}.lobbyWorkspace .rosterPanel .roomHead{margin-bottom:6px}
+#connectModal .modalHead button{width:auto;height:auto;min-height:36px;padding:6px 12px;font-size:12px}#connectModal .codeBox{flex-wrap:wrap}#connectModal .codeBox b{user-select:all}
+@media(max-width:760px){.lobbyWorkspace{overflow:visible}#roomOverview{overflow:visible}.lobbyWorkspace .mapPanel{grid-template-columns:1fr}.lobbyWorkspace .mapHero{min-height:106px}}
+
+/* 地图与操作栏控制高度，让房间席位占据主区域。 */
+#ov .lobby{width:min(1180px,100%)}
+.lobbyWorkspace{padding:16px;gap:12px}
+.lobbyWorkspace .mapPanel{grid-template-columns:minmax(0,1.2fr) minmax(170px,.8fr);gap:18px}
+.lobbyWorkspace .mapHero{min-height:96px;border-radius:6px}.lobbyWorkspace .mapHeroText h3{font-size:22px}
+#roomOverview{padding-right:4px}.roomHeadActions{display:flex;align-items:center;gap:10px}.roomHeadActions .btn.sec{min-height:30px;padding:5px 9px;font-size:11px}
+#rosterDetails .rosterPanel{padding:0}.lobbyWorkspace .rosterPanel .roomHead{min-height:28px;margin-bottom:8px;align-items:center}
+.lobbyWorkspace .seat{min-height:44px;margin:4px 0}.lobbyWorkspace .seatContent{padding:6px 8px}.lobbyWorkspace .seatName{font-size:13px}.lobbyWorkspace .seatStatus{font-size:11px}.lobbyWorkspace .seatPortrait,.lobbyWorkspace .seatAvatar{width:26px;height:30px}
+.lobbyActionDock{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr);align-items:end;gap:10px;flex:none;padding-top:12px;border-top:1px solid #ffffff14}
+.lobbyActionDock .lobbyFooter{min-width:0}.lobbyActionDock .qgame-friends>span{display:none}.lobbyActionDock .btns{width:100%}.lobbyActionDock #btnStart{min-width:0;min-height:44px;padding:10px;font-size:14px}.lobbyActionDock .qgame-friends .opt{padding:10px 6px;font-size:12px}.lobbyActionDock .qgame-friends>div{gap:10px}
+.lobbyActionDock:has(.qgame-friends.hidden){grid-template-columns:1fr}
+@media(min-width:761px){.lobbyGrid,.trainingView .lobbyGrid{grid-template-columns:280px minmax(0,1fr);height:min(740px,calc(100dvh - var(--qgame-menu-top) - var(--qgame-menu-bottom) - 8px))}}
+@media(min-width:761px) and (max-width:1040px){.lobbyGrid,.trainingView .lobbyGrid{grid-template-columns:240px minmax(0,1fr);gap:14px}}
+@media(min-width:761px) and (max-height:650px){.lobbyWorkspace{padding:14px;gap:10px}.lobbyWorkspace .mapHero{min-height:86px}.lobbyWorkspace .seat{min-height:40px;margin:3px 0}.lobbyWorkspace .seatContent{padding:4px 7px}.lobbyActionDock{padding-top:8px}.lobbyWorkspace .spectatorPanel{margin-top:5px;padding-top:5px}}
+@media(min-width:761px) and (max-height:540px){.lobbyGrid,.trainingView .lobbyGrid{height:450px;min-height:450px}#ov .lobby{max-height:none;margin:0 auto}}
+@media(max-width:760px){.lobbyWorkspace{padding:16px}.lobbyWorkspace .mapPanel{grid-template-columns:1fr}.lobbyWorkspace .mapHero{min-height:106px}.lobbyWorkspace .seatInfo{display:block}.lobbyWorkspace .seat{min-height:52px}.lobbyActionDock{grid-template-columns:1fr}.roomHeadActions{flex-wrap:wrap;justify-content:flex-end;gap:6px}}
+
 </style>
 </head>
 <body>
@@ -292,31 +354,37 @@
 </section></div>
 <div id="ov" class="main">
   <div class="scr lobby" data-screen="setup">
-    <div class="lobbyHeading"><div><div class="lobbyBrand">反恐 <small>COUNTER TERROR</small></div><h2 id="scrTitle">我的房间</h2></div><nav class="lobbyActions" aria-label="大厅操作"><a class="opt" id="hubLink" href="../../" hidden>街机厅</a><button class="opt" data-go="range">训练场</button><button class="opt" data-go="settings">设置</button><button class="opt" id="joinRoomBtn">加入房间</button><button class="opt invite" id="inviteBtn">＋ 邀请朋友</button></nav></div>
+    <header class="qgame-bar"><a id="hubLink" class="qgame-back" href="JohnTitor001.github.io/" aria-label="返回游戏库">返回游戏库</a><div class="qgame-game lobbyBrand">反恐<small>COUNTER TERROR</small></div><nav class="qgame-tools" aria-label="游戏工具"><button class="opt" data-go="range">训练场</button><button class="opt" data-go="settings">设置</button></nav></header>
     <aside id="mobileBrowserNote" class="hidden"><span>iPhone 横屏即可游玩。想隐藏浏览器工具栏：Safari「分享 → 添加到主屏幕」，开启「作为网页 App 打开」，再从主屏幕进入。</span><button id="dismissMobileNote" aria-label="关闭手机提示">×</button></aside>
     <div id="ovMsg" role="status" aria-live="polite"></div>
     <div class="lobbyGrid">
-      <section class="operatorPanel" id="ownLoadout" aria-label="你的角色">
-        <div class="operatorHead"><span>你的角色</span><b id="ownTeamTag">CT · 防守</b></div>
+      <section class="operatorPanel" id="ownLoadout" aria-label="个人资料" data-qgame-role="profile">
+        <div class="operatorHead"><span>个人资料</span><b id="ownTeamTag">CT · 防守</b></div>
         <div id="profileHome"><div class="row" id="nickRow"><label for="nick">昵称 <small>随时可改</small></label><input id="nick" maxlength="10" value="玩家" autocomplete="nickname" aria-label="修改昵称"><span id="nickMsg" role="status" aria-live="polite"></span></div></div>
         <div class="characterStage"><canvas id="skinPrev" width="320" height="400" role="img" aria-label="当前角色外观预览"></canvas></div>
         <div id="skinRow"><label for="skinSelect">角色外观</label><div id="skinOpts"><select id="skinSelect" aria-label="选择角色外观"></select></div><span id="ownSkinName" class="visuallyHidden"></span></div>
       </section>
-      <div class="lobbyWorkspace" id="lobbyWorkspace"><div id="roomOverview">
+      <div class="lobbyWorkspace" id="lobbyWorkspace" data-qgame-role="activity"><div class="workspace-heading visuallyHidden"><span>比赛与房间</span><h2 id="scrTitle">开始游戏</h2></div>
       <section class="mapPanel" aria-label="地图与规则">
         <div class="mapHero"><div id="mapHeroPlan" aria-hidden="true"></div><span class="mapStamp" id="mapStamp">战术地图 / 01</span><div class="mapArrows" id="mapArrows"><button id="mapPrev" aria-label="上一张地图">‹</button><span id="mapIndex">1 / 2</span><button id="mapNext" aria-label="下一张地图">›</button></div><div class="mapHeroText"><span id="modeCaption">经典爆破 · 5 对 5</span><h3 id="mapName" aria-live="polite"></h3></div></div>
         <div class="mapDetails"><div class="mapRule"><span id="mapRule">先赢 8 回合</span></div><p id="mapDescription"></p>
-          <div class="row" id="diffRow"><label for="diffSelect">机器人难度</label><select id="diffSelect"><option value="0">简单</option><option value="1" selected>普通</option><option value="2">困难</option></select></div><small id="configHint">由房主设置地图与难度</small>
+          <div class="row" id="diffRow"><label for="diffSelect">AI 难度</label><select id="diffSelect"><option value="0">简单</option><option value="1" selected>普通</option><option value="2">困难</option></select></div><small id="configHint">由房主设置地图与难度</small>
           <div class="hint hidden" id="rangeInfo">固定靶：10 / 25 / 45 / 70 米；移动靶：20 / 35 / 55 米。<br>按 B 免费购买 · N 无限弹匣 · K 重置统计</div>
         </div>
       </section>
-      <section id="roomBox" class="rosterPanel" aria-label="房间成员"><div class="roomHead"><div><b>对战席位</b><p id="teamHint">点击席位选择阵营</p></div><span id="roomCount"></span></div>
+    <div id="roomOverview"><section id="rosterDetails" aria-label="房间席位">
+      <section id="roomBox" class="rosterPanel" aria-label="房间成员"><div class="roomHead"><div><b>对战席位</b><p id="teamHint">点击席位选择阵营</p></div><div class="roomHeadActions"><span id="roomCount"></span><button class="btn sec hidden" id="btnRestart">重新开局</button><button class="btn sec" id="btnBack">结束房间</button></div></div>
         <div id="roomList"></div><section class="spectatorPanel" aria-label="观战席"><div class="spectatorHeading"><b>观战席</b><span id="spectatorCount"></span></div><div id="spectatorList"></div><small>不占出战名额 · 可观看双方 · 赛后可换回阵营</small></section><div class="rosterToolbar"><span id="rosterRule"></span><details id="botTools"><summary>管理机器人</summary><div class="botToolsMenu"><button id="removeBots">移除全部机器人</button><button id="fillBots">补满双方</button></div></details></div><p class="visuallyHidden" id="rosterNote"></p></section>
+    </section></div>
+    <div class="lobbyActionDock"><footer class="lobbyFooter"><div class="lobbySummary visuallyHidden"><b id="roomSummary">1 名玩家 · 9 名机器人补位</b><span id="startHint">一个人也能立即开始，朋友可通过邀请加入。</span></div><div class="btns"><button class="btn" id="btnStart" data-qgame-action="start">开始单人游戏</button></div></footer>
+    <div class="qgame-friends" data-qgame-role="online"><span>好友联机</span><div><button class="opt invite" id="inviteBtn" data-qgame-action="host">创建房间</button><button class="opt" id="joinRoomBtn" data-qgame-action="join">加入房间</button></div></div></div>
+
+      </div>
     </div>
-    <footer class="lobbyFooter"><div class="lobbySummary"><b id="roomSummary">1 名玩家 · 9 名机器人补位</b><span id="startHint">一个人也能立即开始，朋友可通过邀请加入。</span></div><div class="btns"><button class="btn sec hidden" id="btnRestart">重新开局</button><button class="btn sec" id="btnBack">结束房间</button><button class="btn" id="btnStart">开始对局</button></div></footer>
-  <div class="connectionPane hidden" id="connectModal" role="region" aria-labelledby="connectTitle"><section class="modalCard netcol" id="netCol"><div class="modalHead"><h3 id="connectTitle">邀请朋友</h3><button data-close-modal aria-label="关闭连接窗口">×</button></div>
+  </div>
+  <div class="lobbyModal hidden" id="connectModal" role="dialog" aria-modal="true" aria-labelledby="connectTitle"><section class="modalCard netcol" id="netCol"><div class="modalHead"><h3 id="connectTitle">创建房间</h3><button data-close-modal aria-label="关闭邀请窗口">关闭</button></div>
     <div id="hostPanel">
-      <div class="codeBox"><span>邀请码</span><b id="roomCode">······</b><button class="opt" id="cpCode">复制</button><button class="opt hidden" id="cpLink">复制链接</button><button class="opt" id="newCode">换一个</button></div>
+      <div class="codeBox"><span>邀请码</span><b id="roomCode">······</b><button class="opt" id="cpCode">复制邀请码</button><button class="opt hidden" id="cpLink" title="复制邀请链接，发送给好友">复制链接</button><button class="opt" id="newCode">换一个</button></div>
       <div class="hint">把邀请码发给朋友即可加入。真人优先替换机器人，也能使用已移除补位的空席。中途加入出战席先观战、下回合上场；选择观战席则持续观战。</div>
       <div class="stat" id="hostStatus" role="status" aria-live="polite"></div>
       <details id="hostManual"><summary>高级连接 · 手动交换连接码</summary>
@@ -340,9 +408,6 @@
     </div>
     <details class="connectionInfo"><summary>连接说明与权限</summary><p class="hint">游戏通过 WebRTC 直连，建议双方在同一局域网。邀请码需要联网交换连接信息。连接时可能请求麦克风权限以帮助发现局域网地址；语音默认关闭，按住 V 才发送。<span id="sigInfo"></span></p></details>
   </section></div>
-      </div>
-    </div>
-  </div>
   <!-- 暂停菜单：只放常用选项，完整的房间/地图设置留在大厅 -->
   <div class="scr pauseScr hidden" data-screen="pause" role="dialog" aria-labelledby="pauseTitle">
     <h2 id="pauseTitle">游戏暂停</h2>
@@ -6565,7 +6630,7 @@ async function openHostRoom() {
   const code = myRoomCode();
   $('roomCode').textContent = code; $('cpLink').classList.toggle('hidden', !shareLink(code));
   if (roomSig && roomSigCode === code) return;
-  if (roomSigBusy) return; roomSigBusy = true; const epoch = roomSigEpoch;
+  if (roomSigBusy) return; roomSigBusy = true; refreshMenu(); const epoch = roomSigEpoch;
   if (roomSig) { roomSig.close(); roomSig = null; }
   await lanUnlock(s => { if (epoch === roomSigEpoch) hostStatus(s); });
   if (epoch !== roomSigEpoch) return;
@@ -6573,12 +6638,12 @@ async function openHostRoom() {
   const base = sigBase(code);
   let sig;
   try { sig = await openSignal([base + '/h'], (t, m) => { if (epoch === roomSigEpoch) hostOnSignal(base, m); }); }
-  catch (e) { if (epoch === roomSigEpoch) { roomSigBusy = false; hostStatus('邀请服务暂不可用，你仍可关闭窗口开始机器人对局。'); } return; }
+  catch (e) { if (epoch === roomSigEpoch) { roomSigBusy = false; refreshMenu(); hostStatus('邀请服务暂不可用，你仍可关闭窗口开始机器人对局。'); } return; }
   if (epoch !== roomSigEpoch) { if (sig) sig.close(); return; }
-  roomSigBusy = false;
+  roomSigBusy = false; refreshMenu();
   if (!(uiMode === 'host' || net.role === 'host') || myRoomCode() !== code) { if (sig) sig.close(); if (myRoomCode() !== code && uiMode === 'host') openHostRoom(); return; }
   if (!sig) { hostStatus('无法连接信令服务器：当前网络可能屏蔽了它们（公司 / 校园网常见），可换手机热点再试，或展开下方「手动连接码」'); return; }
-  roomSig = sig; roomSigCode = code;
+  roomSig = sig; roomSigCode = code; refreshMenu();
   // 显示连上了哪些信令服务器：加入者找不到房间时，双方对照一下就知道是不是没有共同的服务器
   const show = first => { if (roomSig === sig && (first || $('hostStatus').textContent.startsWith('✔ 房间已开放'))) hostStatus(`✔ 房间已开放：把邀请码发给朋友即可加入（信令：${sig.names()}）`); };
   sig.onChange = () => { show(false); sigInfo(sig); }; show(true); sigInfo(sig);
@@ -6648,7 +6713,7 @@ function dialRoom(code, say, attempt) {
     const msg = { k: 'join', cid, sdp: h.pc.localDescription.sdp };
     // 找 30 秒：信令服务器陆续连上，房主那边也可能晚几秒才连上和自己相同的服务器
     for (let i = 0; i < 15 && !answered && !ended; i++) { s.pub(base + '/h', msg); await new Promise(r => setTimeout(r, 2000)); }
-    if (!answered) end(`找不到房间：请核对邀请码，并确认房主已点击「邀请朋友」。你连上的信令：${s.names()}，可在「连接说明与权限」中对照双方信令，或使用高级连接。`);
+    if (!answered) end(`找不到房间：请核对邀请码，并确认房主已点击「创建房间」。你连上的信令：${s.names()}，可在「连接说明与权限」中对照双方信令，或使用高级连接。`);
     };
     run().catch(e => end('连接失败：' + e.message));
   });
@@ -6894,23 +6959,20 @@ function startLabel() {
   if (state === 'paused') return game.mode === 'range' ? '继续训练' : game.mode === 'zombie' ? '继续挑战' : player.observer ? '继续观战' : '继续游戏';
   if (!roomIsTraining() && needsOpponent()) return MAPS[cfg.map]?.zombie ? '等待队员加入' : '等待对手加入';
   if (startBlocked()) { const c = lobbyCounts(); return `等待准备 ${c.ready}/${c.total}`; }
-  return menuCtx === 'range' ? '开始训练' : state === 'over' ? '再来一局' : MAPS[cfg.map]?.zombie ? '开始挑战' : '开始对局';
+  return menuCtx === 'range' ? '开始训练' : state === 'over' ? '再来一局' : MAPS[cfg.map]?.zombie ? '开始挑战' : net.role === 'solo' ? '开始单人游戏' : '开始游戏';
 }
 let scr = 'setup', scrPrev = 'setup', menuCtx = 'match';
 let activeModal = null, modalReturn = null, roomConfirmAction = null, localRoomCfg = null;
 function openModal(id) {
   closeModal(); modalReturn = document.activeElement; activeModal = $(id);
   activeModal.classList.remove('hidden');
-  const connecting = id === 'connectModal';
-  $('lobbyWorkspace').classList.toggle('connecting', connecting);
-  document.querySelectorAll('[data-screen]').forEach(e => { e.inert = !connecting; });
+  document.querySelectorAll('[data-screen]').forEach(e => { e.inert = true; });
   const first = activeModal.querySelector('input,button,textarea,summary'); if (first) first.focus();
 }
 function closeModal() {
   if (!activeModal) return;
   const wasJoin = activeModal.id === 'connectModal' && !$('joinPanel').classList.contains('hidden');
   activeModal.classList.add('hidden'); activeModal = null;
-  $('lobbyWorkspace').classList.remove('connecting');
   document.querySelectorAll('[data-screen]').forEach(e => { e.inert = false; });
   if (wasJoin) cancelJoin();
   if (modalReturn && modalReturn.isConnected) modalReturn.focus();
@@ -6988,9 +7050,12 @@ function refreshMenu() {
   const rng = menuCtx === 'range' || (menuCtx === 'msg' && game.mode === 'range'), guest = net.role === 'client', locked = guest || net.inMatch;
   const hide = (id, v) => $(id).classList.toggle('hidden', v);
   document.querySelector('[data-screen=setup]').classList.toggle('trainingView', rng);
-  $('scrTitle').textContent = rng ? '训练场' : guest ? '好友的房间' : '我的房间';
+  $('scrTitle').textContent = rng ? '训练场' : guest ? '好友的房间' : net.role === 'host' ? '我的房间' : '开始游戏';
   hide('diffRow', rng || !!MAPS[cfg.map]?.zombie); hide('mapArrows', rng); hide('rangeInfo', !rng); hide('configHint', rng || (!guest && !net.inMatch));
   hide('inviteBtn', rng || guest || !!net.reconn); hide('joinRoomBtn', rng || guest || net.inMatch);
+  document.querySelector('.qgame-friends').classList.toggle('hidden', rng || guest || !!net.reconn);
+  $('inviteBtn').textContent = (net.role === 'host' || roomSig || roomSigBusy) ? '邀请好友' : '创建房间';
+  hide('btnBack', !rng && net.role === 'solo' && !roomSig && !roomSigBusy && state === 'menu');
   $('joinRoomBtn').disabled = sharedRoom(); $('joinRoomBtn').title = sharedRoom() ? '请先结束当前房间，再加入其他房间' : '输入朋友的邀请码';
   $('mapPrev').disabled = $('mapNext').disabled = locked;
   $('mapIndex').textContent = `${MATCH_MAPS.indexOf(cfg.map) + 1} / ${MATCH_MAPS.length}`;
@@ -7019,7 +7084,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeModal(); }
-  else if (e.key === 'Tab' && activeModal.id !== 'connectModal') {
+  else if (e.key === 'Tab') {
     const all = [...activeModal.querySelectorAll('button,input,textarea,summary,a[href]')].filter(e => !e.disabled && e.getClientRects().length);
     const first = all[0], last = all[all.length - 1];
     if (first && e.shiftKey && (document.activeElement === first || !activeModal.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
@@ -7035,7 +7100,7 @@ $('removeBots').addEventListener('click', () => {
 $('fillBots').addEventListener('click', () => { if (net.role === 'client' || net.inMatch || roomTeamLimit() === 1) return; cfg.slots = { CT: 5, T: 5 }; $('botTools').open = false; roomSettingsChanged(); $('botTools').querySelector('summary').focus(); });
 $('inviteBtn').addEventListener('click', () => {
   if (net.role === 'client') return;
-  openModal('connectModal'); $('connectTitle').textContent = '邀请朋友'; $('hostPanel').classList.remove('hidden'); $('joinPanel').classList.add('hidden'); $('cpCode').focus(); openHostRoom();
+  openModal('connectModal'); $('connectTitle').textContent = '邀请好友'; $('hostPanel').classList.remove('hidden'); $('joinPanel').classList.add('hidden'); $('cpCode').focus(); openHostRoom();
 });
 $('joinRoomBtn').addEventListener('click', () => {
   if (sharedRoom() || net.inMatch) return;
@@ -7942,8 +8007,8 @@ function touchSync() {
 // ======================= 主循环 =======================
 newMatch(true);   // 菜单背景用的演示对局
 refreshSkins(); showScreen('main');
-// 从局域网街机厅（…/games/<游戏>/）打开时，主菜单显示返回入口
-if (/\/games\//.test(location.pathname)) $('hubLink').hidden = false;
+// 从 QGame（…/games/<游戏>/）打开时，主菜单使用站点内的返回路径
+$('hubLink').href = /\/games\//.test(location.pathname) ? '../../' : 'JohnTitor001.github.io/';
 // 邀请链接（…#room=ABCDEF）：直接打开「加入房间」并填好邀请码
 { const mm = /room=([A-Za-z0-9]{6})/.exec(location.hash); if (mm) { openJoinModal(); $('codeIn').value = normCode(mm[1]); joinStatus('已填好邀请码，点击「加入房间」连接朋友。'); } }
 let lastT = performance.now();

@@ -40,6 +40,44 @@
 @media(max-width:680px){#menu{padding:18px 14px;align-items:flex-start}.clubHeader{gap:10px;margin-bottom:14px}#menu h1{font-size:24px}#menu h1 span{display:none}.clubHeader nav{gap:12px;font-size:11px}.clubGrid{grid-template-columns:1fr;gap:12px}.playerCard{padding:14px 16px;display:grid;grid-template-columns:1fr 100px;gap:6px 16px}.playerCard .cardLabel,#profileHome{grid-column:1}.paddleArt{grid-column:2;grid-row:1/3;margin:0}.paddleArt svg{height:105px}#playerProfile .roomField{margin-top:12px}.playerRecord{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding-top:10px}.profileHint{display:none}#soloPanel{padding:20px}.clubWorkspace h2{font-size:24px;margin-top:18px}.playDescription{margin-bottom:20px}#roomDialog .roomDialog{padding:20px}.friendDivider{margin-top:20px}.scoreSide{max-width:90px}}
 @media(max-height:480px) and (min-width:681px){#menu{padding:12px 18px;align-items:flex-start}.clubGrid{grid-template-columns:210px minmax(0,1fr)}.clubHeader{margin-bottom:10px}#menu h1{font-size:24px}.paddleArt svg{height:100px}.playerCard{padding:14px}.profileHint{display:none}#soloPanel{padding:16px}.clubWorkspace h2{font-size:22px;margin-top:12px}.playDescription{margin-bottom:12px}#menu .field{margin-top:10px}.friendDivider{margin-top:14px}#menu .helper{margin-top:10px}}
 #serveHint{pointer-events:none;font-size:13px;padding:11px 20px;text-align:center;white-space:nowrap}#serveHint small{display:block;font-size:10px;opacity:.78;margin-top:5px}#playHint{pointer-events:none}
+
+/* QGame：返回在左上角，个人资料在左，比赛与联机在右。各游戏保留自己的配色。 */
+.qgame-bar{position:fixed;z-index:4;top:max(16px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));height:44px;display:flex;align-items:center;gap:18px;margin:0;padding:0;color:var(--qgame-text);background:var(--qgame-nav);border-radius:8px;box-sizing:border-box}
+.qgame-bar .qgame-back{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid var(--qgame-line);border-radius:7px;background:var(--qgame-nav);color:var(--qgame-text);font:600 13px/1.2 system-ui,"Microsoft YaHei",sans-serif;text-decoration:none;white-space:nowrap;letter-spacing:0}
+.qgame-back:before{content:"←";font-size:17px;font-weight:400}.qgame-bar .qgame-back:hover{filter:brightness(1.12)}
+.qgame-bar .qgame-game{min-width:0;display:flex;align-items:baseline;gap:10px;font:650 15px/1.2 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.04em;color:var(--qgame-text)}
+.qgame-game small{font-size:9px;font-weight:400;letter-spacing:.12em;opacity:.6}.qgame-bar .qgame-tools{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.qgame-bar .qgame-tools button{min-height:40px;padding:8px 12px;font-size:12px;white-space:nowrap}
+.qgame-bar a:focus-visible,.qgame-bar button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:760px){.qgame-bar{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));gap:12px}.qgame-bar .qgame-back{padding:0 12px}.qgame-game small{display:none}.qgame-bar .qgame-tools{gap:4px}.qgame-bar .qgame-tools button{padding:8px}.qgame-bar .qgame-game{font-size:13px}}
+@media(max-width:460px){.qgame-bar .qgame-game{display:none}}
+
+body{--qgame-nav:#f4f6efed;--qgame-text:#31594e;--qgame-line:#31594e30}
+#menu{padding:80px 24px 20px}#menu .menuContent{width:min(1040px,100%)}.clubGrid{grid-template-columns:300px minmax(0,1fr);gap:18px;height:min(560px,calc(100dvh - 108px))}.playerCard{min-height:0;overflow:auto}.clubWorkspace{min-height:0;max-height:100%;overflow:auto;scrollbar-width:thin}
+.qgame-room-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}#roomDialog .qgame-room-heading h2{margin:0}#roomDialog .qgame-room-heading .roomClosing{width:auto;margin:0;flex:none;padding:8px;font-size:11px}
+#menu .qgame-bar button{min-height:40px;font-size:12px}#soloPanel .playDescription{padding:16px;border:1px solid var(--line);border-radius:8px;background:#e7eee32b;margin-bottom:22px}
+@media(min-width:761px) and (max-width:1040px){.clubGrid{grid-template-columns:260px minmax(0,1fr);gap:14px}}
+@media(min-width:761px) and (max-height:650px){#menu{padding:76px 24px 14px}#soloPanel{padding:20px}.clubWorkspace h2{margin-top:14px}#soloPanel .playDescription{padding:12px;margin-bottom:16px}.friendDivider{margin-top:18px}}
+@media(max-width:760px){#menu{padding:72px 12px 14px;align-items:flex-start}.clubGrid{grid-template-columns:1fr;gap:12px;height:auto}.clubWorkspace{max-height:none;overflow:visible}.playerCard{padding:14px 16px;display:grid;grid-template-columns:1fr 100px;gap:6px 16px}.playerCard .cardLabel,#profileHome{grid-column:1}.paddleArt{grid-column:2;grid-row:1/3;margin:0}.paddleArt svg{height:105px}.playerRecord{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding-top:10px}.profileHint{display:none}#soloPanel{padding:20px}}
+
+
+/* 给刘海屏、浏览器安全区域和固定导航留出真实空间。 */
+body{--qgame-menu-top:calc(max(16px,env(safe-area-inset-top)) + 64px);--qgame-menu-bottom:max(20px,env(safe-area-inset-bottom))}
+@media(min-width:761px) and (max-height:650px){body{--qgame-menu-top:calc(max(16px,env(safe-area-inset-top)) + 60px);--qgame-menu-bottom:max(14px,env(safe-area-inset-bottom))}}
+@media(max-width:760px){body{--qgame-menu-top:calc(max(12px,env(safe-area-inset-top)) + 60px);--qgame-menu-bottom:max(14px,env(safe-area-inset-bottom))}}
+#menu{padding:var(--qgame-menu-top) max(24px,env(safe-area-inset-right)) var(--qgame-menu-bottom) max(24px,env(safe-area-inset-left))}
+@media(min-width:761px){.clubGrid{height:min(560px,calc(100dvh - var(--qgame-menu-top) - var(--qgame-menu-bottom) - 8px))}}
+@media(max-width:760px){#menu{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}}
+
+/* 常驻房间席位，邀请信息独立弹窗。 */
+
+#soloPanel .lobby-seats{margin-top:18px}.lobby-seats .roomSeats{margin:10px 0}.lobby-seats .roomStatus{font-size:10px;min-height:0;margin:6px 0}.lobby-seats .roomStatus:empty{display:none}#soloPanel>.roomRow button{min-height:44px}#leaveRoomBtn{margin-top:10px;font-size:11px}
+#roomDialog{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:#17303399;overflow:auto}#roomDialog .roomDialog{width:min(460px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:24px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 25px 80px #10232d40}
+#roomDialog .roomTabs{display:none}#roomDialog .roomCode{font-size:32px;padding:15px;border:1px dashed var(--line);border-radius:8px;text-align:center}#roomDialog .roomAdvanced{margin-top:16px}#roomDialog .roomAdvanced p{font-size:11px;line-height:1.7}#roomDialog .roomStatus{white-space:pre-line}
+@media(min-width:761px){#soloPanel{padding:20px}.clubWorkspace h2{font-size:23px;margin:12px 0 8px}#soloPanel .playDescription{padding:10px;margin-bottom:12px}#menu .field{margin-top:10px}#menu .difficulty button{min-height:44px}#soloPanel .lobby-seats{margin-top:12px}.friendDivider{margin-top:14px}#menu .helper{margin-top:12px}}
+
+@media(min-width:761px){#soloPanel .helper{display:none}#soloPanel .playDescription{padding:0;border:0;background:none;margin-bottom:10px}.lobby-seats .roomSeat{padding:9px}#menu .startActions{margin-top:12px}}
+@media(min-width:761px) and (max-height:650px){#soloPanel .playDescription{display:none}.clubWorkspace h2{font-size:21px;margin-top:8px}#soloPanel{padding:16px}.friendDivider{margin-top:10px}.lobby-seats .roomSeats{margin:8px 0}}
 </style>
 </head>
 <body>
@@ -55,27 +93,28 @@
 </div>
 <section class="screen" id="menu" aria-label="主菜单">
  <div class="menuContent">
-  <header class="clubHeader"><div><div class="eyebrow">THE TABLE TENNIS CLUB</div><h1>乒乓球<span>TABLE TENNIS</span></h1></div><nav><a id="hubLink" href="JohnTitor001.github.io/">← 游戏库</a><button class="textBtn" id="helpBtn">怎么玩</button></nav></header>
+  <header class="qgame-bar"><a id="hubLink" class="qgame-back" href="JohnTitor001.github.io/" aria-label="返回游戏库">返回游戏库</a><div class="qgame-game ">乒乓球<small>TABLE TENNIS</small></div><nav class="qgame-tools" aria-label="游戏工具"><button class="textBtn" id="helpBtn">操作说明</button></nav></header>
   <div class="clubGrid">
-   <aside class="playerCard" aria-label="个人资料"><div class="cardLabel">我的球员 <span>PLAYER</span></div>
+   <aside class="playerCard" aria-label="个人资料" data-qgame-role="profile"><div class="cardLabel">个人资料 <span>PLAYER</span></div>
     <div id="profileHome"><div id="playerProfile"><label class="roomField" for="roomNick">昵称 <small>随时可改</small></label><input class="roomInput" id="roomNick" maxlength="12" placeholder="玩家" autocomplete="nickname"><div id="profileStatus" role="status" aria-live="polite">回车或离开输入框保存</div></div></div>
     <div class="paddleArt" aria-hidden="true"><svg viewBox="0 0 220 160"><ellipse cx="113" cy="145" rx="72" ry="8" fill="#315e5312"/><g transform="rotate(-26 110 85)"><rect x="99" y="86" width="23" height="65" rx="9" fill="#c7a478"/><rect x="104" y="104" width="12" height="43" rx="4" fill="#a88055"/><ellipse cx="110" cy="59" rx="48" ry="55" fill="#cfb98c"/><ellipse cx="110" cy="55" rx="47" ry="52" fill="#244d43"/><ellipse cx="107" cy="50" rx="41" ry="45" fill="#37695b"/><path d="M82 27Q104 9 126 25" fill="none" stroke="#ffffff22" stroke-width="4" stroke-linecap="round"/></g><circle cx="164" cy="112" r="16" fill="#ffffff" stroke="#dae1d9"/><path d="M158 105q6-5 12 0" stroke="#edf0e9" stroke-width="3" fill="none"/></svg></div>
     <div class="playerRecord"><span>个人最佳</span><b id="bestRecord">最高连续 0 拍</b></div><p class="profileHint">把注意力留给下一拍。</p>
    </aside>
-   <div class="clubWorkspace">
-    <section id="soloPanel"><div class="cardLabel">单人比赛 <span>01 / SINGLES</span></div><h2>来一场好球</h2><p class="playDescription">11 分制 · 领先 2 分获胜</p>
-     <div class="field"><label>对手难度</label><div class="difficulty" id="difficulty"><button data-diff="0" class="active" aria-pressed="true">轻松<small>熟悉球感</small></button><button data-diff="1" aria-pressed="false">标准<small>来回较量</small></button><button data-diff="2" aria-pressed="false">挑战<small>攻守之间</small></button></div></div>
-     <div class="startActions"><button class="primary" id="startMatch">开始单人比赛 <span>↗</span></button></div>
-     <div class="friendDivider">和朋友一起</div><div class="onlineActions"><button id="hostRoomBtn">邀请朋友 ↗</button><button id="joinRoomBtn">加入房间 →</button></div>
+   <div class="clubWorkspace" data-qgame-role="activity">
+    <section id="soloPanel"><div class="cardLabel">比赛与房间 <span>PLAY</span></div><h2>开始游戏</h2><p class="playDescription">11 分制 · 领先 2 分获胜</p>
+     <div class="field"><label>AI 难度</label><div class="difficulty" id="difficulty"><button data-diff="0" class="active" aria-pressed="true">轻松<small>熟悉球感</small></button><button data-diff="1" aria-pressed="false">标准<small>来回较量</small></button><button data-diff="2" aria-pressed="false">挑战<small>攻守之间</small></button></div></div>
+     <section class="lobby-seats" aria-label="房间席位"><div class="cardLabel">房间席位 <span id="roomSeatCount">1 / 2</span></div><div class="roomSeats"><div class="roomSeat" id="roomSelfSeat"><span id="roomSelfName">你</span><small id="roomSelfState">房主 · 已就绪</small></div><div class="roomSeat" id="roomOtherSeat"><span id="roomOtherName">等待朋友</span><small id="roomOtherState">尚未连接</small></div></div><div class="roomStatus" id="roomStatus" role="status" aria-live="polite"></div></section><div class="startActions"><button class="primary" id="startMatch" data-qgame-action="start">开始单人游戏 <span>↗</span></button></div><div class="roomRow"><button class="primary" id="roomStartBtn" disabled>等待朋友加入</button><button class="primary hidden" id="roomReadyBtn" disabled>准备</button></div><button class="textBtn hidden" id="leaveRoomBtn">退出房间</button>
+     <div class="friendDivider">好友联机</div><div class="onlineActions" data-qgame-role="online"><button id="hostRoomBtn" data-qgame-action="host">创建房间</button><button id="joinRoomBtn" data-qgame-action="join">加入房间</button></div>
      <p class="helper"><span class="mouseOnly">移动鼠标挥拍与发球 · Esc 暂停</span><span class="touchOnly">滑动挥拍与发球 · 横屏视野更开阔</span></p>
     </section>
-<div class="roomPane hidden" id="roomDialog" role="region" aria-labelledby="roomTitle"><section class="dialog roomDialog"><div class="eyebrow">ONE TABLE · TWO PLAYERS</div><h2 id="roomTitle">和朋友打一场</h2><div class="roomTabs"><button id="roomHostTab" class="active">邀请朋友</button><button id="roomJoinTab">加入房间</button></div><div id="roomHostPanel"><label class="roomField">房间邀请码</label><div class="roomCode" id="roomCode">—</div><div class="roomRow"><button class="secondary" id="copyRoomCode">复制邀请码</button><button class="secondary" id="copyRoomLink">复制邀请链接</button></div></div><div id="roomJoinPanel" class="hidden"><label class="roomField" for="roomCodeIn">朋友的 6 位邀请码</label><input class="roomInput codeInput" id="roomCodeIn" maxlength="6" placeholder="ABCDEF" autocomplete="off"><button class="primary" id="connectRoomBtn" style="width:100%;margin-top:10px">加入房间</button></div><div class="roomStatus" id="roomStatus" role="status" aria-live="polite"></div><div class="roomSeats"><div class="roomSeat" id="roomSelfSeat"><span id="roomSelfName">你</span><small id="roomSelfState">房主 · 已就绪</small></div><div class="roomSeat" id="roomOtherSeat"><span id="roomOtherName">等待朋友</span><small id="roomOtherState">尚未连接</small></div></div><div class="roomRow"><button class="primary" id="roomStartBtn" disabled>等待朋友加入</button><button class="primary hidden" id="roomReadyBtn" disabled>准备</button></div><details class="roomAdvanced"><summary>连接说明与局域网信令</summary><p class="roomHint">双方在同一 Wi-Fi / 路由器下更容易直连。邀请码只交换连接信息，对局数据经 WebRTC 直连。</p><p>沿用反恐的邀请服务。静态网页需联网交换连接信息；已启动工作区的信令服务时，可填本机或房主的地址，仅使用局域网信令。</p><label class="roomField" for="roomSignal">局域网信令地址（选填）</label><input class="roomInput" id="roomSignal" placeholder="ws://192.168.1.10:8080/peerjs" autocomplete="off"><p>同一组玩家填写相同地址。等待朋友时修改地址会重新开放房间，请重新复制邀请码。公司 Wi-Fi 隐藏局域网地址时，可允许麦克风权限；仅申请地址权限，拿到后立即关闭，不录音。</p><button id="lanPermissionBtn">允许局域网地址权限</button></details><button class="textBtn roomClosing" id="closeRoomBtn">返回单人比赛</button></section></div>
+
    </div>
   </div>
  </div>
 </section>
+<div class="dialogBack hidden" id="roomDialog" role="dialog" aria-modal="true" aria-labelledby="roomTitle"><section class="dialog roomDialog"><div class="eyebrow">ONE TABLE · TWO PLAYERS</div><div class="qgame-room-heading"><h2 id="roomTitle">好友房间</h2><button class="textBtn roomClosing" id="closeRoomBtn">关闭</button></div><div class="roomTabs"><button id="roomHostTab" class="active">创建房间</button><button id="roomJoinTab">加入房间</button></div><div id="roomHostPanel"><label class="roomField">房间邀请码</label><div class="roomCode" id="roomCode">—</div><div class="roomRow"><button class="secondary" id="copyRoomCode">复制邀请码</button><button class="secondary" id="copyRoomLink" title="复制邀请链接，发送给好友">复制链接</button></div></div><div id="roomJoinPanel" class="hidden"><label class="roomField" for="roomCodeIn">朋友的 6 位邀请码</label><input class="roomInput codeInput" id="roomCodeIn" maxlength="6" placeholder="ABCDEF" autocomplete="off"><button class="primary" id="connectRoomBtn" style="width:100%;margin-top:10px">加入房间</button></div><div class="roomStatus" id="inviteStatus" role="status" aria-live="polite"></div><details class="roomAdvanced"><summary>连接说明与局域网信令</summary><p class="roomHint">双方在同一 Wi-Fi / 路由器下更容易直连。邀请码只交换连接信息，对局数据经 WebRTC 直连。</p><p>沿用反恐的邀请服务。静态网页需联网交换连接信息；已启动工作区的信令服务时，可填本机或房主的地址，仅使用局域网信令。</p><label class="roomField" for="roomSignal">局域网信令地址（选填）</label><input class="roomInput" id="roomSignal" placeholder="ws://192.168.1.10:8080/peerjs" autocomplete="off"><p>同一组玩家填写相同地址。等待朋友时修改地址会重新开放房间，请重新复制邀请码。公司 Wi-Fi 隐藏局域网地址时，可允许麦克风权限；仅申请地址权限，拿到后立即关闭，不录音。</p><button id="lanPermissionBtn">允许局域网地址权限</button></details></section></div>
 <div class="dialogBack hidden" id="pauseDialog" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><section class="dialog"><div class="eyebrow">MATCH MENU</div><h2 id="pauseTitle">比赛菜单</h2><div id="pauseProfile"></div><p>按 Esc 或点击「继续比赛」回到球场。</p><div class="stack"><button class="primary" id="resumeBtn">继续比赛</button><button class="secondary" id="restartBtn">重新开始</button><button class="secondary" id="pauseHelp">操作说明</button><button class="secondary" id="menuBtn">结束本局，返回主菜单</button></div><div class="field"><label id="pauseDifficultyLabel">对手难度</label><div class="difficulty" id="pauseDifficulty" role="group" aria-labelledby="pauseDifficultyLabel"><button data-diff="0" class="active" aria-pressed="true">轻松<small>熟悉球感</small></button><button data-diff="1" aria-pressed="false">标准<small>来回较量</small></button><button data-diff="2" aria-pressed="false">挑战<small>攻守之间</small></button></div><p id="pauseDifficultyHint">仅改变 AI 表现，击球与物理规则固定，当前比分不变。</p></div><label class="switchRow">来球与落点辅助<input type="checkbox" id="assistToggle" checked></label></section></div>
-<div class="dialogBack hidden" id="helpDialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><section class="dialog"><div class="eyebrow">FIND YOUR RHYTHM</div><h2 id="helpTitle">让球落台，再接住它</h2><ol class="helpSteps"><li><b>球拍跟着你走</b>电脑移动鼠标即可，整个画面都能移动；手机单指拖动。球拍通常位于手指上方，到画面边缘时会自动收回偏移。轮到你发球时，把拍面挥过静止的球即可：轻挥发短球，快挥发长球，向上、下或两侧挥拍可带出不同旋转；单击或只按住不移动不会发球。</li><li><b>迎着落台后的球挥拍</b>来球落在己方台面后，让拍面覆盖画面中的球就会回击，不用点击，也不用等球飞到固定深度。上升、最高点、下降时都能接。停住球拍可以轻挡；向任意方向挥得越快，回球力度越大。</li><li><b>用旋转改变节奏</b>向上挥带出上旋，向下挥带出下旋，左右挥带出对应侧旋；斜向挥拍可同时带出两种旋转。旋转随挥拍自然产生。</li><li><b>先得 11 分，领先 2 分获胜</b>每 2 分交换发球，10 平后每分交换。发球先弹己方台面，再弹对方；擦网并落在对方台面则重发。</li></ol><p>发球与接球都用挥拍完成，按 Esc 或点击右上角「暂停」打开比赛菜单。单人比赛可在菜单调整对手难度或重新开始，难度只改变 AI 的反应、移动与击球选择，立即生效且不清空比分；所有难度与联机使用相同的玩家击球、旋转和出界规则，大力横挥可能打出边线；重新开始会清空本局比分。主菜单左侧昵称可直接编辑，回车或离开输入框保存，暂停菜单也可修改，联机时会同步给朋友且保留比分。联机从「邀请朋友 / 加入房间」进入，朋友准备后房主开局；任一方暂停会让双方一起休息。联机由房主重新开始，会同步重置双方比分；台面细圈提示落点，小虚线标记只跟随当前来球，不是必须等待的击球点；可在暂停菜单关闭辅助。</p><button class="primary" id="closeHelp" style="width:100%">知道了</button></section></div>
+<div class="dialogBack hidden" id="helpDialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><section class="dialog"><div class="eyebrow">FIND YOUR RHYTHM</div><h2 id="helpTitle">让球落台，再接住它</h2><ol class="helpSteps"><li><b>球拍跟着你走</b>电脑移动鼠标即可，整个画面都能移动；手机单指拖动。球拍通常位于手指上方，到画面边缘时会自动收回偏移。轮到你发球时，把拍面挥过静止的球即可：轻挥发短球，快挥发长球，向上、下或两侧挥拍可带出不同旋转；单击或只按住不移动不会发球。</li><li><b>迎着落台后的球挥拍</b>来球落在己方台面后，让拍面覆盖画面中的球就会回击，不用点击，也不用等球飞到固定深度。上升、最高点、下降时都能接。停住球拍可以轻挡；向任意方向挥得越快，回球力度越大。</li><li><b>用旋转改变节奏</b>向上挥带出上旋，向下挥带出下旋，左右挥带出对应侧旋；斜向挥拍可同时带出两种旋转。旋转随挥拍自然产生。</li><li><b>先得 11 分，领先 2 分获胜</b>每 2 分交换发球，10 平后每分交换。发球先弹己方台面，再弹对方；擦网并落在对方台面则重发。</li></ol><p>发球与接球都用挥拍完成，按 Esc 或点击右上角「暂停」打开比赛菜单。单人比赛可在菜单调整对手难度或重新开始，难度只改变 AI 的反应、移动与击球选择，立即生效且不清空比分；所有难度与联机使用相同的玩家击球、旋转和出界规则，大力横挥可能打出边线；重新开始会清空本局比分。主菜单左侧昵称可直接编辑，回车或离开输入框保存，暂停菜单也可修改，联机时会同步给朋友且保留比分。右侧始终显示房间席位；点击「创建房间」弹出邀请码，在弹窗点击「复制链接」邀请朋友；「加入房间」弹窗输入邀请码，连接后自动回到主菜单席位，朋友准备后房主开局。关闭弹窗会保留房间，退出请点击「退出房间」或「关闭房间」；任一方暂停会让双方一起休息。联机由房主重新开始，会同步重置双方比分；台面细圈提示落点，小虚线标记只跟随当前来球，不是必须等待的击球点；可在暂停菜单关闭辅助。</p><button class="primary" id="closeHelp" style="width:100%">知道了</button></section></div>
 <div class="dialogBack hidden" id="resultDialog" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><section class="dialog"><div class="eyebrow">GOOD GAME</div><h2 id="resultTitle">这场打得不错</h2><div id="resultProfile"></div><div id="resultScore" class="resultScore">11 : 9</div><div class="resultStats"><span><b id="resultRally">0</b>最长回合</span><span><b id="resultHits">0</b>成功回球</span><span><b id="resultSpeed">0</b>最快球速 km/h</span></div><div class="stack"><button class="primary" id="againBtn">再来一局</button><button class="secondary" id="resultMenu">返回主菜单</button></div></section></div>
 <div class="dialogBack hidden" id="fatal" role="alert"><section class="dialog"><h2>暂时无法打开球场</h2><p id="fatalText"></p><button class="primary" onclick="location.reload()">重新打开</button></section></div><div id="toast" class="hidden" role="status"></div>
 <script>
@@ -156,15 +195,15 @@ function updateScore(){$('yourName').textContent=net.name;$('yourScore').textCon
 // 两处难度选择保持一致；联机没有 AI，不能通过本地菜单改变对局规则。
 let difficultyUIKey='';
 function difficultyUI(){
-  const online=mode==='online'&&state!=='menu',key=difficulty+'|'+online+'|'+net.role;
+  const online=net.role!=='solo'||mode==='online'&&state!=='menu',key=difficulty+'|'+online+'|'+net.role;
   if(key===difficultyUIKey)return;difficultyUIKey=key;
-  for(const id of ['difficulty','pauseDifficulty'])for(const b of $(id).querySelectorAll('[data-diff]')){const active=Number(b.dataset.diff)===difficulty;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));b.disabled=id==='pauseDifficulty'&&online;}
+  for(const id of ['difficulty','pauseDifficulty'])for(const b of $(id).querySelectorAll('[data-diff]')){const active=Number(b.dataset.diff)===difficulty;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));b.disabled=online;}
   $('pauseDifficultyHint').textContent=online?(net.role==='host'?'好友对战没有 AI 难度；重新开始会同步重置双方比分。':'好友对战没有 AI 难度；由房主重新开始。'):'仅改变 AI 表现，击球与物理规则固定，当前比分不变。';
   $('restartBtn').classList.remove('hidden');$('restartBtn').disabled=online&&net.role!=='host';
 }
 function chooseDifficulty(value){
   if(!Number.isInteger(value)||value<0||value>=LEVELS.length||mode==='online'&&state!=='menu')return;
-  difficulty=value;ai.think=0;save('difficulty',String(value));difficultyUI();if(state==='paused')updateScore();
+  difficulty=value;ai.think=0;save('difficulty',String(value));roomUI();if(state==='paused')updateScore();
 }
 function restartMatch(){
   if(state!=='paused')return;
@@ -177,8 +216,8 @@ function resetStroke(){gesture=null;player.strokeX=player.strokeY=0;servePending
 function resetPaddles(){resetStroke();Object.assign(player,{x:.18,y:1.08,tx:.18,ty:1.08,vx:0,vy:0,hit:0});Object.assign(ai,{x:0,y:1.05,tx:0,ty:1.05,vx:0,vy:0,hit:0,think:0});}
 function prepare(){resetStroke();serveTurn++;serveStroke=null;guidePoint=receivePoint=null;guideAt=0;phase='ready';phaseT=0;rally=0;flightTrail=[];sparks=[];ball.active=false;ball.show=true;ai.think=0;player.hit=ai.hit=0;server=((Math.floor((score[0]+score[1])/(score[0]>=10&&score[1]>=10?1:2))%2)?-firstServer:firstServer);Object.assign(ball,{last:server,expected:-server,stage:'serveOwn',bounces:0,netTouch:false,serving:true,top:0,side:0});ball.x=clamp(server===1?player.x:ai.x,-.48,.48);ball.y=.98;ball.z=server*1.52;updateScore();updateRally();$('serveHint').classList.toggle('hidden',server!==1);showNotice(server===1?'你的发球':'对手发球',server===1?'把拍面挥过球 · 速度和方向决定球路':'把球拍移到来球的位置',1.35);}
 function start(newMode){if(newMode!=='online'&&net.role!=='solo')disconnectNet();unlockAudio();mode=newMode==='online'?'online':'match';state='play';score=[0,0];hits=0;roundBest=0;maxSpeed=0;firstServer=1;serveSeq=0;clock=0;resetPaddles();closeAll();$('hud').classList.remove('hidden');document.body.classList.add('playing');$('playHint').classList.remove('hidden');$('speed').textContent='—';$('shotLabel').textContent='轻触推挡 · 快挥加力';camera(false);prepare();difficultyUI();accumulator=0;canvas.focus({preventScroll:true});}
-function closeAll(){sceneDirty=true;placeProfile();for(const id of ['menu','pauseDialog','helpDialog','resultDialog','roomDialog'])$(id).classList.add('hidden');}
-function toMenu(){if(net.role!=='solo'||net.busy)disconnectNet();state='menu';$('receiveGuide').classList.remove('on','aligned');ball.active=false;ball.show=false;pointer=null;resetStroke();closeAll();$('menu').classList.remove('hidden');$('soloPanel').classList.remove('hidden');$('hud').classList.add('hidden');document.body.classList.remove('playing');$('startMatch').focus({preventScroll:true});}
+function closeAll(){closeRoomDialog(false);sceneDirty=true;placeProfile();for(const id of ['menu','pauseDialog','helpDialog','resultDialog','roomDialog'])$(id).classList.add('hidden');}
+function toMenu(){if(net.role!=='solo'||net.busy)disconnectNet();state='menu';$('receiveGuide').classList.remove('on','aligned');ball.active=false;ball.show=false;pointer=null;resetStroke();closeAll();$('menu').classList.remove('hidden');$('soloPanel').classList.remove('hidden');$('hud').classList.add('hidden');document.body.classList.remove('playing');roomUI();$('startMatch').focus({preventScroll:true});}
 function pause(){if(state!=='play')return;if(mode==='online'&&net.role==='client'&&!net.applying){sendPeer(net.peer,{t:'pause',paused:true,session:net.session});return;}state='paused';pausedFrom='play';pointer=null;resetStroke();player.vx=player.vy=0;closeAll();$('pauseDialog').classList.remove('hidden');document.body.classList.remove('playing');difficultyUI();$('resumeBtn').focus({preventScroll:true});$('receiveGuide').classList.remove('on');if(mode==='online'){ai.vx=ai.vy=0;net.remoteStroke=[0,0];roomUI();netSendSnapshot(true);}}
 function resume(){if(state!=='paused')return;if(mode==='online'&&net.role==='client'&&!net.applying){sendPeer(net.peer,{t:'pause',paused:false,session:net.session});return;}state='play';closeAll();document.body.classList.add('playing');accumulator=0;unlockAudio();canvas.focus({preventScroll:true});if(mode==='online')netSendSnapshot(true);}
 function help(){helpFrom=state;if(state==='play'){pause();helpFrom='paused';}state='help';closeAll();$('helpDialog').classList.remove('hidden');document.body.classList.remove('playing');$('closeHelp').focus({preventScroll:true});}
@@ -640,7 +679,7 @@ function openSignal(topics, onMsg, brokers = SIG_BROKERS) {
 const net={role:'solo',peer:null,sig:null,epoch:0,code:'',name:'玩家',other:'朋友',ready:false,inMatch:false,session:0,seq:0,lastSnap:-1,inputSeq:0,lastInput:-1,lastSend:0,remoteAt:0,remoteStroke:[0,0],remoteView:[1280,720],pendingReliable:null,snapAt:0,remoteStats:{hits:0,speed:0,label:'轻触推挡 · 快挥加力'},applying:false,busy:false,cancel:null,lastHeartbeat:performance.now(),view:'host'};
 const cleanName=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,12)||'玩家';
 const mirrorText=s=>String(s||'').replace(/对手|你/g,t=>t==='你'?'对手':'你');
-const roomStatus=s=>{$('roomStatus').textContent=String(s||'');};
+const roomStatus=s=>{$('roomStatus').textContent=$('inviteStatus').textContent=String(s||'');};
 const roomPacket=m=>({game:'rally',version:RALLY_VERSION,...m});
 const goodPacket=m=>m&&m.game==='rally'&&m.version===RALLY_VERSION&&typeof m.t==='string';
 const validView=v=>Array.isArray(v)&&v.length===2&&v.every(x=>Number.isFinite(x)&&x>=1&&x<=30000);
@@ -678,7 +717,7 @@ function roomBrokers(){
   return [u.href];
 }
 function roomUI(){
-  const guest=net.role==='client'||net.view==='join',p=net.peer,joined=!!p&&p.open&&p.hello;
+  const active=net.role!=='solo',guest=net.role==='client'||net.view==='join',p=net.peer,joined=!!p&&p.open&&p.hello;
   $('roomHostTab').classList.toggle('active',!guest);$('roomJoinTab').classList.toggle('active',guest);
   $('roomHostPanel').classList.toggle('hidden',guest);$('roomJoinPanel').classList.toggle('hidden',!guest||joined);
   $('roomHostTab').disabled=$('roomJoinTab').disabled=net.busy||joined||net.inMatch;
@@ -686,15 +725,20 @@ function roomUI(){
   $('yourName').textContent=net.name;
   if(mode==='online')$('aiName').textContent=net.other;
   $('roomSignal').disabled=joined||net.busy||net.inMatch;
-  $('roomSelfName').textContent=net.name+'（你）';$('roomOtherName').textContent=joined?net.other:'等待朋友';
-  $('roomSelfState').textContent=net.inMatch?'对局中':guest?(net.ready?'已准备':'等待准备'):'房主 · 已就绪';
-  $('roomOtherState').textContent=!joined?'尚未连接':net.inMatch?'对局中':guest?'房主 · 已就绪':p.ready?'已准备':'等待准备';
+  $('roomSeatCount').textContent=(joined?'2':'1')+' / 2';
+  $('roomSelfName').textContent=net.name+'（你）';$('roomOtherName').textContent=joined?net.other:active?'等待朋友':LEVELS[difficulty].name+' AI';
+  $('roomSelfState').textContent=!active?'已就绪':net.inMatch?'对局中':guest?(net.ready?'已准备':'等待准备'):'房主 · 已就绪';
+  $('roomOtherState').textContent=!active?'单人对手 · 好友加入后替换':!joined?'空位 · 等待加入':net.inMatch?'对局中':guest?'房主 · 已就绪':p.ready?'已准备':'等待准备';
   $('roomSelfSeat').classList.toggle('ready',!guest||net.ready);$('roomOtherSeat').classList.toggle('ready',joined&&(guest||p.ready));
-  $('roomStartBtn').classList.toggle('hidden',guest);$('roomReadyBtn').classList.toggle('hidden',!guest);
+  $('startMatch').classList.toggle('hidden',active);
+  $('roomStartBtn').classList.toggle('hidden',!active||guest);$('roomReadyBtn').classList.toggle('hidden',!active||!guest);
+  $('leaveRoomBtn').classList.toggle('hidden',!active);$('leaveRoomBtn').textContent=net.role==='host'?'关闭房间':'退出房间';
+  $('hostRoomBtn').textContent=net.role==='host'?'邀请好友':'创建房间';$('hostRoomBtn').disabled=net.role==='client';$('joinRoomBtn').disabled=active;
   $('roomStartBtn').disabled=!joined||!p.ready||net.inMatch;$('roomStartBtn').textContent=!joined?'等待朋友加入':!p.ready?'等待朋友准备':'开始对局';
   $('roomReadyBtn').disabled=!joined||net.inMatch;$('roomReadyBtn').textContent=net.ready?'取消准备':'准备';
   $('connectRoomBtn').disabled=net.busy||joined;$('roomCodeIn').disabled=net.busy||joined;$('connectRoomBtn').textContent=net.busy?'连接中…':'加入房间';
-  $('copyRoomLink').disabled=!/^https?:$/.test(location.protocol);$('roomCode').textContent=net.code||'—';
+  $('copyRoomCode').disabled=!net.code||net.role!=='host'||net.busy;
+  $('copyRoomLink').disabled=$('copyRoomCode').disabled||!/^https?:$/.test(location.protocol);$('roomCode').textContent=net.code||'—';
   $('netStatus').classList.toggle('hidden',!net.inMatch);$('netStatus').textContent=net.inMatch?'好友对战 · '+net.other:'';
   $('againBtn').textContent=mode==='online'?'返回房间，再来一局':'再来一局';
   difficultyUI();
@@ -703,10 +747,18 @@ function placeProfile(){
   const home=$(state==='paused'?'pauseProfile':state==='result'?'resultProfile':'profileHome');
   if($('playerProfile').parentNode!==home)home.appendChild($('playerProfile'));
 }
-function showRoom(view='host'){
+function showRoom(view='host',invite=false){
   if(state==='play')pause();
-  net.view=view;commitRoomName();state='room';closeAll();$('menu').classList.remove('hidden');$('soloPanel').classList.add('hidden');$('hud').classList.add('hidden');$('receiveGuide').classList.remove('on');$('roomDialog').classList.remove('hidden');document.body.classList.remove('playing');state='room';roomUI();
-  (view==='join'?$('roomCodeIn'):$('roomNick')).focus({preventScroll:true});
+  net.view=view;commitRoomName();state='room';closeAll();$('menu').classList.remove('hidden');$('soloPanel').classList.remove('hidden');$('hud').classList.add('hidden');$('receiveGuide').classList.remove('on');document.body.classList.remove('playing');roomUI();
+  if(invite)openRoomDialog();
+}
+function openRoomDialog(){
+  const dialog=$('roomDialog');dialog.returnFocus=document.activeElement;$('menu').inert=true;dialog.classList.remove('hidden');
+  (net.view==='join'&&!net.peer?.hello?$('roomCodeIn'):$('closeRoomBtn')).focus({preventScroll:true});
+}
+function closeRoomDialog(restore=true){
+  const dialog=$('roomDialog'),visible=!dialog.classList.contains('hidden');dialog.classList.add('hidden');$('menu').inert=false;
+  if(visible&&restore)(dialog.returnFocus||$('hostRoomBtn')).focus({preventScroll:true});
 }
 function sendPeer(p,m,reliable=true){
   if(!p||p.gone)return false;
@@ -739,9 +791,9 @@ function connectionLost(p,message='连接已中断，本局已结束。可重新
 function lobbyPacket(){return{t:'lobby',host:net.name,guest:net.other,ready:!!net.peer?.ready,code:net.code};}
 function broadcastLobby(){if(net.role==='host')sendPeer(net.peer,lobbyPacket());roomUI();}
 async function openHostRoom(){
-  if(!window.RTCPeerConnection||!window.WebSocket){showRoom('host');roomStatus('此浏览器不支持联机，仍可返回单人游戏。');return;}
-  if(net.role==='host'){showRoom('host');return;}
-  disconnectNet();showRoom('host');net.role='host';net.busy=true;net.code=randStr(6);const epoch=net.epoch;roomUI();
+  if(!window.RTCPeerConnection||!window.WebSocket){showRoom('host',true);roomStatus('此浏览器不支持联机，仍可返回单人游戏。');return;}
+  if(net.role==='host'){showRoom('host',true);return;}
+  disconnectNet();showRoom('host',true);net.role='host';net.busy=true;net.code=randStr(6);const epoch=net.epoch;roomUI();
   let brokers;try{brokers=roomBrokers();}catch(e){net.busy=false;net.role='solo';roomStatus(e.message);roomUI();return;}
   roomStatus('正在开放房间…');
   try{
@@ -799,7 +851,7 @@ async function joinByCode(){
   const code=normCode($('roomCodeIn').value);$('roomCodeIn').value=code;
   if(!validCode(code)){roomStatus('请输入朋友给的 6 位邀请码。');return;}
   let brokers;try{brokers=roomBrokers();}catch(e){roomStatus(e.message);return;}
-  disconnectNet();showRoom('join');net.busy=true;net.role='client';net.code=code;const epoch=net.epoch;roomUI();
+  disconnectNet();showRoom('join',true);net.busy=true;net.role='client';net.code=code;const epoch=net.epoch;roomUI();
   const result=await dialRoom(code,epoch,brokers);
   if(epoch!==net.epoch){if(result.peer)closePeer(result.peer);return;}
   if(result.error){net.busy=false;net.role='solo';roomStatus(result.error);roomUI();return;}
@@ -842,7 +894,7 @@ function clientOnMessage(p,m){
     p.hello=true;net.busy=false;net.name=cleanName(m.name);net.other=cleanName(m.host);net.code=normCode(m.code);$('roomNick').value=net.name;save('nick',net.name);
     if(edited){$('roomNick').value=desired;commitRoomName();}
     if(draft!==desired)$('roomNick').value=draft;
-    roomStatus('已加入房间，准备好后点击「准备」。');roomUI();return;
+    roomStatus('已加入房间，准备好后点击「准备」。');roomUI();closeRoomDialog();return;
   }
   if(!p.hello)return;
   if(m.t==='nickOk'||m.t==='nickErr'){receivedRoomName(m);return;}
@@ -950,18 +1002,23 @@ $('roomNick').addEventListener('keydown',e=>{if(e.key==='Enter')$('roomNick').bl
 roomUI();
 $('roomSignal').addEventListener('change',()=>{save('signal',$('roomSignal').value.trim());if(net.role==='host'&&!net.peer){disconnectNet();openHostRoom();}});
 $('hostRoomBtn').onclick=$('roomHostTab').onclick=openHostRoom;
-$('joinRoomBtn').onclick=$('roomJoinTab').onclick=()=>{disconnectNet();showRoom('join');roomStatus('输入朋友的 6 位邀请码，双方使用相同的信令地址。');};
+$('joinRoomBtn').onclick=$('roomJoinTab').onclick=()=>{if(net.role!=='solo')return;showRoom('join',true);roomStatus('输入朋友的 6 位邀请码，双方使用相同的信令地址。');};
 $('connectRoomBtn').onclick=joinByCode;$('roomCodeIn').addEventListener('input',e=>{e.target.value=normCode(e.target.value);});$('roomCodeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinByCode();});
 $('roomStartBtn').onclick=netStartMatch;$('roomReadyBtn').onclick=()=>{if(net.peer?.hello&&!net.inMatch)sendPeer(net.peer,{t:'ready',ready:!net.ready});};
-$('closeRoomBtn').onclick=()=>{disconnectNet();toMenu();};$('copyRoomCode').onclick=()=>copyRoom(net.code);$('copyRoomLink').onclick=()=>copyRoom(/^https?:$/.test(location.protocol)?location.origin+location.pathname+'#room='+net.code:'');$('lanPermissionBtn').onclick=allowLanAddress;
+$('closeRoomBtn').onclick=()=>closeRoomDialog();$('leaveRoomBtn').onclick=()=>{disconnectNet();toMenu();roomStatus('已退出房间，可单人开始或重新邀请好友。');};$('copyRoomCode').onclick=()=>copyRoom(net.code);$('copyRoomLink').onclick=()=>copyRoom(/^https?:$/.test(location.protocol)?location.origin+location.pathname+'#room='+net.code:'');$('lanPermissionBtn').onclick=allowLanAddress;
 addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.repeat)return;
   if(!['room','play','paused','help'].includes(state))return;e.preventDefault();
-  if(state==='room')$('closeRoomBtn').click();else if(state==='help')closeHelp();else if(state==='play')pause();else resume();
+  if(state==='room'){if(!$('roomDialog').classList.contains('hidden'))closeRoomDialog();}else if(state==='help')closeHelp();else if(state==='play')pause();else resume();
+});
+$('roomDialog').addEventListener('click',e=>{if(e.target===$('roomDialog'))closeRoomDialog();});
+$('roomDialog').addEventListener('keydown',e=>{
+  if(e.key!=='Tab')return;const all=[...$('roomDialog').querySelectorAll('button,input,summary')].filter(n=>!n.disabled&&n.getClientRects().length),first=all[0],last=all[all.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
 });
 const stopNetTicker=bgTicker(40,()=>{const now=performance.now();netTick(now);if(document.hidden&&net.inMatch&&state==='play'){const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;advanceGame(dt);}});
 addEventListener('pagehide',()=>{disconnectNet();stopNetTicker();});
-{const m=/room=([A-Za-z0-9]{6})/.exec(location.hash);if(m){showRoom('join');$('roomCodeIn').value=normCode(m[1]);roomStatus('已填好邀请码，点击「加入房间」连接朋友。');}}
+{const m=/room=([A-Za-z0-9]{6})/.exec(location.hash);if(m){showRoom('join',true);$('roomCodeIn').value=normCode(m[1]);roomStatus('已填好邀请码，点击「加入房间」连接朋友。');}}
 
 // ==================== 鼠标 / 触屏 / 菜单 ====================
 function movePointer(e,initial=false){

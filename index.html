@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>局域网街机厅 LAN Arcade · 打开网页就能和朋友联机</title>
-<meta name="description" content="局域网街机厅：无需下载、无需注册的网页游戏。挥拍来一场乒乓球，也能邀请朋友展开战术对战。">
+<title>QGame · 打开网页，开始游戏</title>
+<meta name="description" content="QGame：无需下载、无需注册的网页游戏库。乒乓球、战术射击和卡丁车，随时单人游玩或邀请好友联机。">
 <meta name="theme-color" content="#171a21">
 <script>
   // 旧的邀请链接（johntitor001.github.io/#room=XXXXXX）指向的是原来放在根目录的射击游戏：转发过去
@@ -28,7 +28,7 @@
   .top { background: var(--top); position: sticky; top: 0; z-index: 5; }
   .top .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
   .brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
-  .brand b { font: 700 19px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .14em; color: var(--white); }
+  .brand b { font: 700 19px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; color: var(--white); }
   .brand span { color: var(--dim); font-size: 13px; letter-spacing: .2em; }
   .nav { display: flex; gap: 22px; font-size: 13px; letter-spacing: .1em; }
   .nav a { color: var(--dim); text-transform: uppercase; }
@@ -136,7 +136,7 @@
 <body>
 <div class="top">
   <div class="wrap">
-    <a class="brand" href="./"><b>LAN ARCADE</b><span>局域网街机厅</span></a>
+    <a class="brand" href="./"><b>QGame</b><span>即点即玩 · 好友联机</span></a>
     <nav class="nav"><a class="on" href="#library">游戏库</a><a href="#howto">怎么联机</a></nav>
     <form class="join" id="join" autocomplete="off">
       <select id="joinGame" aria-label="选择联机游戏"></select>
@@ -156,16 +156,16 @@
 
   <h2 id="howto">怎么联机</h2>
   <div class="steps">
-    <div class="step"><b><em>1</em>开房间</b><p>进入支持联机的游戏，在房间内开放联机，得到 6 位邀请码和邀请链接。</p></div>
-    <div class="step"><b><em>2</em>发邀请码</b><p>朋友在右上角选择对应游戏并输入邀请码，或直接打开邀请链接，进入同一个房间。</p></div>
-    <div class="step"><b><em>3</em>开打</b><p>准备后由房主开局。乒乓球固定两人对战；反恐可用机器人补位，也支持中途加入。</p></div>
+    <div class="step"><b><em>1</em>开房间</b><p>进入游戏，在主菜单右侧点击「创建房间」，弹窗显示 6 位邀请码。</p></div>
+    <div class="step"><b><em>2</em>发邀请码</b><p>在弹窗复制邀请码或链接发给朋友；朋友点击「加入房间」，在弹窗输入邀请码。</p></div>
+    <div class="step"><b><em>3</em>开打</b><p>朋友准备后，由房主开始游戏。乒乓球双人对战，卡丁车最多六人，反恐支持多人对战与合作。</p></div>
   </div>
   <ul class="notes">
-    <li>连接建立后数据在玩家之间直接传输，同一 WiFi / 局域网下延迟最低。交换邀请码需要能上网，公司网络等严格环境下可能连不上。建议使用最新版 Chrome、Edge 或 Safari。</li>
+    <li>支持通过互联网交换邀请、与好友直连游玩；同一 Wi-Fi 下通常更容易连接。实际能否直连取决于双方网络，严格的网络环境可能连接失败。</li>
   </ul>
 </main>
 
-<footer><div class="wrap"><span>局域网街机厅 LAN Arcade</span><span>所有游戏均在浏览器中运行</span></div></footer>
+<footer><div class="wrap"><span>QGame</span><span>所有游戏均在浏览器中运行</span></div></footer>
 
 <script>
   // 新增游戏：在这里加一项，并把游戏放进 games/<id>/index.html（封面 games/<id>/cover.jpg，16:9）
