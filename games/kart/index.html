@@ -293,6 +293,49 @@ body.touch #itemUseBtn{pointer-events:auto;cursor:pointer}body.touch #driveKeys{
 @media(max-height:360px) and (min-width:501px){#itemPanel{top:122px;width:150px}#itemUseBtn{min-height:58px;grid-template-columns:36px 1fr;padding:6px}.item-symbol{width:36px;height:36px}.item-symbol svg{width:33px;height:33px}#itemEffect{display:none}.map-panel{top:134px}}
 @media(prefers-reduced-motion:reduce){.item-symbol.picked svg{animation:none}}
 
+/* 紧凑左侧仪表：保持车身与前方道路中央无遮挡。 */
+#hud .drive-console{left:var(--race-edge);bottom:24px;transform:none;width:212px;border-radius:14px;background:linear-gradient(145deg,#102c40ed,#071727df);box-shadow:0 6px 20px #03152b40}
+#hud .console-main{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px}
+#hud .speed-panel{order:-1;display:flex;flex-direction:row;justify-content:space-between;gap:6px;padding:0 3px;min-height:32px}
+#hud .speed-caption,#hud .speed-meter{display:none}
+#hud .speed-row{flex-direction:row;align-items:baseline;gap:5px}
+#hud .speed-row b{font-size:32px;letter-spacing:-2px}
+#hud .speed-row small{font-size:8px;letter-spacing:0}
+#hud #throttleMode{font-size:8px;white-space:normal;text-align:right;max-width:75px}
+#hud .ability{display:grid;grid-template-columns:42px minmax(0,1fr);gap:3px 6px;min-height:50px;padding:6px 8px;border-radius:8px}
+#hud .ability-shortcut{grid-column:1;grid-row:1 / span 3;justify-content:center;align-items:center}
+#hud .ability-shortcut kbd{font-size:10px;line-height:17px;padding:0 3px}
+#hud .ability-shortcut small{display:none}
+#hud .ability-title,#hud .ability-status,#hud .meter,#hud .nitro-slots,#hud .nitro-caption{grid-column:2}
+#hud .ability-title{gap:4px}
+#hud .ability-title strong{font-size:11px;letter-spacing:0}
+#hud .ability-title svg{width:14px;height:14px}
+#hud .ability-title>b{font-size:10px}
+#hud .ability-status{font-size:8px;gap:2px}
+#hud .ability-status b{font-size:9px}
+#hud .meter{height:5px}
+#hud .nitro-slots{gap:4px}
+#hud .nitro-slots i{height:8px;padding:1px;transform:none}
+#hud .nitro-caption{font-size:8px;line-height:11px}
+#hud #driveKeys{display:flex!important;flex-wrap:wrap;gap:4px 10px;padding:6px;font-size:8px}
+#hud #driveKeys span{gap:3px}
+#hud #driveKeys kbd{font-size:8px;line-height:12px;padding:0 3px}
+#hud .map-panel{top:auto;bottom:24px;left:auto;right:var(--race-edge);width:110px;padding:8px;border-radius:12px}
+#hud #minimap{width:92px;height:92px}
+#hud .map-heading{font-size:9px}
+#hud .map-heading small{display:none}
+#hud .sector-name{font-size:9px;letter-spacing:0}
+#raceHint{display:none}
+body.touch #hud .drive-console{bottom:104px}
+body.touch #hud #driveKeys{display:none!important}
+body.touch #hud .live-standings{display:none}
+body.touch #hud .map-panel{top:205px;bottom:auto;left:var(--race-edge);right:auto;width:100px}
+body.touch #hud #minimap{width:82px;height:82px}
+@media(max-height:700px){#hud .live-standings{display:none}body.touch #hud .map-panel{display:none}}
+@media(max-width:760px){#hud .drive-console{width:min(200px,42vw);bottom:20px}#hud .console-main{padding:5px;gap:5px}#hud .speed-panel{flex-wrap:wrap;gap:2px;min-height:30px}#hud .speed-row b{font-size:28px}#hud #throttleMode{max-width:none;font-size:7px}#hud .ability{grid-template-columns:36px minmax(0,1fr);padding:5px 4px;gap:3px;min-height:48px}#hud .ability-title svg{display:none}#hud .ability-title strong{font-size:10px}#hud .ability-title>b{font-size:8px}#hud .ability-shortcut kbd{font-size:9px;padding:0 2px}#hud .ability-status{flex-wrap:wrap;font-size:8px}#hud .ability-status b{font-size:8px}#hud .nitro-caption{font-size:8px}#hud #driveKeys{gap:4px;padding:5px;font-size:7px}#hud #driveKeys kbd{font-size:7px}#hud .map-panel{width:90px;padding:7px}#hud #minimap{width:74px;height:74px}body.touch #hud .map-panel{top:181px}}
+@media(max-height:560px) and (min-width:501px){#hud .drive-console{left:16px;width:190px;bottom:16px}body.touch #hud .drive-console{bottom:92px}#hud .console-main{padding:5px;gap:4px}#hud .ability{min-height:44px;padding:4px 6px;gap:2px 5px}#hud .speed-panel{min-height:26px;flex-wrap:nowrap}#hud .speed-row b{font-size:26px}#hud #driveKeys{display:none!important}#hud .map-panel{display:none}}
+@media(max-height:360px) and (min-width:501px){#hud .drive-console{width:240px}#hud .console-main{grid-template-columns:1fr 1fr}#hud .speed-panel{grid-column:1/-1;min-height:24px}#hud .ability{grid-template-columns:1fr;min-height:52px;padding:5px;gap:3px}#hud .ability-shortcut{grid-column:1;grid-row:auto;justify-content:flex-start}#hud .ability-title,#hud .meter,#hud .nitro-slots{grid-column:1}#hud .ability-status,#hud .nitro-caption{display:none}#hud .ability-title strong{font-size:10px}#hud .ability-title svg{display:none}}
+
 /* 结算：复用 overlay / dialog / start，所有新增取值集中在设计刻度。 */
 :root{
  --result-surface:rgb(18 51 63);--result-text:var(--qgame-text, rgb(226 235 232));
