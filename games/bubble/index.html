@@ -420,7 +420,7 @@ const BUBBLE_ONLINE=(()=>{
 <script id="bubble-art">
 'use strict';
 const BUBBLE_ART=(()=>{
- const S=60,DEPTH=.78,SY=S*DEPTH,WIDTH=948,HEIGHT=740,OX=24,OY=90,colors=[['#fa547a','#b62b57','#ffe0bc'],['#32aaff','#2263bc','#ffe0bc'],['#24c894','#16896c','#ffe0bc'],['#ffc83d','#c48719','#ffe0bc'],['#a177ed','#6343b3','#ffe0bc'],['#ff9346','#c45b30','#ffe0bc']],names=['奶油猫','机器人'],roles=['直立小猫 · 软绒质感','圆角机器人 · 搪瓷机身'];
+ const S=60,DEPTH=.78,SY=S*DEPTH,WIDTH=948,HEIGHT=740,OX=24,OY=90,colors=[['#fa547a','#b62b57','#ffe0bc'],['#32aaff','#2263bc','#ffe0bc'],['#24c894','#16896c','#ffe0bc'],['#ffc83d','#c48719','#ffe0bc'],['#a177ed','#6343b3','#ffe0bc'],['#ff9346','#c45b30','#ffe0bc']],names=['奶油猫','机器人'],roles=['闲时直立 · 四足奔跑','圆角机器人 · 搪瓷机身'];
  const O='#3f526c';
  function shape(c,tag,attrs,fill,stroke,lw=1){c.svg.push('<'+tag+' '+attrs+' fill="'+(fill||'none')+'"'+(stroke?' stroke="'+stroke+'" stroke-width="'+lw+'"':'')+' stroke-linecap="round" stroke-linejoin="round"/>');}
 
@@ -451,31 +451,83 @@ const BUBBLE_ART=(()=>{
   round(c,x,y,w,h,r,face);
   contour(c,[['M',x+2,y+h-r],['L',x+2,y+r],['C',x+2,y+3,x+3,y+2,x+r,y+2],['L',x+w-r,y+2]],null,'#ffffff78',1.3);
  }
+ function artGroup(c,x=0,y=0,sx=1,sy=sx){if(Array.isArray(c.svg))c.svg.push(`<g transform="translate(${x} ${y}) scale(${sx} ${sy})">`);else{c.save();c.translate(x,y);c.scale(sx,sy);}}
+ function artEnd(c){if(Array.isArray(c.svg))c.svg.push('</g>');else c.restore();}
+ function catHead(c,side,back,trapped,blink){
+  const fur=gradient(c,0,-29,49,'#fff5de','#dfbd94'),edge='#ac805f';
+  // Short, broad ears and a rounded cheek silhouette replace the narrow doll face.
+  contour(c,[['M',-21,-7],['C',-26,-17,-24,-30,-20,-31],['C',-14,-32,-7,-21,-7,-16],['Z']],fur,edge,1);
+  contour(c,[['M',6,-16],['C',10,-25,18,-33,22,-28],['C',27,-20,25,-10,21,-5],['Z']],fur,edge,1);
+  contour(c,[['M',-21,-15],['L',-20,-26],['C',-14,-24,-12,-20,-12,-14],['Z']],'#dfa38e');
+  contour(c,[['M',13,-16],['C',15,-22,18,-26,20,-23],['L',21,-13],['Z']],'#ce8d77');
+  contour(c,[['M',-23,-2],['C',-25,-16,-14,-22,0,-22],['C',14,-22,24,-15,24,-2],['C',27,7,20,17,7,18],['C',-8,21,-26,15,-23,-2],['Z']],gradient(c,0,-22,43,'#fff8e6','#e5c8a2'),edge,1.1);
+  // Caramel crown and ear tips remain recognizable in all four views.
+  contour(c,[['M',-12,-19],['C',-7,-23,5,-23,10,-19],['L',7,-8],['C',1,-13,-3,-9,-6,-7],['Z']],'#bc8256');
+  if(back){contour(c,[['M',-18,-4],['C',-9,-11,9,-12,19,-3]],null,'#f6e1bd',3);return;}
+  if(side){
+   orb(c,15,8,11,8,'#fffef1','#ffefcf','#d8b58e');
+   contour(c,[['M',22,2],['C',29,1,30,5,25,8],['L',22,6],['Z']],'#82544b');
+   if(trapped)line(c,[[8,-8],[13,-4],[8,0]],'#39444b',2);
+   else if(blink)line(c,[[7,-4],[16,-4]],'#39444b',2);
+   else{ellipse(c,12,-5,5,6,'#fff9ed');ellipse(c,14,-4,3.9,5,'#376578');ellipse(c,14.5,-3,2.2,3.6,'#243640');ellipse(c,13,-6.6,1.2,1.5,'#fffef3');contour(c,[['M',6,-9],['C',10,-12,14,-11,17,-8]],null,'#725848',1.6);}
+   contour(c,[['M',25,8],['C',24,13,19,14,17,11]],null,'#966e54',1.1);
+   line(c,[[16,11],[26,12]],'#ae83606b',.8);
+  }else{
+   contour(c,[['M',-18,1],['C',-12,-6,-6,-4,0,0],['C',7,-5,13,-6,19,2],['C',24,13,11,17,0,16],['C',-12,18,-24,12,-18,1],['Z']],gradient(c,0,-2,21,'#fffef4','#f8e8cc'));
+   for(const d of [-1,1]){
+    const x=d*10;
+    if(trapped)line(c,[[x-d*3,-8],[x+d*2,-4],[x-d*3,0]],'#39444b',2);
+    else if(blink)contour(c,[['M',x-4,-3],['C',x-1,-1,x+2,-1,x+4,-3]],null,'#39444b',1.8);
+    else{ellipse(c,x,-5,5.4,6.5,'#fff9ef');ellipse(c,x,-4,4,5.5,'#477b87');ellipse(c,x+.3,-3.6,2.4,4.3,'#253942');ellipse(c,x-1.3,-7,1.3,1.5,'#fffff0');contour(c,[['M',x-5,-9],['C',x-2,-12,x+2,-12,x+5,-9]],null,'#745948',1.5);}
+   }
+   contour(c,[['M',-3,5],['C',-1,3,2,3,3,5],['L',0,8],['Z']],'#925c53');
+   contour(c,[['M',0,8],['L',0,10],['C',-3,13,-5,12,-6,10]],null,'#9a765c',1.1);
+   contour(c,[['M',0,10],['C',3,13,5,12,6,10]],null,'#9a765c',1.1);
+   for(const d of [-1,1]){line(c,[[d*14,8],[d*23,6]],'#ae836080',1);line(c,[[d*14,11],[d*22,12]],'#ae836060',.8);}
+  }
+ }
+ function catLeg(c,hx,hy,fx,fy,near=true){
+  contour(c,[['M',hx,hy],['C',hx-1,hy+5,fx-1,fy-5,fx,fy-1]],null,near?'#e6c79f':'#ba926c',6.4);
+  contour(c,[['M',hx-1,hy],['C',hx-2,hy+5,fx-2,fy-5,fx-1,fy-2]],null,near?'#fff1d6':'#e4c39c',3.5);
+  orb(c,fx,fy,6,4.5,near?'#fffdf0':'#f0dabc',near?'#fae7c7':'#d8b58b',near?'#c5a17a':'#a98260');
+ }
+ function cat(c,col,dir,phase,run,trapped,blink){
+  run=trapped?0:Math.max(0,Math.min(1,run));const side=dir===1||dir===3,back=dir===0,mix=(a,b)=>a+(b-a)*run;
+  artGroup(c,0,0,dir===3?-1:1,1);
+  const stride=Math.sin(phase)*run,lift=p=>Math.max(0,Math.cos(p))*run*5;
+  // Tail follows the hips, with a small counter-swing rather than a rigid curl.
+  const tailX=side?mix(-10,-22):15,tailY=mix(11,3),sway=stride*2;
+  contour(c,[['M',tailX,tailY],['C',tailX+(side?-17:15),tailY+1,tailX+(side?-22:19),-13+sway,tailX+(side?-15:14),-17+sway]],null,'#b78354',7);
+  contour(c,[['M',tailX,tailY-1],['C',tailX+(side?-15:13),tailY-1,tailX+(side?-19:16),-12+sway,tailX+(side?-15:14),-16+sway]],null,'#f1cc8e',4);
+  if(side){
+   catLeg(c,mix(3,-12),mix(10,6),mix(5,-12)-stride*7,mix(21,19)-lift(phase+Math.PI),false);
+   catLeg(c,mix(9,10),mix(-1,5),mix(12,12)+stride*7,mix(7,19)-lift(phase),false);
+   orb(c,mix(0,-4),mix(3,4),mix(14,22),mix(18,12),'#fff4d8','#e8c89b','#b78b64');
+   orb(c,mix(5,10),mix(3,7),mix(8,10),mix(12,9),'#fffef1','#fae9c9','#d7b28b');
+   catLeg(c,mix(-6,-15),mix(11,6),mix(-7,-16)+stride*8,23-lift(phase));
+   catLeg(c,mix(11,13),mix(-1,6),mix(13,15)-stride*8,mix(8,23)-lift(phase+Math.PI));
+   const hx=mix(0,15),hy=mix(-25,-9),hs=mix(1,.82);
+   artGroup(c,hx,hy,hs);round(c,-12,13,25,6,3,gradient(c,0,13,6,col[0],col[1]));poly(c,[[-7,17],[-17,22],[-7,25],[3,17]],col[1]);catHead(c,true,false,trapped,blink);artEnd(c);
+  }else{
+   // Rear view puts the lowered head beyond the shoulders and the rump in front.
+   // Separating forepaws from hindpaws keeps all headings recognizably quadrupedal.
+   if(back){artGroup(c,0,mix(-25,-18),mix(1,.82));round(c,-14,13,28,7,3,gradient(c,0,13,7,col[0],col[1]));catHead(c,false,true,trapped,blink);artEnd(c);}
+   const farY=back?mix(6,12):mix(21,9),nearY=24;
+   for(const d of[-1,1])catLeg(c,d*10,mix(9,-1),d*mix(10,back?17:18),farY+(d*stride*3)-lift(phase+(d<0?0:Math.PI)),false);
+   orb(c,0,mix(back?7:4,back?3:-1),mix(15,17),back?14:mix(18,21),'#fff6dc','#e9cfa5','#b58d69');
+   if(!back)orb(c,0,mix(5,7),10,12,'#fffef2','#fff0d4','#e1c099');
+   for(const d of[-1,1])catLeg(c,d*mix(back?9:16,11),mix(back?12:0,6),d*mix(back?10:17,11),mix(back?23:8,nearY)+d*stride*3-lift(phase+(d<0?Math.PI:0)));
+   if(!back){
+    artGroup(c,0,mix(-25,-8),mix(1,.92));round(c,-14,13,28,7,3,gradient(c,0,13,7,col[0],col[1]));
+    poly(c,[[-10,18],[11,18],[4,29],[-4,25]],gradient(c,0,18,11,col[0],col[1]));orb(c,0,18,2.5,2.5,'#fffac1','#e9bb52','#b78337');
+    catHead(c,false,false,trapped,blink);artEnd(c);
+   }
+  }
+  artEnd(c);
+ }
  // Separate side silhouettes, shared by Canvas animation and SVG previews.
  function sideHero(c,robot,col,left,walk,trapped,blink){
   if(Array.isArray(c.svg))c.svg.push(`<g transform="scale(${left?-1:1} 1)">`);else{c.save();c.scale(left?-1:1,1);}
-  if(!robot){
-   contour(c,[['M',-7,11],['C',-28,15,-31,1,-25,-5],['C',-20,-9,-17,-4,-21,0],['C',-26,7,-15,8,-7,5],['Z']],gradient(c,0,-6,24,'#d5a45e','#937149'));
-   contour(c,[['M',-24,-3],['C',-29,6,-22,10,-16,10]],null,'#f8dc9f',3);
-   orb(c,5-walk*5,18-walk*2,8,6,'#f5dfaf','#caa371','#8a694c');
-   orb(c,0,2,12,20,'#ffedc2','#dfc498','#a17c56');orb(c,7,3,5,13,'#fff6db','#edce98','#bc9569');
-   orb(c,-3+walk*5,20+walk*2,9,6,'#fff1cf','#e2be8e','#a17c58');
-   orb(c,-3-walk*4,1,5.5,11,'#fff4d9','#dfb77a','#a47b50');ellipse(c,1-walk*4,8,2.5,3,'#f7d8ac');
-   round(c,-10,-13,22,7,3,gradient(c,0,-13,7,col[0],col[1]));
-   poly(c,[[7,-8],[14,-6],[11,5],[6,0]],col[1]);orb(c,10,-9,2.5,2.5,'#fff5ae','#e7b83e','#b78025');
-   contour(c,[['M',3,-40],['L',10,-60],['C',18,-59,21,-48,18,-35],['Z']],'#bd9364');
-   orb(c,-1,-32,20,21,'#fff4d9','#e2c696','#a07a53');
-   contour(c,[['M',-15,-34],['C',-23,-43,-21,-61,-15,-64],['C',-6,-60,-3,-44,-5,-36],['Z']],gradient(c,-10,-63,30,'#ffe2a6','#c39966'));
-   contour(c,[['M',-16,-44],['L',-15,-56],['C',-10,-52,-9,-46,-9,-42],['Z']],'#d98b80');
-   orb(c,15,-23,10,8,'#fff5dc','#f2d8b1','#c4a07b');
-   contour(c,[['M',23,-27],['C',29,-28,29,-24,24,-22],['Z']],'#8c5c54');
-   if(trapped)line(c,[[10,-39],[15,-34],[10,-30]],'#344b57',1.8);
-   else if(blink)line(c,[[9,-34],[16,-34]],'#344b57',1.8);
-   else{ellipse(c,13,-35,3,4.4,'#29424f');ellipse(c,13.5,-36.5,1,1.3,'#fff8df');}
-   contour(c,[['M',25,-23],['L',24,-19],['C',20,-16,17,-18,16,-19]],null,'#91694e',1.1);
-   line(c,[[14,-22],[25,-19]],'#a07b5877',.9);line(c,[[13,-19],[23,-15]],'#a07b5877',.9);
-   contour(c,[['M',1,-51],['L',4,-43],['L',7,-48],['Z']],'#ac814f66');
-  }else{
    round(c,3-walk*5,12,5,9,2,'#45616f');casing(c,1-walk*5,18-walk*2,14,8,4,'#a6c3c6','#547984','#e9f6e8',3);
    casing(c,-11,-12,20,28,7,gradient(c,0,-12,28,'#f3f7e7','#9bbfc2'),'#527d89','#ffffeb',4);
    round(c,6,-6,7,16,3,col[1]);round(c,-7,-3,9,12,3,'#5c8190');
@@ -491,40 +543,12 @@ const BUBBLE_ART=(()=>{
    orb(c,-10,-34,9,10,'#dcefe3',col[0],col[1]);orb(c,-10,-34,4.5,5,'#cfe8df','#789fae','#365f74');
    for(let i=0;i<3;i++)line(c,[[-12+i*4,-21],[-12+i*4,-18]],'#52798a',1.4);
    round(c,10,-19,8,2,1,col[1]);
-  }
   if(Array.isArray(c.svg))c.svg.push('</g>');else c.restore();
  }
- function hero(c,n,color,dir=2,walk=0,trapped=false,blink=false){
+ function hero(c,n,color,dir=2,walk=0,trapped=false,blink=false,run=0,phase=0){
   const col=colors[color%6]||colors[0],robot=n===1,back=dir===0,look=dir===1?3:dir===3?-3:0;
+  if(!robot){cat(c,col,dir,phase,run,trapped,blink);return;}
   if(dir===1||dir===3){sideHero(c,robot,col,dir===3,walk,trapped,blink);return;}
-  const ivory=shade(c,-3,-30,30,'#fffdf0','#eddbb5','#ab967c');
-  if(!robot){
-   // Upright cat: curved tail, separate paws, a muzzle and ears; no human face.
-   contour(c,[['M',12,11],['C',33,16,36,1,29,-4],['C',24,-8,21,-3,24,1],['C',27,7,20,8,13,6],['Z']],gradient(c,0,-5,24,'#dfc493','#a58c6c'));
-   contour(c,[['M',27,-1],['C',31,5,27,11,20,12]],null,'#f8e9c8',3);
-   orb(c,-8,18+walk*2,8.5,7,'#fffdf2','#e7d7b8','#a8967f');orb(c,9,18-walk*2,8.5,7,'#fffdf2','#e7d7b8','#a8967f');
-   orb(c,0,2,15,20,'#fffef3','#eddfbd','#b3a18a');orb(c,-3,4,10,14,'#fffef6','#fcf0d9','#dfccb0');
-   orb(c,-16,1+walk*3,5.5,10,'#fff4df','#e9d3aa','#b39978');orb(c,16,1-walk*3,5.5,10,'#fff4df','#dcc297','#a58b6d');
-   for(const x of [-9,9]){ellipse(c,x,20+(x<0?walk:-walk)*2,3.5,2,'#ddbdac');}
-   round(c,-12,-12,24,8,3,gradient(c,0,-12,8,col[0],col[1]));
-   if(!back){poly(c,[[-8,-6],[10,-6],[4,7],[-3,3]],gradient(c,0,-6,13,col[0],col[1]));orb(c,0,-8,2.6,2.6,'#fff6c6','#f0ca72','#b9954e');}
-   contour(c,[['M',-21,-34],['C',-28,-43,-24,-60,-18,-63],['C',-10,-62,-5,-47,-4,-39],['Z']],ivory);
-   contour(c,[['M',7,-39],['C',10,-51,18,-63,23,-60],['C',28,-54,25,-38,20,-31],['Z']],gradient(c,0,-61,33,'#eedbb2','#b79c7b'));
-   contour(c,[['M',-21,-44],['L',-19,-56],['C',-14,-52,-12,-47,-11,-42],['Z']],'#eab7aa');
-   contour(c,[['M',13,-43],['C',15,-49,18,-54,21,-54],['L',20,-41],['Z']],'#c98f88');
-   orb(c,0,-32,23,21,'#fffcef','#e6d0a6','#ab9477');
-   // Forehead, cheek volumes and soft fur markings give the head real depth.
-   contour(c,[['M',-12,-49],['C',-11,-42,-10,-40,-7,-39],['C',-8,-45,-7,-49,-6,-51],['Z']],'#b99c7770');
-   contour(c,[['M',0,-52],['C',0,-47,1,-43,4,-41],['L',5,-51],['Z']],'#b99c7760');
-   if(back){orb(c,-5,-33,13,15,'#f4e2bd','#dcc397','#bba17f');return;}
-   orb(c,look-6,-22,9,7,'#fffdf1','#faedd4','#ddc6a8');orb(c,look+6,-22,9,7,'#fffdf1','#f1e1c3','#c7ae91');
-   if(trapped){line(c,[[look-12,-36],[look-7,-32],[look-12,-28]],'#455468',1.8);line(c,[[look+12,-36],[look+7,-32],[look+12,-28]],'#455468',1.8);}
-   else for(const d of[-1,1]){const x=look+d*9;if(blink)line(c,[[x-3,-32],[x+3,-32]],'#4a5663',1.6);else{ellipse(c,x,-33,3.2,4.4,'#344956');ellipse(c,x-.8,-34.6,1,1.3,'#fff8e7');}}
-   contour(c,[['M',look-3,-25],['C',look-1,-27,look+2,-27,look+3,-25],['L',look,-22],['Z']],'#a46f69');
-   contour(c,[['M',look,-22],['L',look,-19],['C',look-2,-17,look-4,-18,look-5,-19]],null,'#957c6b',1);
-   contour(c,[['M',look,-19],['C',look+2,-17,look+4,-18,look+5,-19]],null,'#957c6b',1);
-   for(const d of[-1,1]){line(c,[[look+d*12,-23],[look+d*23,-25]],'#8e796466',.8);line(c,[[look+d*13,-20],[look+d*23,-19]],'#8e796466',.8);}
-  }else{
    // A standing toy robot with depth-offset casings, joints and glass display.
    for(const d of[-1,1]){
     const swing=d*walk*2;round(c,d*8-3,12+swing,6,8,2,'#566978');
@@ -533,7 +557,7 @@ const BUBBLE_ART=(()=>{
     round(c,d*17-3,-2-swing,6,11,3,gradient(c,0,-2,11,col[0],col[1]));orb(c,d*17,10-swing,5,5,'#eef5ed','#b6c9cb','#688e9a');
    }
    casing(c,-13,-12,26,28,8,gradient(c,0,-12,28,'#f5f8ec','#b8cccd'),'#7798a0','#fffef0',4);
-   round(c,-8,-5,16,12,4,gradient(c,0,-5,12,col[0],col[1]));
+   round(c,-10,-6,20,16,5,gradient(c,0,-6,16,col[0],col[1]));
    if(back){line(c,[[-6,-2],[6,-2]],'#64858d',1);line(c,[[-6,2],[6,2]],'#64858d',1);}
    else{orb(c,-1,0,3.4,3.4,'#e8ffed','#a6ead8','#6cbcb1');round(c,5,8,3,2,1,col[1]);}
    round(c,-6,-18,12,7,3,'#607d86');
@@ -545,8 +569,7 @@ const BUBBLE_ART=(()=>{
    contour(c,[['M',look-14,-36],['C',look-14,-41,look-5,-42,look+7,-41]],null,'#ffffff22',2);
    if(trapped){for(const d of[-1,1])line(c,[[look+d*8-2,-36],[look+d*8+2,-32],[look+d*8-2,-28]],'#ffdfb4',2);}
    else for(const d of[-1,1])round(c,look+d*8-2.3,blink?-31:-36,4.6,blink?2:8,2,gradient(c,0,-36,8,'#e4fffb','#78d8d2'));
-   round(c,-5,-19,10,2,1,col[1]);
-  }
+   contour(c,[['M',-5,-26],['C',-2,-23,2,-23,5,-26]],null,'#85e5d5',1.3);round(c,-5,-19,10,2,1,col[1]);
  }
  function portrait(n,color=0){const c={svg:[],defs:[]};softShadow(c,0,26,18,3);hero(c,n,color);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -72 72 102" aria-hidden="true"><defs>'+c.defs.join('')+'</defs>'+c.svg.join('')+'</svg>';}
  const iconPaths={"capacity": "<circle cx=\"28\" cy=\"29\" r=\"19\" fill=\"#31ccf9\" stroke=\"#155ba8\" stroke-width=\"3\"/><path d=\"M14 24Q17 13 29 14\" fill=\"none\" stroke=\"white\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "range": "<path d=\"M22 7H35V21Q46 27 43 41Q40 51 26 48Q11 45 14 32Q14 25 22 21Z\" fill=\"#58b6ef\" stroke=\"#214d83\" stroke-width=\"2\"/><path d=\"M18 32H40V40Q28 52 17 40Z\" fill=\"#fa6269\"/><path d=\"M22 7H35V14H22Z\" fill=\"#e8d59a\"/><path d=\"M22 23L19 31\" stroke=\"white\" stroke-width=\"3\"/>", "speed": "<path d=\"M14 10L32 13L29 29Q46 28 47 39L45 46H10L8 38Z\" fill=\"#fb6264\" stroke=\"#793c60\" stroke-width=\"2\"/><path d=\"M10 40H46L44 48H10Z\" fill=\"#fff1d1\" stroke=\"#793c60\" stroke-width=\"2\"/><path d=\"M18 26L29 28M16 32L26 34\" stroke=\"white\" stroke-width=\"3\"/>", "power": "<path d=\"M22 7H35V21Q46 27 43 41Q40 51 26 48Q11 45 14 32Q14 25 22 21Z\" fill=\"#ff8b99\" stroke=\"#b85475\" stroke-width=\"2\"/><path d=\"M22 7H35V14H22Z\" fill=\"#f5dca0\"/><path d=\"M22 23L19 31\" stroke=\"white\" stroke-width=\"3\"/><path d=\"M28 29V41M22 35H34\" stroke=\"#fff8cb\" stroke-width=\"3\"/>", "turtle": "<ellipse cx=\"43\" cy=\"33\" rx=\"10\" ry=\"8\" fill=\"#b5ec75\" stroke=\"#488857\" stroke-width=\"2\"/><ellipse cx=\"24\" cy=\"30\" rx=\"20\" ry=\"15\" fill=\"#72c878\" stroke=\"#488857\" stroke-width=\"2\"/><path d=\"M18 19L30 19L36 29L26 39L13 33Z\" fill=\"#a3df75\" stroke=\"#488857\" stroke-width=\"2\"/><circle cx=\"47\" cy=\"29\" r=\"2\" fill=\"#3f526c\"/>", "owl": "<ellipse cx=\"28\" cy=\"30\" rx=\"23\" ry=\"21\" fill=\"#d79c60\" stroke=\"#91674a\" stroke-width=\"2\"/><ellipse cx=\"18\" cy=\"26\" rx=\"9\" ry=\"11\" fill=\"#fff1d6\"/><ellipse cx=\"38\" cy=\"26\" rx=\"9\" ry=\"11\" fill=\"#fff1d6\"/><ellipse cx=\"18\" cy=\"26\" rx=\"3\" ry=\"5\" fill=\"#493f4b\"/><ellipse cx=\"38\" cy=\"26\" rx=\"3\" ry=\"5\" fill=\"#493f4b\"/><path d=\"M23 32H33L28 39Z\" fill=\"#ffe07c\"/>", "saucer": "<ellipse cx=\"28\" cy=\"35\" rx=\"24\" ry=\"11\" fill=\"#88a9ce\" stroke=\"#486b99\" stroke-width=\"2\"/><ellipse cx=\"28\" cy=\"30\" rx=\"24\" ry=\"10\" fill=\"#d4ecff\" stroke=\"#486b99\" stroke-width=\"2\"/><path d=\"M15 27Q15 4 28 6Q41 4 41 27Z\" fill=\"#75cce9\" stroke=\"#486b99\" stroke-width=\"2\"/><path d=\"M21 21Q20 13 27 12\" fill=\"none\" stroke=\"#efffff\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"34\" r=\"3\" fill=\"#fff3a0\"/><circle cx=\"28\" cy=\"38\" r=\"3\" fill=\"#fff3a0\"/><circle cx=\"44\" cy=\"34\" r=\"3\" fill=\"#fff3a0\"/>"};
@@ -594,12 +617,28 @@ const BUBBLE_ART=(()=>{
    const [dx,dy]=BUBBLE.DIRS[dir];ellipse(c,dx*22,dy*7+2,3.5,2.5,'#ffe480');
   }c.restore();
  }
- function mascot(c,a,t,reduced=false){if(a.state==='dead')return;const x=(a.x+.5)*S,y=(a.y+.5)*SY-5,walk=reduced?0:Math.sin(a.steps*10),bob=Math.abs(walk)*1.7;
-  c.save();c.translate(x,y);softShadow(c,0,23,20,5);if(a.mount)mount(c,a.mount,0,13,reduced?0:t,a.dir,walk);
+ // Render-local animation history: real displacement drives running, including
+ // interpolated remote players. Physics and network snapshots stay untouched.
+ const motionHistory=new WeakMap();
+ function motionPose(c,a,t,reduced=false,status='playing'){
+  let slots=motionHistory.get(c);if(!slots){slots=new Map();motionHistory.set(c,slots);}
+  let p=slots.get(a.id);
+  if(!p||t<p.t||a.steps<p.steps-1e-6||status==='countdown')p={x:a.x,y:a.y,steps:a.steps,t,lastMoved:-Infinity,amount:0};
+  const dt=Math.min(.1,Math.max(0,t-p.t)),distance=Math.hypot(a.x-p.x,a.y-p.y);
+  if(dt>0&&(distance>1e-5||a.steps>p.steps+1e-5))p.lastMoved=t;
+  const active=status==='playing'&&a.state==='alive',target=active&&t-p.lastMoved<.065?1:0;
+  if(status!=='paused')p.amount=reduced?target:Math.max(0,Math.min(1,p.amount+Math.max(-dt/.12,Math.min(dt/.10,target-p.amount))));
+  if(!active&&status!=='paused')p.amount=0;
+  Object.assign(p,{x:a.x,y:a.y,steps:a.steps,t});slots.set(a.id,p);
+  const phase=reduced?Math.PI/2:a.steps*10,walk=reduced?0:Math.sin(phase)*p.amount;
+  return{amount:p.amount,run:a.skin===0&&!a.mount&&a.state==='alive'?p.amount:0,phase,walk};
+ }
+ function mascot(c,a,t,reduced=false,status='playing'){if(a.state==='dead')return;const pose=motionPose(c,a,t,reduced,status),x=(a.x+.5)*S,y=(a.y+.5)*SY-5,walk=pose.walk,bob=reduced?0:Math.abs(walk)*1.3;
+  c.save();c.translate(x,y);softShadow(c,0,23,20+pose.run*6,5);if(a.mount)mount(c,a.mount,0,13,reduced?0:t,a.dir,walk);
   c.translate(0,-bob-(a.mount?13:0));if(a.invuln>0&&!reduced)c.globalAlpha=.65+Math.sin(t*30)*.25;
-  hero(c,a.skin,a.color,a.dir,walk,a.state==='trapped',!reduced&&(t+a.id*.7)%4.8<.12);c.restore();
+  hero(c,a.skin,a.color,a.dir,a.mount?0:walk,a.state==='trapped',!reduced&&(t+a.id*.7)%4.8<.12,pose.run,pose.phase);c.restore();
   if(a.state==='trapped'){water(c,x,y-19,47,.50);round(c,x-12,y-88,24,17,8,'#fff8de','#d5a458',1);text(c,Math.ceil(a.trapped),x,y-79,12,'#ce5a69');}
-  else{const tint=rTeam(a),label=a.bot?'COM':(a.id+1)+'P',ly=y-(a.mount?13:0);round(c,x-13,ly-82,26,13,6,tint,'#fffef0',1);text(c,label,x,ly-75,9,'#42516d');poly(c,[[x-3,ly-68],[x+3,ly-68],[x,ly-65]],tint);}
+  else{const tint=rTeam(a),label=a.bot?'COM':(a.id+1)+'P',ly=y-(a.mount?13:0)+(a.skin===0?-75:-82)+pose.run*(a.dir===0?12:20);round(c,x-13,ly,26,13,6,tint,'#fffef0',1);text(c,label,x,ly+7,9,'#42516d');poly(c,[[x-3,ly+14],[x+3,ly+14],[x,ly+17]],tint);}
  }
  function rTeam(a){return a.team%2===0?'#ffe58d':'#a5eeff';}
  // Ground is foreshortened; upright props and actors retain their proportions.
@@ -666,11 +705,11 @@ const BUBBLE_ART=(()=>{
   for(let y=0;y<13;y++)for(let x=0;x<15;x++)if(r.tiles[y*15+x])drawables.push({depth:y+.25,draw:()=>block(c,r,x,y)});
   for(const i of r.items)if(i.wait<=0)drawables.push({depth:i.y,draw:()=>item(c,i.type,(i.x+.5)*S,(i.y+.5)*SY,reduced?0:t)});
   for(const b of r.bombs)drawables.push({depth:b.y+.12,draw:()=>bomb(c,b,t,reduced)});
-  for(const a of r.actors)drawables.push({depth:a.y+.3,draw:()=>mascot(c,a,t,reduced)});
+  for(const a of r.actors)drawables.push({depth:a.y+.3,draw:()=>mascot(c,a,t,reduced,r.status)});
   drawables.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());
   for(const p of particles){c.save();c.globalAlpha=Math.max(0,p.life/p.total);ellipse(c,p.x,p.y,p.size,p.size,p.color);c.restore();}c.restore();
  }
- return{draw,portrait,icon,item,names,roles,colors,hero,mount,WIDTH,HEIGHT,S,SY,DEPTH,OX,OY,viewport};
+ return{draw,portrait,icon,item,names,roles,colors,hero,mount,motionPose,WIDTH,HEIGHT,S,SY,DEPTH,OX,OY,viewport};
 })();
 
 </script>
