@@ -11,11 +11,13 @@ https://johntitor001.github.io/
 | 乒乓球 TABLE TENNIS | [games/rally/](https://johntitor001.github.io/games/rally/) | 第一视角乒乓球，画面触球、三档 AI、11 分制与双人邀请码对战，支持鼠标和触屏 |
 | 反恐 COUNTER TERROR | [games/fuseline/](https://johntitor001.github.io/games/fuseline/) | 5v5 爆破 / 1v1 无限金钱单挑，机器人补位，另设 4 个观战席 |
 | 疾风卡丁车 KART RUSH | [games/kart/](https://johntitor001.github.io/games/kart/) | 3D 卡丁车，四种动物、四款不同性能赛车、八大场景分区；单人 / 2–6 人邀请码联机，AI 补位可选 |
-| 泡泡街区 SPLASH BLOCKS | [games/bubble/](https://johntitor001.github.io/games/bubble/) | 男女两种造型、六种颜色、自动增强与坐骑；单人 / 同屏双人 / 2–4 人好友联机 |
+| 泡泡街区 SPLASH BLOCKS | [games/bubble/](https://johntitor001.github.io/games/bubble/) | 奶油猫与机器人两种造型、六种颜色、自动增强与坐骑；单人 / 同屏双人 / 2–4 人好友联机 |
 
 ## 泡泡街区 SPLASH BLOCKS
 
-圆帽连体装 Q 版水泡对战，保留男女两款造型和六种颜色，外观能力相同。大厅没有海报：左侧昵称与外观，右侧对局和好友房间，宽度最多 824px。比赛铺满窗口，右侧 144px 窄栏显示时间、存活、属性、坐骑和玩家状态；手机收窄至 112px。
+2.5D 玩具棋盘：地面纵向压缩、障碍顶面与侧面、柔和光照与投影；角色保持直立，前景障碍遮挡角色时自动变淡。
+
+直立奶油猫与圆角机器人的水泡对战，六种点缀色，外观能力相同。大厅没有海报：左侧昵称与外观，右侧对局和好友房间，宽度最多 824px。比赛铺满窗口，右侧 144px 窄栏显示时间、存活、属性、坐骑和玩家状态；手机收窄至 112px。
 
 - 单人挑战、同屏双人、电脑组队及 **2–4 人好友联机**；两张地图为晴空邮局与薄荷花园。联机创建房间、六位邀请码、准备、换图和赛后再战可用，空位不补电脑。
 - 仅保留水泡数量、水柱长度、速度、红药水四种属性增强，以及乌龟、猫头鹰、飞碟三种坐骑。全部自动拾取生效，没有主动道具、出生针或背包。
