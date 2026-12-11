@@ -221,14 +221,42 @@ const BUBBLE = (() => {
   return false;
  }
  function changeMount(r,a,next){const previous=a.mount;a.mount=next;if(next!=='saucer'&&!land(r,a)){a.mount=previous;return false;}return true;}
+ function sweep(r,a,dx,dy,distance){
+  if(fits(r,a,a.x+dx*distance,a.y+dy*distance))return distance;
+  let lo=0,hi=distance;for(let i=0;i<16;i++){const mid=(lo+hi)/2;if(fits(r,a,a.x+dx*mid,a.y+dy*mid))lo=mid;else hi=mid;}return lo;
+ }
+ // Contact tangents come from obstacle geometry, never the grid-cell center.
+ // A flat face stops head-on movement; a corner permits sliding into open space.
+ function slideDirection(r,a,dx,dy){
+  const normals=[];
+  for(let y=Math.floor(a.y-.8);y<=Math.ceil(a.y+.8);y++)for(let x=Math.floor(a.x-.8);x<=Math.ceil(a.x+.8);x++){
+   if(passable(r,a,x,y))continue;
+   const nx=a.x-clamp(a.x,x-.5,x+.5),ny=a.y-clamp(a.y,y-.5,y+.5),d=Math.hypot(nx,ny);
+   if(d>1e-8&&d<=.28001)normals.push([nx/d,ny/d]);
+  }
+  let best=null,score=0;
+  for(const [nx,ny]of normals){
+   const into=dx*nx+dy*ny;if(into>=-1e-7)continue;
+   const tx=dx-nx*into,ty=dy-ny*into,length=Math.hypot(tx,ty);if(length<1e-6)continue;
+   const sx=tx/length,sy=ty/length,forward=sx*dx+sy*dy;
+   if(forward<=score+1e-6||normals.some(([x,y])=>sx*x+sy*y< -1e-7))continue;
+   best=[sx,sy];score=forward;
+  }
+  return best;
+ }
  function move(r,a,dir,dt){
   if(a.state==='dead'||!Number.isInteger(dir)||dir<0||dir>3||!Number.isFinite(dt)||dt<=0||dt>.05)return;
   const[dx,dy]=DIRS[dir],dist=speed(a)*dt,ox=a.x,oy=a.y;let remaining=dist;
-  // Small swept steps prevent tunnelling; contact keeps the original perpendicular offset.
-  while(remaining>1e-10){const stride=Math.min(.08,remaining),x=a.x+dx*stride,y=a.y+dy*stride;
-   if(fits(r,a,x,y)){a.x=x;a.y=y;remaining-=stride;continue;}
-   let lo=0,hi=stride;for(let i=0;i<14;i++){const mid=(lo+hi)/2;if(fits(r,a,a.x+dx*mid,a.y+dy*mid))lo=mid;else hi=mid;}
-   a.x+=dx*lo;a.y+=dy*lo;break;
+  // Every straight or sliding segment consumes the same travel budget.
+  // Short sweeps preserve wall, bubble and map-edge collision at every speed.
+  for(let i=0;i<48&&remaining>1e-8;i++){
+   const stride=Math.min(.04,remaining),forward=sweep(r,a,dx,dy,stride);
+   a.x+=dx*forward;a.y+=dy*forward;remaining-=forward;
+   if(forward>=stride-1e-8)continue;
+   const tangent=slideDirection(r,a,dx,dy);if(!tangent)break;
+   const side=sweep(r,a,tangent[0],tangent[1],stride-forward);
+   if(side<1e-8)break;
+   a.x+=tangent[0]*side;a.y+=tangent[1]*side;remaining-=side;
   }
   a.steps+=Math.hypot(a.x-ox,a.y-oy);a.dir=dir;if(tile(r,Math.round(a.x),Math.round(a.y))===0)a.lastGround={x:Math.round(a.x),y:Math.round(a.y)};
  }
