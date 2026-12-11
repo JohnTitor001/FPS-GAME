@@ -11,11 +11,11 @@ https://johntitor001.github.io/
 | 乒乓球 TABLE TENNIS | [games/rally/](https://johntitor001.github.io/games/rally/) | 第一视角乒乓球，画面触球、三档 AI、11 分制与双人邀请码对战，支持鼠标和触屏 |
 | 反恐 COUNTER TERROR | [games/fuseline/](https://johntitor001.github.io/games/fuseline/) | 5v5 爆破 / 1v1 无限金钱单挑，机器人补位，另设 4 个观战席 |
 | 疾风卡丁车 KART RUSH | [games/kart/](https://johntitor001.github.io/games/kart/) | 3D 卡丁车，四种动物、四款不同性能赛车、八大场景分区；单人 / 2–6 人邀请码联机，AI 补位可选 |
-| 泡泡堂 · 经典小区重制 | [games/bubble/](https://johntitor001.github.io/games/bubble/) | 八角色、固定小区主题地图、十五类道具；个人战 / 同键盘双人 / 2v2 队友救援 |
+| 泡泡街区 SPLASH BLOCKS | [games/bubble/](https://johntitor001.github.io/games/bubble/) | 原创像素美术、八位街坊、两张街区地图、十五种道具；单人 / 同屏双人 / 组队救援 |
 
-## 泡泡堂 · 经典小区重制
+## 泡泡街区 SPLASH BLOCKS
 
-按经典电脑版方向重做的本地单文件 Canvas 游戏，支持离线打开。蓝色对战界面、宝宝和皮蛋等八角色、两张固定小区主题街道、六格键盘道具栏。**角色图形重新绘制，地图不是已逐格核对的原版小区 10；角色数值、部分计时和运动轨迹属于本地调校，尚不等于原版的完整精确复现。** 没有原版音乐、账号系统和网络联机。
+原创像素风水泡对战，单文件 Canvas 实现，可离线打开。阿橘、小雨、豆芽等八位街坊各有造型与能力，两张地图为晴空邮局和薄荷花园。人物采用 32×40 像素、道具采用 24×24 像素，512×448 地图画布清晰放大，菜单与对战共用人物素材。奶油色、深青色和薄荷绿的大厅提供选人、能力条与地图预览；对战时玩家状态放在地图下方，右侧显示人物能力和六格道具栏。双人切换背包时，人物、能力、键位提示与使用者保持一致。
 
 - 1P：方向键移动、Space 放水泡、数字 1—6 选择道具、Ctrl 使用。单人和组队也可用 WASD。
 - 同键盘双人：1P 使用右 Ctrl；2P 使用 WASD 移动、F 放水泡、Q / E 选道具、左 Ctrl 使用。
