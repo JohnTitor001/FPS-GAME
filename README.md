@@ -11,6 +11,18 @@ https://johntitor001.github.io/
 | 乒乓球 TABLE TENNIS | [games/rally/](https://johntitor001.github.io/games/rally/) | 第一视角乒乓球，画面触球、三档 AI、11 分制与双人邀请码对战，支持鼠标和触屏 |
 | 反恐 COUNTER TERROR | [games/fuseline/](https://johntitor001.github.io/games/fuseline/) | 5v5 爆破 / 1v1 无限金钱单挑，机器人补位，另设 4 个观战席 |
 | 疾风卡丁车 KART RUSH | [games/kart/](https://johntitor001.github.io/games/kart/) | 3D 卡丁车，四种动物、四款不同性能赛车、八大场景分区；单人 / 2–6 人邀请码联机，AI 补位可选 |
+| 泡泡假日 BUBBLE DAY | [games/bubble/](https://johntitor001.github.io/games/bubble/) | 俯视角泡泡乱斗，十字水波、包裹碰触淘汰；单人 AI / 同键盘双人 |
+
+## 泡泡假日 BUBBLE DAY
+
+原创卡通泡泡对战，沿用格子地图与十字水波玩法；独立 Canvas 单文件，支持离线打开。提供汽水花园、薄荷码头两张地图，四款纯外观角色，以及单人对战 3 个 AI / 同键盘双人 1 对 1。该游戏暂不提供网络邀请码联机。
+
+- 玩家 1：方向键移动、Space 放泡泡。单人也可使用 WASD 移动；双人模式中玩家 2 使用 WASD 移动、F 放泡泡。
+- 泡泡 2.4 秒后爆开，十字水波受石墙与木箱阻挡，可以连锁引爆。放下泡泡后可以走出来，离开后不能穿回。
+- 水波命中后被泡泡包裹，只能缓慢移动、不能放泡泡；被活着的对手碰到才淘汰，撑过 8 秒可挣脱。重复水波不会跳过包裹阶段直接秒杀，自己的水波也会命中自己。
+- 炸箱可获得泡泡容量、水波范围、移速道具，能力有上限；最后存活者获胜，3 分钟到时平局。单人玩家淘汰后立即结束本局。
+- Esc 暂停 / 继续，M 开关音效；失焦或切换后台自动暂停。触屏有方向按钮和放泡泡按钮。双人模式需要共用键盘。
+- 开发入口 `Game/bubble.html`；运行 `python tools/publish.py --game bubble` 同步发布。逻辑与模拟 DOM 检查使用 `tests/bubble-check.cjs`，真实浏览器检查使用 `tests/bubble-browser.py`。
 
 ## 首页精选
 
