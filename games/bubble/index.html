@@ -171,7 +171,7 @@ const BUBBLE = (() => {
   map=map===1?1:0;mode=['solo','duel','team','online'].includes(mode)?mode:'solo';
   const random=rng(seed),tiles=[],decor=[],drops=Array(W*H).fill(null),spawn=[[0,0],[14,12],[14,0],[0,12]];
   const bag=['capacity','capacity','capacity','range','range','range','speed','speed','speed','power','turtle','owl','saucer'];
-  MAPS[map].rows.forEach((row,y)=>[...row].forEach((ch,x)=>{const k=key(x,y);decor[k]=ch;tiles[k]=ch==='c'?2:'HT'.includes(ch)?1:0;if(tiles[k]===2&&random()<.64)drops[k]=bag[Math.floor(random()*bag.length)];}));
+  MAPS[map].rows.forEach((row,y)=>[...row].forEach((ch,x)=>{const k=key(x,y);decor[k]=ch;tiles[k]=ch==='c'?2:'HT'.includes(ch)?1:0;if(tiles[k]===2&&random()<.52)drops[k]=bag[Math.floor(random()*bag.length)];}));
   const count=mode==='duel'?2:4,actors=spawn.slice(0,count).map(([x,y],id)=>{const character=(clamp(skin|0,0,1)+id)%2,stats=CHARACTERS[character];return{id,x,y,dir:id===0?2:0,skin:character,color:(clamp(color|0,0,5)+id)%6,bot:id>0&&mode!=='duel',team:mode==='team'?id%2:id,state:'alive',trapped:0,trapAt:-1,invuln:0,...stats,name:COLOR_NAMES[(clamp(color|0,0,5)+id)%6]+(id===0?'':''),placed:0,kills:0,rescues:0,steps:0,think:0,plan:null,plantCooldown:.9+id*.35,trapBy:-1,mount:null,lastGround:{x,y}};});
   return{seed:seed>>>0,map,mode,difficulty:clamp(difficulty|0,0,2),tiles,decor,drops,items:[],actors,bombs:[],waves:[],events:[],time:0,remaining:180,status:'countdown',countdown:3,result:null,seq:0,random,pausedFrom:null};
  }
@@ -184,7 +184,7 @@ const BUBBLE = (() => {
   else if(type==='range')a.range=Math.min(a.maxRange,a.range+1);
   else if(type==='speed')a.speed=Math.min(a.maxSpeed,a.speed+.3);
   else if(type==='power')a.range=a.maxRange;
-  else if(['turtle','owl','saucer'].includes(type))a.mount=type;
+  else if(['turtle','owl','saucer'].includes(type)){if(!changeMount(r,a,type))return false;}
 
   else return false;return true;
  }
@@ -198,6 +198,29 @@ const BUBBLE = (() => {
    const dx=Math.max(Math.abs(x-gx)-.5,0),dy=Math.max(Math.abs(y-gy)-.5,0);if(dx*dx+dy*dy<rad*rad-1e-9)return false;
   }return true;
  }
+ // Losing flight must leave the whole collision circle on walkable ground.
+ // Preserve a legal position exactly; only repair overlap created by the mount change.
+ function land(r,a){
+  if(fits(r,a,a.x,a.y))return true;
+  for(const allowBomb of [false,true]){
+   const board=allowBomb?{...r,bombs:[]}:r;let best=null;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(tile(r,x,y)!==0)continue;
+    const px=clamp(a.x,x-.22,x+.22),py=clamp(a.y,y-.22,y+.22);
+    if(!fits(board,a,px,py))continue;
+    const exit=DIRS.some(([dx,dy])=>passable(board,a,x+dx,y+dy)&&fits(board,a,x+dx,y+dy));
+    const d=(px-a.x)**2+(py-a.y)**2;
+    if(!best||(exit&&!best.exit)||(exit===best.exit&&d<best.d))best={x,y,px,py,exit,d};
+   }
+   if(!best)continue;
+   // If every landing cell contains a bubble, grant only the existing leave-once
+   // permission for this cell. Normal movement removes it after the player exits.
+   const b=bombAt(r,best.x,best.y);if(allowBomb&&b&&!b.pass.includes(a.id))b.pass.push(a.id);
+   a.x=best.px;a.y=best.py;a.lastGround={x:best.x,y:best.y};a.plan=null;return true;
+  }
+  return false;
+ }
+ function changeMount(r,a,next){const previous=a.mount;a.mount=next;if(next!=='saucer'&&!land(r,a)){a.mount=previous;return false;}return true;}
  function move(r,a,dir,dt){
   if(a.state==='dead'||!Number.isInteger(dir)||dir<0||dir>3||!Number.isFinite(dt)||dt<=0||dt>.05)return;
   const[dx,dy]=DIRS[dir],dist=speed(a)*dt,ox=a.x,oy=a.y;let remaining=dist;
@@ -219,7 +242,7 @@ const BUBBLE = (() => {
   }
   r.bombs=r.bombs.filter(b=>!seen.has(b.id));for(const k of broken){r.tiles[k]=0;const x=k%W,y=Math.floor(k/W);r.events.push({type:'crate',x,y});if(r.drops[k])r.items.push({x,y,type:r.drops[k],wait:.6});r.drops[k]=null;}
  }
- function applyWaves(r){for(const a of r.actors){if(a.state!=='alive'||a.invuln>0)continue;const hit=r.waves.find(w=>w.cells.some(([x,y])=>Math.abs(a.x-x)<.65&&Math.abs(a.y-y)<.65));if(hit){if(a.mount){a.mount=null;a.invuln=1;if(tile(r,Math.round(a.x),Math.round(a.y))!==0){a.x=a.lastGround.x;a.y=a.lastGround.y;const b=bombAt(r,a.x,a.y);if(b&&!b.pass.includes(a.id))b.pass.push(a.id);}a.plan=null;r.events.push({type:'dismount',id:a.id,x:a.x,y:a.y});continue;}a.state='trapped';a.trapped=TRAP_SECONDS;a.plan=null;a.trapAt=r.time;a.trapBy=hit.owner;r.events.push({type:'trap',id:a.id,x:a.x,y:a.y});}}}
+ function applyWaves(r){for(const a of r.actors){if(a.state!=='alive'||a.invuln>0)continue;const hit=r.waves.find(w=>w.cells.some(([x,y])=>Math.abs(a.x-x)<.65&&Math.abs(a.y-y)<.65));if(hit){if(a.mount){const landed=changeMount(r,a,null);a.invuln=1;a.plan=null;if(landed)r.events.push({type:'dismount',id:a.id,x:a.x,y:a.y});continue;}a.state='trapped';a.trapped=TRAP_SECONDS;a.plan=null;a.trapAt=r.time;a.trapBy=hit.owner;r.events.push({type:'trap',id:a.id,x:a.x,y:a.y});}}}
  function contacts(r){const kills=[];for(const a of r.actors)if(a.state==='trapped'&&r.time-a.trapAt>.4){const hitter=r.actors.find(p=>p.id!==a.id&&p.state==='alive'&&Math.hypot(p.x-a.x,p.y-a.y)<.66);if(hitter)kills.push([a,hitter.id]);}for(const[a,id]of kills){if(a.team===r.actors[id].team){escape(r,a,'rescue');r.actors[id].rescues++;}else eliminate(r,a,id,'touch');}}
  function outcome(r){if(r.mode==='solo'&&r.actors[0].state==='dead'){r.status='finished';r.result={winner:-1,reason:'out'};return;}
   const alive=r.actors.filter(a=>a.state!=='dead');if(r.mode==='team'&&new Set(alive.map(a=>a.team)).size<=1){r.status='finished';r.result={winner:alive[0]?.id??-1,reason:alive.length?'team':'draw'};return;}if(alive.length<=1){r.status='finished';r.result={winner:alive[0]?.id??-1,reason:alive.length?'last':'draw'};}else if(r.remaining<=0){r.status='finished';r.result={winner:-1,reason:'time'};}}
@@ -568,7 +591,7 @@ const BUBBLE_ART=(()=>{
   poly(c,[[x+w,y-h],[x+w+dx,y-h+dy],[x+w+dx,y+dy],[x+w,y]],side);
   line(c,[[x+2,y-h+1],[x+w-1,y-h+1],[x+w+3,y-h+dy+1]],'#ffffff90',1.4);
  }
- function block(c,r,x,y){const k=y*15+x,kind=r.tiles[k];c.save();if(r.actors.some(a=>a.state!=='dead'&&Math.abs(a.x-x)<.75&&a.y<y-.15&&a.y>y-1.7))c.globalAlpha=.38;c.translate(x*S,y*SY);softShadow(c,32,36,25,7);
+ function block(c,r,x,y){const k=y*15+x,kind=r.tiles[k];c.save();c.translate(x*S,y*SY);softShadow(c,32,36,25,7);
   if(kind===2){
    const mint=(x+y*3)%5===0;
    box(c,6,40,45,20,25,mint?'#77d1b5':'#ffcf77',mint?'#3baf91':'#d99b45',mint?'#277962':'#9c693b');
