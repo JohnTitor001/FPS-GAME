@@ -19,15 +19,15 @@
 :root{--rail:144px}
 .brand-icon{clip-path:none;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0 5%,#beefff 13%,#5dc6f0 55%,#578dde);box-shadow:inset 0 -2px 3px #3578bc,0 2px 4px #5b94c330}
 body.playing{height:100vh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;background:#c9e5a3}
-.playing header{position:fixed;z-index:4;top:0;right:0;width:var(--rail);max-width:none;min-height:0;height:48px;padding:7px 8px;margin:0;background:#f5f9fd;border-bottom:1px solid #dfe7f0;gap:0}
+.playing header{position:fixed;z-index:4;top:0;right:max(0px,calc((100vw - var(--arena-max-width,100vw) - var(--rail))/2));width:var(--rail);max-width:none;min-height:0;height:48px;padding:7px 8px;margin:0;background:#f5f9fd;border-bottom:1px solid #dfe7f0;gap:0}
 .playing header>.hub,.playing header>.divider,.playing header>.brand{display:none}
 .playing .top-actions{width:100%;justify-content:space-between;gap:5px;margin:0}
 .playing .quiet-btn{min-height:32px;padding:4px 7px;gap:5px;border-radius:8px;font-size:10px;box-shadow:0 2px #e2e9f3}
 .playing .quiet-btn .btn-text{display:none}
 .playing #soundBtn svg{display:none}.playing #soundBtn::before{content:'音效'}.playing #soundBtn[aria-pressed=true]{background:#d9f4ed;border-color:#96cabb}
 .playing kbd{height:19px;min-width:18px;padding:0 3px;font-size:9px;border-bottom-width:2px}
-.game{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;padding:0}
-.play-layout{height:100%;display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:0}
+.game{position:fixed;inset:0;background:#6cac7d;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;padding:0}
+.play-layout{height:100%;width:100%;max-width:calc(var(--arena-max-width,100vw) + var(--rail));margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:0}
 .arena-column{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 29px;position:relative}
 .arena-frame{min-width:0;min-height:0;position:relative;overflow:hidden;background:#6cac7d;isolation:isolate}
 .arena-frame canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -463,7 +463,8 @@ const BUBBLE_ONLINE=(()=>{
 <script id="bubble-art">
 'use strict';
 const BUBBLE_ART=(()=>{
- const S=60,DEPTH=.78,SY=S*DEPTH,WIDTH=948,HEIGHT=740,OX=24,OY=90,colors=[['#fa547a','#b62b57','#ffe0bc'],['#32aaff','#2263bc','#ffe0bc'],['#24c894','#16896c','#ffe0bc'],['#ffc83d','#c48719','#ffe0bc'],['#a177ed','#6343b3','#ffe0bc'],['#ff9346','#c45b30','#ffe0bc']],names=['皮卡丘','妙蛙种子','杰尼龟','小火龙'],roles=['长耳红脸颊 · 闪电尾巴','青绿斑纹 · 背上种子','蓝色水龟 · 栗色龟壳','橘色小龙 · 尾焰随行'];
+ const CHARACTER_SCALE=.8,S=60,DEPTH=.78,SY=S*DEPTH,WIDTH=948,HEIGHT=740,OX=24,OY=90,colors=[['#fa547a','#b62b57','#ffe0bc'],['#32aaff','#2263bc','#ffe0bc'],['#24c894','#16896c','#ffe0bc'],['#ffc83d','#c48719','#ffe0bc'],['#a177ed','#6343b3','#ffe0bc'],['#ff9346','#c45b30','#ffe0bc']],names=['皮卡丘','妙蛙种子','杰尼龟','小火龙'],roles=['长耳红脸颊 · 闪电尾巴','青绿斑纹 · 背上种子','蓝色水龟 · 栗色龟壳','橘色小龙 · 尾焰随行'];
+ const VIEW_BOUNDS={side:40,top:82,bottom:32},BOARD_WIDTH=15*S+2*(VIEW_BOUNDS.side-.28*S),BOARD_HEIGHT=13*S+VIEW_BOUNDS.top+VIEW_BOUNDS.bottom-.56*S;
  const O='#3f526c';
  function shape(c,tag,attrs,fill,stroke,lw=1){c.svg.push('<'+tag+' '+attrs+' fill="'+(fill||'none')+'"'+(stroke?' stroke="'+stroke+'" stroke-width="'+lw+'"':'')+' stroke-linecap="round" stroke-linejoin="round"/>');}
 
@@ -728,15 +729,20 @@ const BUBBLE_ART=(()=>{
   const phase=reduced?Math.PI/2:a.steps*10,walk=reduced?0:Math.sin(phase)*p.amount;
   return{amount:p.amount,run:!a.mount&&a.state==='alive'?p.amount:0,phase,walk};
  }
- function mascot(c,a,t,reduced=false,status='playing'){if(a.state==='dead')return;const pose=motionPose(c,a,t,reduced,status),x=(a.x+.5)*S,y=(a.y+.5)*SY-5,walk=pose.walk,bob=reduced?0:Math.abs(walk)*1.3;
+ function mascot(c,a,t,reduced=false,status='playing'){if(a.state==='dead')return;const pose=motionPose(c,a,t,reduced,status),x=(a.x+.5)*S,y=(a.y+.5)*SY-5,walk=pose.walk,bob=reduced?0:Math.abs(walk)*1.3,feet=y+23;
+  // Scale the complete actor about its ground contact, including mount and trap.
+  // Name tags remain at the normal font size and track the smaller silhouette.
+  c.save();c.translate(x,feet);c.scale(CHARACTER_SCALE,CHARACTER_SCALE);c.translate(-x,-feet);
   c.save();c.translate(x,y);softShadow(c,0,23,a.skin===1?25:20+(a.skin===0?pose.run*6:0),5);if(a.mount)mount(c,a.mount,0,13,reduced?0:t,a.dir,walk);
   c.translate(0,-bob-(a.mount?13:0));if(a.invuln>0&&!reduced)c.globalAlpha=.65+Math.sin(t*30)*.25;
   hero(c,a.skin,a.color,a.dir,a.mount?0:walk,a.state==='trapped',!reduced&&(t+a.id*.7)%4.8<.12,pose.run,pose.phase);c.restore();
-  if(a.state==='trapped'){water(c,x,y-19,47,.50);round(c,x-12,y-88,24,17,8,'#fff8de','#d5a458',1);text(c,Math.ceil(a.trapped),x,y-79,12,'#ce5a69');}
-  else{const tint=rTeam(a),label=a.bot?'COM':(a.id+1)+'P',ly=y-(a.mount?13:0)+([-82,-72,-76,-76][a.skin]||-82)+pose.run*(a.skin===0?(a.dir===0?12:20):0);round(c,x-13,ly,26,13,6,tint,colors[a.color%6][0],2);text(c,label,x,ly+7,9,'#42516d');poly(c,[[x-3,ly+14],[x+3,ly+14],[x,ly+17]],tint);}
+  if(a.state==='trapped')water(c,x,y-19,47,.50);c.restore();
+  const labelY=raw=>feet+(raw-feet)*CHARACTER_SCALE-17*(1-CHARACTER_SCALE);
+  if(a.state==='trapped'){const ly=labelY(y-88);round(c,x-12,ly,24,17,8,'#fff8de','#d5a458',1);text(c,Math.ceil(a.trapped),x,ly+9,12,'#ce5a69');}
+  else{const tint=rTeam(a),label=a.bot?'COM':(a.id+1)+'P',ly=labelY(y-(a.mount?13:0)+([-82,-72,-76,-76][a.skin]||-82)+pose.run*(a.skin===0?(a.dir===0?12:20):0));round(c,x-13,ly,26,13,6,tint,colors[a.color%6][0],2);text(c,label,x,ly+7,9,'#42516d');poly(c,[[x-3,ly+14],[x+3,ly+14],[x,ly+17]],tint);}
  }
  function rTeam(a){return a.team%2===0?'#ffe58d':'#a5eeff';}
- // Ground is foreshortened; upright props and actors retain their proportions.
+ // Square ground cells; raised props retain their illustrated top and side faces.
  function ground(c,r){for(let y=0;y<13;y++)for(let x=0;x<15;x++){
   const px=x*S,py=y*S,road=r.map===0?(x>=6&&x<=8||y>=5&&y<=7):(y===6||x===7||y===2||y===10);
   c.fillStyle=road?((x+y)%2?'#91c5c3':'#a3d2cc'):((x+y)%2?'#67af78':'#76bb7d');c.fillRect(px,py,S,S);
@@ -786,16 +792,16 @@ const BUBBLE_ART=(()=>{
   for(const[color,width]of [['#1478d6',43],['#40dcf8',37],['#a2f8ff',18]])for(const p of lines)line(c,p,color,width);
   for(const[x,y]of w.cells){const px=(x+.5)*S,py=(y+.5)*S;line(c,[[px-9,py-6],[px-3,py-9],[px+5,py-5],[px+11,py-7]],'#efffff',3);ellipse(c,px-9,py+9,2,3,'#e4ffff');}c.restore();}}
  function bomb(c,b,t,reduced){let x=(b.x+.5)*S,y=(b.y+.5)*SY;ellipse(c,x,y+17,23,7,'#144c693b');water(c,x,y-1,24+(reduced?0:Math.sin(t*(b.fuse<.65?19:6)+b.id)*1.3));poly(c,[[x-4,y+22],[x+4,y+22],[x+5,y+27],[x-5,y+27]],'#459deb','#1c539d',1);}
- // Fill the play area with the grid. Project tile spacing independently while
- // keeping every character, obstacle and pickup uniformly scaled.
+ // Fit the entire board with one cell size on both axes. SY only describes
+ // the sprites' local drawing coordinates, never the screen-space grid ratio.
+ function arenaWidth(h){const edge=Math.min(6,h*.012);return (h-2*edge)*BOARD_WIDTH/BOARD_HEIGHT+2*edge;}
  function viewport(w,h){
   const edge=Math.min(6,w*.012,h*.012);
-  const scale=Math.min((w-edge*2)/(15*S+2*(48-.28*S)),(h-edge*2)/(132+12.44*44));
-  let cellW=(w-edge*2-96*scale)/14.44,cellH=(h-edge*2-132*scale)/12.44;
-  if(48*scale<.28*cellW)cellW=(w-edge*2)/15;
-  if(32*scale<.28*cellH)cellH=(h-edge*2-100*scale)/12.72;
-  if(100*scale<.28*cellH)cellH=(h-edge*2)/13;
-  return{scale,x:Math.max(edge,edge+48*scale-.28*cellW),y:Math.max(edge,edge+100*scale-.28*cellH),cellW,cellH,edge};
+  // Bounds include actors standing at collision limits, mounts and readable labels.
+  const top=VIEW_BOUNDS.top-.28*S,bottom=VIEW_BOUNDS.bottom-.28*S;
+  const scale=Math.min((w-edge*2)/BOARD_WIDTH,(h-edge*2)/BOARD_HEIGHT);
+  const cell= S*scale;
+  return{scale,x:(w-15*cell)/2,y:(h-(13*S+top+bottom)*scale)/2+top*scale,cellW:cell,cellH:cell,edge};
  }
  function worldSprite(c,v,x,y,paint){c.save();c.translate(v.x+x*v.cellW,v.y+y*v.cellH);c.scale(v.scale,v.scale);c.translate(-x*S,-y*SY);paint();c.restore();}
  function draw(c,r,t,particles=[],reduced=false,watchId=null){const width=Number(c.canvas?.width)||WIDTH,height=Number(c.canvas?.height)||HEIGHT,v=viewport(width,height);c.clearRect(0,0,width,height);c.imageSmoothingEnabled=true;
@@ -818,7 +824,7 @@ const BUBBLE_ART=(()=>{
   for(const p of particles){c.save();c.globalAlpha=Math.max(0,p.life/p.total);ellipse(c,v.x+p.x/S*v.cellW,v.y+p.y/SY*v.cellH,p.size*v.scale,p.size*v.scale,p.color);c.restore();}
  }
 
- return{draw,portrait,icon,item,names,roles,colors,hero,mount,motionPose,WIDTH,HEIGHT,S,SY,DEPTH,OX,OY,viewport};
+ return{draw,portrait,icon,item,names,roles,colors,hero,mount,motionPose,CHARACTER_SCALE,WIDTH,HEIGHT,S,SY,DEPTH,OX,OY,viewport,arenaWidth};
 })();
 
 </script>
@@ -836,7 +842,7 @@ const BUBBLE_ART=(()=>{
  let race=null,last=0,accumulator=0,clock=0,noticeLife=0,round=0,handledResult=false,watchId=null,wasSpectating=false,particles=[],audio=null,master=null,focusBefore=null;
  const net={session:null,peers:new Map(),sig:null,code:'',epoch:0,busy:false,view:'host',cancel:null,stop:null};
  const online=()=>!!net.session?.inMatch,localId=()=>online()?(net.session.you??0):0,localActor=()=>race?.actors[localId()];
- function resizeArena(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!(w>0&&h>0))return;const dpr=Math.min(window.devicePixelRatio||1,2),pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}}
+ function resizeArena(){const h=canvas.clientHeight;if(!(h>0))return;document.body.style.setProperty('--arena-max-width',BUBBLE_ART.arenaWidth(h)+'px');const w=canvas.clientWidth;if(!(w>0))return;const dpr=Math.min(window.devicePixelRatio||1,2),pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}}
  if(window.ResizeObserver)new ResizeObserver(resizeArena).observe(canvas);addEventListener('resize',resizeArena);
  const backLink=location.pathname.includes('/games/bubble/')?'../../index.html':'JohnTitor001.github.io/index.html';$('hubLink').href=backLink;
  function audioReady(){if(!prefs.sound)return;try{if(!audio){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audio=new Audio();master=audio.createGain();master.gain.value=.11;const comp=audio.createDynamicsCompressor();master.connect(comp);comp.connect(audio.destination);}if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}}
