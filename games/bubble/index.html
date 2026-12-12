@@ -356,8 +356,10 @@ const BUBBLE = (() => {
   if(by>=0&&by!==a.id&&r.actors[by].team!==a.team)r.actors[by].kills++;
   r.events.push({type:'out',id:a.id,by,reason,x:a.x,y:a.y});
  }
+ // Crates absorb their impact cell: destroy them below, but leave no lingering
+ // water there. Every chain reaction uses the same pre-explosion board.
  function detonate(r){const due=r.bombs.filter(b=>b.fuse<=0);if(!due.length)return;const board=r.tiles.slice(),seen=new Set(),broken=new Set();
-  while(due.length){const b=due.shift();if(seen.has(b.id))continue;seen.add(b.id);const cells=blastCells(r,b,board);r.waves.push({id:b.id,owner:b.owner,cells,life:.55});r.events.push({type:'burst',x:b.x,y:b.y,id:b.owner});
+  while(due.length){const b=due.shift();if(seen.has(b.id))continue;seen.add(b.id);const cells=blastCells(r,b,board),water=cells.filter(([x,y])=>board[key(x,y)]!==2);r.waves.push({id:b.id,owner:b.owner,cells:water,life:.55});r.events.push({type:'burst',x:b.x,y:b.y,id:b.owner});
    for(const[x,y]of cells){const k=key(x,y);if(board[k]===2)broken.add(k);for(const other of r.bombs)if(other.x===x&&other.y===y&&!seen.has(other.id))due.push(other);r.items=r.items.filter(i=>i.spilled&&i.wait>0||i.x!==x||i.y!==y);}
   }
   r.bombs=r.bombs.filter(b=>!seen.has(b.id));for(const k of broken){r.tiles[k]=0;const x=k%W,y=Math.floor(k/W);r.events.push({type:'crate',x,y});if(r.drops[k])r.items.push({x,y,type:r.drops[k],wait:.6});r.drops[k]=null;}
