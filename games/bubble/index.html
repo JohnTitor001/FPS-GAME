@@ -1020,19 +1020,16 @@ const BUBBLE_ART=(()=>{
   const phase=reduced?Math.PI/2:a.steps*10,walk=reduced?0:Math.sin(phase)*p.amount;
   return{amount:p.amount,run:!a.mount&&a.state==='alive'?p.amount:0,phase,walk};
  }
- function mascot(c,a,t,reduced=false,status='playing'){if(a.state==='dead')return;const pose=motionPose(c,a,t,reduced,status),x=(a.x+.5)*S,y=(a.y+.5)*SY-5,walk=pose.walk,bob=reduced?0:Math.abs(walk)*1.3,feet=y+23;
+ function mascot(c,a,t,reduced=false,status='playing',self=false){if(a.state==='dead')return;const pose=motionPose(c,a,t,reduced,status),x=(a.x+.5)*S,y=(a.y+.5)*SY-5,walk=pose.walk,bob=reduced?0:Math.abs(walk)*1.3,feet=y+23;
   // Scale the complete actor about its ground contact, including mount and trap.
   // Name tags remain at the normal font size and track the smaller silhouette.
   c.save();c.translate(x,feet);c.scale(CHARACTER_SCALE,CHARACTER_SCALE);c.translate(-x,-feet);
-  c.save();c.translate(x,y);softShadow(c,0,23,a.skin===1?25:20+(a.skin===0?pose.run*6:0),5);if(a.mount)mount(c,a.mount,0,13,reduced?0:t,a.dir,walk);
+  c.save();c.translate(x,y);softShadow(c,0,23,a.skin===1?25:20+(a.skin===0?pose.run*6:0),5);if(self){const tint=colors[a.color%6][0],pulse=reduced||status!=='playing'?0:Math.sin(t*3)*1.2;ellipse(c,0,23,28+pulse,10+pulse*.3,tint+'30','#fff9dc',3.6);ellipse(c,0,23,28+pulse,10+pulse*.3,null,tint,2);}
+  if(a.mount)mount(c,a.mount,0,13,reduced?0:t,a.dir,walk);
   c.translate(0,-bob-(a.mount?13:0));if(a.invuln>0&&!reduced)c.globalAlpha=.65+Math.sin(t*30)*.25;
   hero(c,a.skin,a.color,a.dir,a.mount?0:walk,a.state==='trapped',!reduced&&(t+a.id*.7)%4.8<.12,pose.run,pose.phase,a.evolved);if(a.stun>0){ellipse(c,0,-12,23,26,'#352d4655');for(const d of[-1,1])ellipse(c,d*8,-31,3,4,'#fff1ce');for(let k=0;k<3;k++)ellipse(c,-10+k*10,-65-(reduced?0:(t*14+k*8)%12),3,4,'#5e566a88');}c.restore();
   if(a.state==='trapped')water(c,x,y-19,47,.50);c.restore();
-  const labelY=raw=>feet+(raw-feet)*CHARACTER_SCALE-17*(1-CHARACTER_SCALE);
-  if(a.state==='trapped'){const ly=labelY(y-88);round(c,x-12,ly,24,17,8,'#fff8de','#d5a458',1);text(c,Math.ceil(a.trapped),x,ly+9,12,'#ce5a69');}
-  else{const tint=rTeam(a),label=(a.bot?'COM':(a.id+1)+'P')+(a.evolved?'★':''),ly=labelY(y-(a.mount?13:0)+([-82,-72,-76,-76][a.skin]||-82)+pose.run*(a.skin===0?(a.dir===0?12:20):0));round(c,x-13,ly,26,13,6,tint,colors[a.color%6][0],2);text(c,label,x,ly+7,9,'#42516d');poly(c,[[x-3,ly+14],[x+3,ly+14],[x,ly+17]],tint);}
  }
- function rTeam(a){return a.team%2===0?'#ffe58d':'#a5eeff';}
  // Square ground cells; raised props retain their illustrated top and side faces.
  const themes=[
   {name:'青草集市',turf:'#629e70',edge:'#3d7562',ground:['#6aaf76','#7cbb7c'],road:['#8fc6c0','#a1d3ca'],seam:'#559b86',mark:'#fff2b6',leaf:['#bae277','#63ad64','#29684f'],roof:['#ed8560','#348eac'],roofDark:['#a64f41','#265e7a'],walls:['#fff0bd','#e2c385','#a78d5c'],paper:'#fff9e7',hud:'#d5e8c9',low:'#bad8bd'},
@@ -1142,7 +1139,50 @@ const BUBBLE_ART=(()=>{
   else{const length=f.reach*S,fire=f.kind==='fire';line(c,[[0,-10],[dx*length,dy*length-10]],fire?'#f59c4855':'#69d4f066',fire?28:20);for(let k=1;k<=12;k++){const q=k/12,xx=dx*length*q,yy=dy*length*q-10,jitter=reduced?0:Math.sin(k*2+t*20)*4;ellipse(c,xx+dy*jitter,yy-dx*jitter,(fire?7:5)+q*5,(fire?9:4)+q*4,fire?(k%2?'#ffce72bb':'#ef874aaa'):'#b8f8ffbb');}line(c,[[0,-10],[dx*length,dy*length-10]],fire?'#ffefaa':'#ebffff',3);}
   c.restore();}}
 
- function draw(c,r,t,particles=[],reduced=false,watchId=null){const width=Number(c.canvas?.width)||WIDTH,height=Number(c.canvas?.height)||HEIGHT,v=viewport(width,height);c.clearRect(0,0,width,height);c.imageSmoothingEnabled=true;
+ // Screen-space labels remain readable as the arena scales. Paint them after
+ // the world so crates, mounts and water effects cannot cover player identity.
+ function playerLabels(c,r,v,width,height,localId,watchId){
+  const tags=r.actors.filter(a=>a.state!=='dead'&&a.participated!==false).map(a=>{
+   const self=a.id===localId||(r.mode==='duel'&&a.id===1),watch=a.id===watchId;
+   const badge=self?(r.mode==='duel'?(a.id+1)+'P':'你'):watch?'观战':'';
+   const size=Math.max(11,Math.min(14,v.scale*14)),h=22;
+   c.font='800 '+size+'px "Microsoft YaHei",sans-serif';
+   const measure=s=>{const w=c.measureText(s)?.width;return Number.isFinite(w)?w:Array.from(s).reduce((n,ch)=>n+(ch.charCodeAt(0)>255?size:size*.6),0);};
+   const full=String(a.name||BUBBLE.species(a)),chars=Array.from(full),max=108;
+   let label=full;while(chars.length>1&&measure(label)>max){chars.pop();label=chars.join('')+'…';}
+   const badgeW=badge?(badge==='观战'?34:26):0,w=Math.max(46,measure(label)+16+badgeW),anchorX=v.x+(a.x+.5)*v.cellW;
+   const head=(a.evolved?79:a.skin===0?67:59)+(a.mount?11:0)+(a.state==='trapped'?7:0);
+   return{a,self,watch,badge,badgeW,size,h,w,label,anchorX,x:Math.max(4,Math.min(width-w-4,anchorX-w/2)),y:Math.max(4,Math.min(height-h-10,v.y+(a.y+.5)*v.cellH-head*v.scale-h))};
+  }).sort((a,b)=>a.y-b.y||a.a.id-b.a.id);
+  const placed=[];
+  for(const tag of tags){
+   // Close players get separate lines; keep the leader attached to its owner.
+   const initial=tag.y,step=tag.h+6;
+   const overlaps=y=>placed.some(o=>tag.x<o.x+o.w+4&&tag.x+tag.w+4>o.x&&y<o.y+o.h+5&&y+tag.h+5>o.y);
+   if(overlaps(initial))for(let k=1;k<=tags.length*2;k++){
+    const above=initial-k*step,below=initial+k*step;
+    if(above>=4&&!overlaps(above)){tag.y=above;break;}
+    if(above<4&&below+tag.h+10<=height&&!overlaps(below)){tag.y=below;break;}
+   }
+   placed.push(tag);
+  }
+  // Local identity is painted last and always stays opaque during invulnerability.
+  tags.sort((a,b)=>Number(a.self)-Number(b.self));
+  for(const q of tags){const {a,x,y,w,h,size,label,badge,badgeW,self}=q,tint=colors[a.color%6][0];
+   if(Math.abs(q.y-(v.y+(a.y+.5)*v.cellH-((a.evolved?79:a.skin===0?67:59)+(a.mount?11:0)+(a.state==='trapped'?7:0))*v.scale-h))>h){
+    line(c,[[q.anchorX,v.y+(a.y+.5)*v.cellH-35*v.scale],[x+w/2,y+h]],tint+'99',1);
+   }
+   round(c,x,y+2,w,h,7,'#142d3c45');
+   if(self)round(c,x-2,y-2,w+4,h+4,9,null,'#fff9dc',1.6);
+   round(c,x,y,w,h,7,'#173441f0',tint,self?1.8:1);
+   if(badge){round(c,x+3,y+3,badgeW-3,h-6,4,tint);text(c,badge,x+badgeW/2+1,y+h/2+1,11,'#142f3e',900);}
+   text(c,label,x+badgeW+(w-badgeW)/2,y+h/2+1,size,tint);
+   if(self){const arrowX=Math.max(x+8,Math.min(x+w-8,q.anchorX));poly(c,[[arrowX-5,y+h+3],[arrowX+5,y+h+3],[arrowX,y+h+9]],tint,'#fff9dc',1.2);}
+   if(a.state==='trapped'){round(c,x+w-17,Math.max(2,y-12),20,16,6,'#fff7dc','#db9273',1);text(c,Math.ceil(a.trapped),x+w-7,Math.max(2,y-12)+8,11,'#ae4053');}
+  }
+ }
+
+ function draw(c,r,t,particles=[],reduced=false,watchId=null,localId=0){const width=Number(c.canvas?.width)||WIDTH,height=Number(c.canvas?.height)||HEIGHT,v=viewport(width,height);c.clearRect(0,0,width,height);c.imageSmoothingEnabled=true;
   // A continuous turf edge replaces the floating board and its wide empty margins.
   const p=palette(r);c.fillStyle=p.turf;c.fillRect(0,0,width,height);
   round(c,v.x-3,Math.max(0,v.y-7),15*v.cellW+6,13*v.cellH+10,3,p.edge);
@@ -1157,9 +1197,10 @@ const BUBBLE_ART=(()=>{
    item(c,i.type,x,y,reduced?0:t);
   })});
   for(const b of r.bombs)drawables.push({depth:b.y+.12,draw:()=>worldSprite(c,v,b.x+.5,b.y+.5,()=>bomb(c,b,t,reduced))});
-  for(const a of r.actors)drawables.push({depth:a.y+.3,draw:()=>worldSprite(c,v,a.x+.5,a.y+.5,()=>mascot(c,a,t,reduced,r.status))});
+  for(const a of r.actors)drawables.push({depth:a.y+.3,draw:()=>worldSprite(c,v,a.x+.5,a.y+.5,()=>mascot(c,a,t,reduced,r.status,a.id===localId||(r.mode==='duel'&&a.id===1)))});
   drawables.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());drawSkillEffects(c,r,v,t,reduced);
   for(const p of particles){c.save();c.globalAlpha=Math.max(0,p.life/p.total);ellipse(c,v.x+p.x/S*v.cellW,v.y+p.y/SY*v.cellH,p.size*v.scale,p.size*v.scale,p.color);c.restore();}
+  playerLabels(c,r,v,width,height,localId,watchId);
  }
 
  return{draw,portrait,icon,item,themes,names,roles,colors,hero,mount,motionPose,CHARACTER_SCALE,WIDTH,HEIGHT,S,SY,DEPTH,OX,OY,viewport,arenaWidth};
@@ -1211,7 +1252,7 @@ const BUBBLE_ART=(()=>{
  function start(){if(net.session)return;audioReady();round++;const r=BUBBLE.create({...prefs,seed:(Date.now()+round*977)>>>0});r.actors[0].name=prefs.name;enterGame(r);}
  function enterGame(r){race=r;const theme=BUBBLE_ART.themes[r.theme];for(const[k,v]of Object.entries({'--town-bg':theme.turf,'--hud-edge':theme.edge,'--hud-paper':theme.paper,'--town-hud':theme.hud,'--town-low':theme.low}))document.body.style.setProperty(k,v);$('townTheme').textContent=theme.name+' · 随机街巷';clearInput();particles=[];clock=0;last=0;accumulator=0;handledResult=false;watchId=null;wasSpectating=false;$('menu').hidden=true;$('game').hidden=false;$('pauseDialog').hidden=$('resultDialog').hidden=$('roomDialog').hidden=true;$('pauseBtn').hidden=false;document.body.classList.add('playing');$('mapTitle').textContent=BUBBLE.MAPS[r.map].name;$('arenaLabel').textContent=online()?'ONLINE / '+net.session.players.filter(Boolean).length+' PLAYERS':'Q BUBBLE';$('modeTitle').textContent=online()?'好友联机 · '+net.session.players.filter(Boolean).length+' 人自由对战':({solo:'个人战 · 你与 3 位电脑',duel:'同屏双人 · 1P 对战 2P',team:'组队战 · 黄队对蓝队'})[r.mode];$('teamLabel').textContent=r.mode==='team'?'2 VS 2':online()?'好友对战':'自由对战';$('p2Stats').hidden=r.mode!=='duel';$('p2Keys').hidden=r.mode!=='duel';$('restartBtn').hidden=online();$('pauseTitle').textContent=online()?'暂离一下':'对战暂停';$('pauseNote').textContent=online()?'联机对战仍在继续，暂离时角色停止移动。回来后可继续操作。':'比赛和倒计时已暂停。准备好了就继续！';$('resumeBtn').textContent=online()?'继续操作 · Esc':'继续对战 · Esc';$('menuBtn').textContent=$('resultMenuBtn').textContent=online()?'退出房间':'返回大厅';$('againBtn').textContent=online()?(net.session.role==='host'?'返回房间，再来一局':'等待房主返回房间'):'再来一局';$('againBtn').disabled=online()&&net.session.role!=='host';$('roster').replaceChildren();
   for(const a of r.actors){if(online()&&!net.session.players[a.id])continue;const row=document.createElement('div');row.className='player-row'+(a.id===localId()?' you':'');row.id='player'+a.id;const avatar=document.createElement('span');avatar.className='avatar';avatar.id='rosterAvatar'+a.id;avatar.innerHTML=BUBBLE_ART.portrait(a.skin,a.color);const info=document.createElement('div'),label=document.createElement('strong'),state=document.createElement('small');label.textContent=(a.id===localId()?'你 · ':'')+a.name;state.id='state'+a.id;state.textContent='整装待发';if(r.mode==='team')label.textContent=(a.team===0?'黄队 · ':'蓝队 · ')+a.name;info.append(label,state);row.append(avatar,info);$('roster').append(row);}
-  showNotice('方向键移动 · 空格放泡 · 收集 3 个经验包进化，E 施放技能',4.2);resizeArena();updateHUD();BUBBLE_ART.draw(ctx,race,0);$('pauseBtn').focus({preventScroll:true});
+  showNotice('方向键移动 · 空格放泡 · 收集 3 个经验包进化，E 施放技能',4.2);resizeArena();updateHUD();BUBBLE_ART.draw(ctx,race,0,[],motion.matches,null,localId());$('pauseBtn').focus({preventScroll:true});
  }
  function pause(){if(!race||race.status==='finished')return;if(!online()&&!BUBBLE.pause(race))return;clearInput();accumulator=0;focusBefore=document.activeElement;$('pauseDialog').hidden=false;$('resumeBtn').focus();if(audio)audio.suspend().catch(()=>{});}
  function resume(){if(!race||(!online()&&race.status!=='paused'))return;if(!online())BUBBLE.resume(race);clearInput();last=0;accumulator=0;$('pauseDialog').hidden=true;audioReady();(focusBefore||$('pauseBtn')).focus({preventScroll:true});}
@@ -1268,7 +1309,7 @@ const BUBBLE_ART=(()=>{
  document.querySelectorAll('.dpad button').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(!race||race.status!=='playing'||spectating())return;b.setPointerCapture(e.pointerId);touch.set(e.pointerId,{dir:Number(b.dataset.dir),stamp:performance.now()});b.classList.add('active');});const end=e=>{touch.delete(e.pointerId);b.classList.remove('active');};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);});
  for(const suffix of ['', '2'])$('skillBtn'+suffix).onclick=()=>{const id=suffix?1:0,a=race?.actors[online()?localId():id];if(a&&BUBBLE.skillReady(race,a)&&!$('skillBtn'+suffix).disabled)skills[id]=true;};
   $('touchBubble').addEventListener('pointerdown',e=>{e.preventDefault();if(race?.status==='playing'&&!spectating())plants[0]=true;});$('startBtn').onclick=$('restartBtn').onclick=start;$('againBtn').onclick=()=>{if(online())net.session.back();else start();};$('resumeBtn').onclick=resume;$('pauseBtn').onclick=pause;$('menuBtn').onclick=$('resultMenuBtn').onclick=()=>{stopNet();menu();roomUI();};$('brandHome').onclick=e=>{e.preventDefault();if(race)pause();};$('soundBtn').onclick=toggleSound;
- function frame(now){const dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;if(race){if(online()||race.status!=='paused'&&race.status!=='finished'){clock+=dt;if(!online()){accumulator+=dt;let steps=0;while(accumulator>=1/120&&steps++<12){BUBBLE.step(race,1/120,[{dir:dirFor(0),plant:plants[0],skill:skills[0]},{dir:dirFor(1),plant:plants[1],skill:skills[1]}]);plants.fill(false);skills.fill(false);feedback();accumulator-=1/120;}}for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;}particles=particles.filter(p=>p.life>0);noticeLife-=dt;if(noticeLife<=0)$('notice').hidden=true;updateHUD();if(race.status==='finished')result();}BUBBLE_ART.draw(ctx,online()?net.session.sample():race,clock,particles,motion.matches,spectating()?watchId:null);}requestAnimationFrame(frame);}
+ function frame(now){const dt=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;if(race){if(online()||race.status!=='paused'&&race.status!=='finished'){clock+=dt;if(!online()){accumulator+=dt;let steps=0;while(accumulator>=1/120&&steps++<12){BUBBLE.step(race,1/120,[{dir:dirFor(0),plant:plants[0],skill:skills[0]},{dir:dirFor(1),plant:plants[1],skill:skills[1]}]);plants.fill(false);skills.fill(false);feedback();accumulator-=1/120;}}for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;}particles=particles.filter(p=>p.life>0);noticeLife-=dt;if(noticeLife<=0)$('notice').hidden=true;updateHUD();if(race.status==='finished')result();}BUBBLE_ART.draw(ctx,online()?net.session.sample():race,clock,particles,motion.matches,spectating()?watchId:null,localId());}requestAnimationFrame(frame);}
 const SIG_BROKERS = ['ntfy:https://ntfy.sh', 'wss://0.peerjs.com/peerjs'];
 const sigName = url => url.startsWith('ntfy:') ? 'ntfy' : url.endsWith('/peerjs') && url !== 'wss://0.peerjs.com/peerjs' ? '局域网' : url.includes('peerjs') ? 'PeerJS' : url.includes('emqx') ? 'EMQX' : url.includes('hivemq') ? 'HiveMQ' : url.includes('mosquitto') ? 'Mosquitto' : url;
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 去掉容易看错的 0 O 1 I L
